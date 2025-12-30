@@ -1,6 +1,6 @@
 # 프로젝트 이름
 
-### 프로젝트 기간: YYYY.MM.DD ~ (예: 2025.00.00 ~ ) <br>
+### 프로젝트 기간: 2025.12.22 ~ 2026.03.25 <br>
 ### [서비스 바로가기](your-link)
 
 <br>
@@ -18,16 +18,19 @@
 <br>
 
 ## 프로젝트 소개
-- **이름**: 프로젝트 이름
-- **목표**: (서비스가 해결하고자 하는 문제 또는 목적)
+- **이름**: 코독 - 코딩테스트 문제 문해력을 키워주는 퀴즈 기반 학습 플랫폼
+- **목표**: 긴 코딩테스트 문제를 빠르게 이해하고 유형을 파악하도록 도움 / 대중교통 이용, 자투리 시간에도 가능한 모바일 친화적 코딩 학습 경험 제공
 
 <br>
 
 ## 주요 기능
-- 기능 1 (예: 모임 개설 / 참여 / 삭제)
-- 기능 2
-- 기능 3
-- 기능 4
+- 기능 1 : AI 문제 추천 - 사용자 맞춤 약점 알고리즘, 자료구조 / 사용자 문제 풀이 기록 기반 문제 랜덤 추천
+- 기능 2 : AI 챗봇 - 코딩테스트 문제 해석 및 조건 이해 
+- 기능 3 : 문제 요약 카드 - 코딩테스트 문제를 문장 구조에 맞춰 직접 요약하는 문해력 퀴즈
+- 기능 4 : 퀴즈 - 문제별 알고리즘 및 자료구조 퀴즈 제공
+- 기능 5 : AI 분석 리포트 - 사용자 문제 풀이 행동 로그 분석 및 퀴즈 진행 흐름 분석
+- 기능 6 : 랭킹 - 사용자의 학습 활동을 점수화하여 동기 부여와 학습 지속을 도움
+- 기능 7 : 일일 퀘스트 - 사용자가 매일 수행할 수 있는 간단한 학습 과제를 제공하며 학습 습관 형성 및 서비스 재방문 유도
 
 <br>
 
@@ -35,8 +38,13 @@
 
 | 이름 | 역할 | 주요 업무 |
 |------------------|------|------------|
-| 이름 (예: void.yeon) | 백엔드 | - |
-| 이름 | 프론트엔드 | - |
+| jean (조예진) | 인공지능 | - |
+| elaine (박찬미) | 인공지능 | - |
+| jehyeok (유재혁) | 클라우드 | - |
+| piney (이연송) | 클라우드 | - |
+| ian (김예훈) | 풀스택 | - |
+| dino (이재민) | 풀스택 | - |
+
 
 <br>
 
@@ -44,9 +52,11 @@
 
 | 분류 | 기술 |
 |------|------|
-| Frontend | Ex) React, TypeScript |
-| Backend | Ex) Spring Boot |
-| DevOps | Ex) GitHub Actions, Docker, Nginx, AWS |
+| Frontend | React, JavaScript |
+| Backend | Spring Boot |
+| DB | mysql, Vector DB(Chroma DB or Qdrant) | 
+| DevOps | AWS, Docker, GitHub Actions |
+| AI | RAG, LangGraph, FastAPI |
 
 <br>
 
@@ -54,20 +64,26 @@
 
 | 기간 | 주요 작업 |
 |------|-----------|
-| MM/DD ~ MM/DD | 기획 |
-| MM/DD ~ MM/DD | 디자인 |
-| MM/DD ~ MM/DD | 개발 |
-| MM/DD ~ MM/DD | 테스팅 및 배포 |
+| 12/22 ~ 12/31 | 기획 |
+| 01/05 ~ 01/18 | 설계 |
+| 01/19 ~ 02/01 | MVP 개발 |
+| 02/02 ~ 02/08 | 1차 배포 및 출시 |
+| 02/09 ~ 03/01 | v2 업데이트 개발 |
+| 03/02 ~ 03/08 | 2차 업데이트 |
+| 03/09 ~ 03/22 | v3 업데이트 개발 |
+| 03/23 ~ 03/26 | 최종 배포 |
 
 <br>
 
 ## 아키텍처 구조
-> (이미지 혹은 도식 첨부)
+<img width="507" height="676" alt="Screenshot 2025-12-30 at 1 34 47 PM" src="https://github.com/user-attachments/assets/e48a9372-7b31-4e2a-bece-b88b4bd3308e" />
+<img width="1099" height="434" alt="Screenshot 2025-12-30 at 1 35 01 PM" src="https://github.com/user-attachments/assets/61ef4068-fc1e-43ff-ba72-6d4fc60a0842" />
+
 
 <br>
 
 ## API 명세서
-- [Google Sheet](#)
+- [[Google Sheet](#)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1878554884#gid=1878554884)
 
 <br>
 
