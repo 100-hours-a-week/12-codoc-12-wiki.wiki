@@ -83,7 +83,7 @@
 <br>
 
 ## API 명세서
-- [[Google Sheet](#)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1878554884#gid=1878554884)
+- [[[Google Sheet]](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1878554884#gid=1878554884)
 
 <br>
 
