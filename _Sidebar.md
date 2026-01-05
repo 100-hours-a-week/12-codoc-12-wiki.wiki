@@ -12,17 +12,20 @@
 
 ---
 
-### 💻 Backend
+### 💻 [Backend](https://github.com/100-hours-a-week/12-codoc-12-be)
 - [Backend ‐ ERD 설계](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Backend-%E2%80%90-ERD-%EC%84%A4%EA%B3%84)
 
 ---
 
-### 🤖 AI
+### 🎨 [Frontend](https://github.com/100-hours-a-week/12-codoc-12-fe)
 
 ---
 
-### ☁️ Cloud
+### 🤖 [AI](https://github.com/100-hours-a-week/12-codoc-12-ai)
 
+---
+
+### ☁️ [Cloud](https://github.com/100-hours-a-week/12-codoc-12-cloud)
 ---
 
 ### 🔄 애자일 프로세스
