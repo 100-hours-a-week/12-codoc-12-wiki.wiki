@@ -4,7 +4,7 @@
 
 ---
 
-### 🥝 개발 위키
+### 🥝 [개발 위키](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki)
 - 💻 [BE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-Wiki)
 - 🎨 [FE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Frontend-Wiki)
 - 🤖 [AI WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/AI-Wiki)
