@@ -2,7 +2,7 @@
 
 | Frontend | Backend | Cloud | AI |
 |---------|---------|-------|----|
-| `2-hertz-fe` | `2-hertz-be` | `2-hertz-cloud` | `2-hertz-ai` |
+| `12-codoc-fe` | `12-codoc-be` | `12-codoc-cloud` | `12-codoc-ai` |
 | [![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/100-hours-a-week/12-team-12-fe.git) | [![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/100-hours-a-week/12-team-12-be.git) | [![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/100-hours-a-week/12-team-12-cloud.git) | [![GitHub](https://img.shields.io/badge/GitHub-Repository-black?logo=github)](https://github.com/100-hours-a-week/12-team-12-ai.git) |
 
 <br>
