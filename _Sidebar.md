@@ -4,7 +4,15 @@
 
 ---
 
-### 💻[Backend](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Backend-Wiki)
+### 🥝 위키
+💻 [BE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-Wiki)
+🎨 [FE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Frontend-Wiki)
+🤖 [AI WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/AI-Wiki)
+☁️ [CLOUD WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Cloud-Wiki)
+
+---
+
+### 💻[Backend](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-Wiki)
 - [Backend ‐ ERD 설계](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Backend-%E2%80%90-ERD-%EC%84%A4%EA%B3%84)
 
 ---
