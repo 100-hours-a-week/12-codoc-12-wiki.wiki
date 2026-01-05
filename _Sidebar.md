@@ -5,6 +5,7 @@
 ---
 
 💻 [Backend](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Backend-Wiki)
+- [Backend ‐ ERD 설계](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Backend-%E2%80%90-ERD-%EC%84%A4%EA%B3%84)
 
 ---
 
