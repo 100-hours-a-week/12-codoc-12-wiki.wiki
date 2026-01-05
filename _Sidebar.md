@@ -1,6 +1,6 @@
 <!-- _Sidebar.md -->
 
-📌 [Home](https://github.com/100-hours-a-week/12-team-12-wiki/wiki)
+🏠 [Home](https://github.com/100-hours-a-week/12-team-12-wiki/wiki)
 
 ---
 
@@ -9,7 +9,7 @@
 
 ---
 
-🚀 AI
+🤖 AI
 
 ---
 
