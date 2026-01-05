@@ -1,23 +1,23 @@
 <!-- _Sidebar.md -->
 
-🏠 [Home](https://github.com/100-hours-a-week/12-team-12-wiki/wiki)
+### 🏠[Home](https://github.com/100-hours-a-week/12-team-12-wiki/wiki)
 
 ---
 
-💻 [Backend](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Backend-Wiki)
+### 💻[Backend](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Backend-Wiki)
 - [Backend ‐ ERD 설계](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Backend-%E2%80%90-ERD-%EC%84%A4%EA%B3%84)
 
 ---
 
-🤖 AI
+### 🤖 AI
 
 ---
 
-☁️ Cloud
+### ☁️ Cloud
 
 ---
 
-🔄 애자일 프로세스
+### 🔄 애자일 프로세스
 - [Vision](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Vision%E2%80%90Template)
 - [Roadmap](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Roadmap%E2%80%90Template)
 - [Product‐Backlog](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Product%E2%80%90Backlog%E2%80%90Template)
