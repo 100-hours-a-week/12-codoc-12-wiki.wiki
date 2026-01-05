@@ -1,14 +1,14 @@
 <!-- _Sidebar.md -->
 
-### 🏠[Home](https://github.com/100-hours-a-week/12-team-12-wiki/wiki)
+### 🏠[Home](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki)
 
 ---
 
 ### 🥝 위키
-💻 [BE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-Wiki)
-🎨 [FE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Frontend-Wiki)
-🤖 [AI WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/AI-Wiki)
-☁️ [CLOUD WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Cloud-Wiki)
+- 💻 [BE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-Wiki)
+- 🎨 [FE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Frontend-Wiki)
+- 🤖 [AI WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/AI-Wiki)
+- ☁️ [CLOUD WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Cloud-Wiki)
 
 ---
 
