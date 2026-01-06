@@ -80,50 +80,7 @@ CI 도입을 통해 다음과 같은 효과를 기대한다.
 ### 3.1.2 CI 파이프라인 다이어그램
 사진 넣어야됨 ㄷㄷ
 어떻게 할지 고민..
-````
-Local
- ├─ feature/*  → CI 거의 안 함 (빠른 개발)
- ├─ hotfix/*   → 최소 CI 후 바로 prod로
- ↓
-Develop IAM
- ├─ dev        → Lint / Test / Coverage / Notification
- ↓
-Production IAM
- └─ main       → 최종 빌드 + 배포 트리거
-````
 
-````
-Local
- ├─ feature/*
- │   └─ CI 거의 안 함 (빠른 개발)
- │       └─ ❌ Discord 알림 없음 (소음 방지)
- │
- ├─ hotfix/*
- │   └─ 최소 CI 실행
- │       ├─ 실패 ❌ → 🚨 Discord 알림 (긴급)
- │       └─ 성공 ✅ → (선택) Discord 알림
- │
- ▼
-Develop IAM
- ├─ dev
- │   └─ CI 실행
- │       ├─ Lint
- │       ├─ Test
- │       ├─ Coverage
- │       └─ 결과
- │           ├─ 실패 ❌ → 🔔 Discord 알림
- │           └─ 성공 ✅ → 🔔 Discord 알림 (선택)
- │
- ▼
-Production IAM
- └─ main
-     └─ 최종 CI 실행
-         ├─ Build
-         ├─ Artifact 생성
-         └─ 결과
-             ├─ 실패 ❌ → 🚨 Discord 알림 (필수)
-             └─ 성공 ✅ → 🎉 배포 준비 완료 알림
-````
 ---
 
 ## 3.2 브랜치 전략 및 CI 트리거 정책
