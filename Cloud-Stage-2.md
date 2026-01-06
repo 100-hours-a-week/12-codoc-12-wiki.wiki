@@ -155,7 +155,7 @@ Pull Request 병합이 차단된다.
 
 ---
 
-### 3.2.5 Git Convention
+### 3.2.5 Git Convention (회의중)
 
 CI 파이프라인의 일관성과 Pull Request 기반 검증 흐름을 명확히 하기 위해 <br>
 다음과 같은 Git 컨벤션을 간략히 적용한다.
