@@ -209,4 +209,8 @@ AI 서버 헬스 체크(API ping)
 
 ### 5.5 배포 아키텍처 다이어그램
 ### ### -> 추가 해야하는 사항 : 배포 전후 서버 상태 등 한눈에 볼 수 있게 도식화
-<img width="850" height="400" alt="빅뱅~ drawio" src="https://github.com/user-attachments/assets/b01fc1f2-fd35-4a94-8b7e-6ee339eb5c1e" />
+<img width="500" height="250" alt="빅뱅 drawio" src="https://github.com/user-attachments/assets/d3e95c22-c1d8-4631-bacd-b5552dc09226" />
+
+<br>
+
+<img width="500" height="250" alt="빅뱅~ drawio" src="https://github.com/user-attachments/assets/dd001959-2e1d-4871-8447-893fc3295b7e" />
