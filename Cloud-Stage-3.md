@@ -88,7 +88,7 @@ main push
 
 | 서비스 | Blue 포트 | Green 포트 | 헬스체크 |
 |--------|----------|-----------|----------|
-| Backend(Spring) | 8081 | 8082 | /actuator/health |
+| Backend(Spring) | 8081 | 8082 | /health |
 | Frontend(React) | 3001 | 3002 | / |
 | AI(FastAPI) | 8001 | 8002 | /health |
 
