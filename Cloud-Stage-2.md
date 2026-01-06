@@ -204,7 +204,7 @@ CI 파이프라인은 GitHub Actions 기반으로 구성되며, <br>
 
 CI 실패 시 다음과 같은 방식으로 결과를 활용한다.
 
-- **Pull Request 병합 차단**
+- Pull Request 병합 차단
   - GitHub Required Status Check 설정을 통해 CI 실패 시 dev / main 브랜치 병합 불가
 - 즉각적인 피드백 제공
   - GitHub Actions 결과를 PR 화면에서 바로 확인 가능
