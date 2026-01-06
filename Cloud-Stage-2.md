@@ -212,6 +212,8 @@ CI 파이프라인의 일관성과 Pull Request 기반 검증 흐름을 명확�
 - 빌드: `poetry build` (wheel 생성)
 - 산출물(artifact) 업로드: `dist/*.whl`
 
+---
+
 ### 3.4 CI 설정 파일 구조
 
 CI 파이프라인은 GitHub Actions 기반으로 구성되며, <br>
