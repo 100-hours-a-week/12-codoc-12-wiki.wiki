@@ -153,7 +153,7 @@
 ---
 
 ### 5.2 배포 아키텍처 다이어그램
-<img width="1621" height="761" alt="빅뱅~ drawio" src="https://github.com/user-attachments/assets/b01fc1f2-fd35-4a94-8b7e-6ee339eb5c1e" />
+<img width="850" height="400" alt="빅뱅~ drawio" src="https://github.com/user-attachments/assets/b01fc1f2-fd35-4a94-8b7e-6ee339eb5c1e" />
 
 ---
 
