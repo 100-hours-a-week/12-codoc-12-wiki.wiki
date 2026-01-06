@@ -84,6 +84,19 @@ CI 도입을 통해 다음과 같은 효과를 기대한다.
 ### 3.1.2 CI 파이프라인 다이어그램
 ### 사진 넣어야함 (회의중)
 
+### 3.1.3 테스트 성공 기준 및 품질 게이트 (회의중)
+
+CI 파이프라인에서 모든 테스트 단계는 아래 기준을 충족해야 성공으로 판단한다.
+
+- 단위 테스트 전체 통과 (fail 발생 시 CI 실패)
+- 정적 분석 도구에서 Error 레벨 이슈 0건 유지
+-  테스트 커버리지는 서비스 특성에 따라 점진적으로 확대하며, <br>
+초기 목표는 핵심 비즈니스 로직 기준 70% 이상을 목표로 한다.
+
+해당 기준을 충족하지 못할 경우 GitHub Required Status Check에 의해
+Pull Request 병합이 차단된다.
+
+
 ---
 
 ## 3.2 브랜치 전략 및 CI 트리거 정책
@@ -122,7 +135,7 @@ CI 도입을 통해 다음과 같은 효과를 기대한다.
 
 ---
 
-## 3.3 서비스별 CI 구성
+## 3.3 서비스별 CI 구성 (회의중)
 
 ### 3.3.1 프론트엔드 CI (React)
 
@@ -156,6 +169,27 @@ CI 도입을 통해 다음과 같은 효과를 기대한다.
 - 정적 분석: `flake8`
 - 빌드: `poetry build` (wheel 생성)
 - 산출물(artifact) 업로드: `dist/*.whl`
+
+### 3.4 CI 설정 파일 구조
+
+CI 파이프라인은 GitHub Actions 기반으로 구성되며, <br>
+각 서비스별로 워크플로우 파일을 분리하여 관리한다.
+
+- .github/workflows/frontend-ci.yml  
+  → 프론트엔드(React) 빌드, 테스트, 정적 분석 파이프라인
+
+- .github/workflows/backend-ci.yml  
+  → 백엔드(Spring Boot) 빌드, 테스트, 정적 분석 파이프라인
+
+- .github/workflows/ai-ci.yml  
+  → AI 서버(FastAPI) 테스트, 정적 분석 및 패키징 파이프라인
+
+각 워크플로우는 다음과 같은 공통 구조를 가진다.
+
+- 트리거 조건: pull_request (dev), push (main)
+- 환경 설정: 런타임(Node / Java / Python) 세팅
+- 빌드 및 테스트 단계
+- 산출물 업로드 (GitHub Actions artifact)
 
 ---
 
