@@ -152,37 +152,9 @@
 
 ---
 
-### 5.2 수작업 배포 아키텍처 다이어그램
-그림으로 넣어야겠다...
+### 5.2 배포 아키텍처 다이어그램
+<img width="1621" height="761" alt="빅뱅~ drawio" src="https://github.com/user-attachments/assets/b01fc1f2-fd35-4a94-8b7e-6ee339eb5c1e" />
 
-```text
-[ Developer ]
-     |
-     v
- GitHub (Source Code)
-     |
-     | (수동 배포)
-     v
-+-------------------------+
-| AWS                     |
-|  CPU EC2                |
-|  - Nginx                |
-|  - React (정적)         |
-|  - Spring Boot          |
-|  - RDS(MySQL)           |
-|  - Redis                |
-+-----------+-------------+
-            |
-            | HTTPS
-            v
-+-------------------------+
-| RunPod GPU              |
-|  - FastAPI              |
-|  - LangGraph / RAG      |
-|  - Vector DB            |
-|  - LLM API              |
-+-------------------------+
-```
 ---
 
 ### 5.3 담당자 역할
