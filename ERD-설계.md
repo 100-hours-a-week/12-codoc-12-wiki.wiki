@@ -627,35 +627,51 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 <p>채팅방의 정보를 관리하는 테이블</p>
 
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-id | BIGINT | NOT NULL |   | PK, 채팅방 고유 식별자
+id | BIGINT | NOT NULL |   | PK
 title | VARCHAR(100) | NOT NULL |   | 채팅방 제목
 password | VARCHAR(100) |   |   | 비공개 방 비밀번호
 participant_count | INT | NOT NULL |   | 참가자 수
+last_message_id | BIGINT |   |   | 최신 메시지 ID
+last_message_preview | VARCHAR(50) |   |   | 최신 메시지 미리 보기
+last_message_at | TIMESTAMP |   |   | 최신 채팅 시각
 is_deleted | BOOLEAN | NOT NULL |   | 삭제 여부
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 시각
 deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 
-<h3>participant_count 반정규화 이유</h3>
+<h3>반정규화 목적</h3>
 <ul>
-<li>채팅방 목록 및 검색 결과에서 항상 참여자 수가 함께 노출됨</li>
-<li>매번 <code>chat_room_participant</code> 테이블에서 COUNT 쿼리를 수행할 경우 비용 증가</li>
-<li>채팅방 입장/퇴장 시 원자적 UPDATE + 동일 트랜잭션으로 정합성 관리할 예정</li>
+<li>채팅방 목록은 조회 빈도가 매우 높음. 따라서 목록 조회 시 복잡한 JOIN, COUNT, 정렬 연산을 최소화하기 위해 파생 데이터를 반정규화하여 저장함.</li>
+<li><code>participant_count</code> :
+<ul>
+<li>채팅방 목록에서 참가자 수를 표시하기 위해 매번 <code>chat_room_participant</code> 테이블을 집계하는 비용을 제거</li>
+</ul>
+</li>
+<li><code>last_message_id, last_message_preview, last_message_at</code> :
+<ul>
+<li>채팅방 목록에서 최신 메시지 표시 및 최신 채팅 순 정렬을 위해 <code>chat_message</code> 테이블에 대한 JOIN 또는 서브쿼리 없이 단일 테이블을 조회</li>
+</ul>
+</li>
 </ul>
 <h3>인덱스 전략</h3>
 <ol>
-<li>(<code>is_deleted</code>)
-<ul>
-<li>검색 결과 및 목록 조회 시 기본 필터로 사용</li>
-</ul>
+<li>(<code>is_deleted</code>, <code>last_message_at DESC</code>)
+<ol>
+<li>존재하는 채팅방 목록을 최신 채팅 순으로 정렬할 때 사용</li>
+</ol>
 </li>
-<li>Full-text (<code>title</code>)
-<ul>
-<li>채팅방 제목 검색 시 사용</li>
-</ul>
+</ol>
+<h3>향후 확장 요소</h3>
+<ol>
+<li>채팅방 검색 시 사용할 FULLTEXT INDEX 생성
+<ol>
+<li>초기에는 채팅방 수가 많지 않아 검색 성능이 비교적 중요하지 않고, 오히려 쓰기 비용만 늘어난다고 판단</li>
+<li>채팅방 수 증가로 인해 LIKE 기반 검색 성능이 병목이 되는 시점에 FULLTEXT INDEX를 도입할 예정</li>
+</ol>
 </li>
 </ol>
 
@@ -666,17 +682,29 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 <p>채팅방 참가자 정보를 관리하는 테이블</p>
 
+
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-id | BIGINT | NOT NULL |   | PK, 채팅방 참가자 고유 식별자
+id | BIGINT | NOT NULL |   | PK
 user_id | BIGINT | NOT NULL |   | FK(user), 참가자 ID
 chat_room_id | BIGINT | NOT NULL |   | FK(chat_room), 참가한 채팅방 ID
-last_read_message_id | BIGINT |   |   | 참가자가 채팅방에서 마지막으로 읽은 메시지 ID, chat_message.id와 정합성 필요
+last_read_message_id | BIGINT |   |   | 사용자가 채팅방에서 마지막으로 읽은 메시지 ID
 is_joined | BOOLEAN | NOT NULL |   | 입장 여부
 joined_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 입장 시각
 leaved_at | TIMESTAMP |   |   | 퇴장 시각
 
 
+<h3>반정규화 목적</h3>
+<ul>
+<li>채팅방 목록 조회 빈도가 매우 높음. 따라서 <code>chat_message</code> 테이블을 매번 조회하여 최신 메시지 읽음 여부를 계산하지 않도록 파생 데이터를 반정규화하여 저장함.</li>
+<li><code>last_read_message_id</code> :
+<ul>
+<li>채팅방 목록 조회 시, <code>chat_message</code> 테이블에 대한 COUNT, ORDER BY, 서브쿼리 없이 <code>chat_room.last_message_id</code> 와의 단순 비교만으로 읽음 여부를 O(1)에 판단 가능</li>
+<li>읽지 않은 메시지 수를 직접 저장하는 방법에 비해 동시성 문제 및 정합성 관리 비용을 최소화</li>
+</ul>
+</li>
+</ul>
 <h3>UNIQUE 제약</h3>
 <ol>
 <li>(<code>user_id</code>, <code>chat_room_id</code>)
@@ -689,51 +717,59 @@ leaved_at | TIMESTAMP |   |   | 퇴장 시각
 <ol>
 <li>(<code>user_id</code>, <code>is_joined</code>, <code>chat_room_id</code>)
 <ol>
-<li>사용자가 참여 중인 채팅방 목록 조회 시 사용</li>
+<li>사용자가 입장한 채팅방 목록을 조회할 때 사용</li>
 </ol>
 </li>
 </ol>
-
-### last_read_message_id 컬럼에 FK 제약 조건을 걸지 않은 이유
-
-- 읽음 처리 시 매우 자주 변경되는 데이터로, 매번 참조 무결성 검사 비용이 발생함
-- FK 없이 애플리케이션 레벨에서 정합성 관리할 예정
+<h3>향후 확장 요소</h3>
+<ol>
+<li>읽음 여부가 아닌 읽지 않은 메시지 수를 조회
+<ol>
+<li>현재는 채팅방 목록 조회 시 복잡한 연산을 최소화하기 위해 단순히 최신 메시지 읽음 여부만 제공하고 있음</li>
+<li>추후 Redis 등의 캐시 저장소 도입 시 사용자의 채팅방별 읽지 않은 메시지 수를 제공할 수 있을 것으로 기대</li>
+</ol>
+</li>
+</ol>
 
 </details>
 
 <details>
 <summary><b>chat_message 테이블</b></summary>
 
-<p>채팅방 내 메시지 로그를 관리하는 테이블</p>
+<p>채팅방 내 메시지 정보를 관리하는 테이블</p>
+
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-id | BIGINT | NOT NULL, AUTO_INCREMENT |   | PK, 채팅 메시지 고유 식별자
+id | BIGINT | NOT NULL |   | PK
 user_id | BIGINT | NOT NULL |   | FK(user), 작성자 ID
 chat_room_id | BIGINT | NOT NULL |   | FK(chat_room), 채팅방 ID
 content | VARCHAR(500) | NOT NULL |   | 메시지 내용
 is_deleted | BOOLEAN | NOT NULL |   | 삭제 여부
-created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
+send_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 전송 시각
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 시각
 deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 
-<h3>타입 선택 이유</h3>
-<ul>
-<li>content: 현재 기획상 텍스트 입력만 가능하고, 최대 글자수를 제한하기 위해 VARCHAR 타입을 선택함.</li>
-</ul>
 <h3>인덱스 전략</h3>
 <ol>
-<li>(<code>chat_room_id</code>, <code>is_deleted</code>, <code>created_at</code> DESC)
+<li>(<code>chat_room_id</code>, <code>send_at DESC</code>)
 <ol>
-<li>채팅방 메시지를 최신순으로 페이징 처리할 때 사용</li>
+<li>채팅방 내 메시지를 최신순으로 조회할 때 사용</li>
 </ol>
 </li>
 </ol>
-<!-- notionvc: 25057416-59f5-4b63-ae86-8da2686123fc -->
+<h3>향후 확장 요소</h3>
+<ol>
+<li>메시지를 읽지 않은 참가자 수 조회
+<ol>
+<li>현재는 메시지를 읽지 않은 참가자 수를 조회하려면 메시지(N)마다 참가자(M)를 대상으로 <code>chat_room_participant</code> 테이블에 대한 COUNT 연산이 발생 ⇒ O(N*M)</li>
+<li>추후 Redis 등의 캐시 저장소 도입 시 메시지 단위로 읽지 않은 참가자 수를 메모리에서 관리함으로써, 반복적인 COUNT 연산을 제거하고 실시간 집계를 효율적으로 처리할 수 있을 것으로 기대</li>
+</ol>
+</li>
+</ol>
 
 </details>
-
 
 
 # 퀘스트 도메인
