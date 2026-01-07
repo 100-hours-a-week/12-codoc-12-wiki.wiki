@@ -332,7 +332,31 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 # 퀘스트 도메인
 
-## quest_template
+<details>
+<summary><b>quest_template 테이블</b></summary>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+title | VARCHAR(255) | NOT NULL |   | 퀘스트 이름
+requirements | JSON | NOT NULL |   | 퀘스트 완료 조건
+reward | INT | NOT NULL |   | 보상이 복합적으로 구성되는 경우 추후 테이블 분리 가능.
+type | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL | ‘NONE’ | 퀘스트 유형
+created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+update_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+is_deleted | BOOLEAN | NOT NULL | FALSE |  
+duration | INT | NOT NULL |   | 퀘스트 수행 기간
+
+- 유저에게 발급할 퀘스트 테이블
+
+**인덱스**
+
+1. (is_deleted, type)
+    - 매일 정해진 시간 `is_deleted is FALSE and type = 'DAILY'`  인 퀘스트들을 전체 유저에게 발급.
+    - 매주 정해진 시간 `is_deleted is FALSE and type = 'WEEKLY'`  인 퀘스트들을 전체 유저에게 발급.
+    - 기습 퀴즈 이벤트 시 `is_deleted is FALSE and type = 'SURPRISE'`  인 퀘스트를 전체 유저에게 발급.
+
+</details>
 
 ## user_quest
 
