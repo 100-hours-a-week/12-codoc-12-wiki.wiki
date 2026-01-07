@@ -214,7 +214,7 @@ java -jar app.jar
 
 ---
 
-### 5.6 배포 아키텍처 다이어그램
+### 5.6 배포 아키텍처 다이어그램 및 선택 이유
 <img width="600" height="300" alt="빅뱅" src="https://github.com/user-attachments/assets/7b70b861-677e-4323-a298-bbadb29b7d21" />
 
 ---
