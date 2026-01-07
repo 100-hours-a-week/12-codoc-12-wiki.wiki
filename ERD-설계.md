@@ -364,6 +364,21 @@ calculated_at | TIMESTAMP | NOT NULL |   | 집계 기준 시각
 <details>
 <summary><b>problem_submit_history 테이블</b></summary>
 
+<p>사용자의 문제 제출 이력을 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK, 문제 제출 이력 고유 식별자
+user_id | BIGINT | NOT NULL |   | FK(user), 제출한 사용자 ID
+problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
+result | VARCHAR(20) | NOT NULL |   | 제출 결과 (PASSED, FAILED),
+submitted_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 제출 시각
+
+
+<h3>인덱스 사용 X</h3>
+<ul>
+<li>쓰기 중심</li>
+</ul>
 
 </details>
 
@@ -371,6 +386,15 @@ calculated_at | TIMESTAMP | NOT NULL |   | 집계 기준 시각
 <details>
 <summary><b>quiz_submit_history 테이블</b></summary>
 
+<p>사용자의 퀴즈 제출 이력을 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK, 퀴즈 제출 이력 고유 식별자
+user_id | BIGINT | NOT NULL |   | FK(user), 제출한 사용자 ID
+quiz_id | BIGINT | NOT NULL |   | FK(quiz), 퀴즈 ID
+result | VARCHAR(20) | NOT NULL |   | 제출 결과 (PASSED, FAILED),
+submitted_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 제출 시각
 
 </details>
 
@@ -378,6 +402,16 @@ calculated_at | TIMESTAMP | NOT NULL |   | 집계 기준 시각
 <details>
 <summary><b>summary_card_submit_history 테이블</b></summary>
 
+<p>사용자의 요약 카드 제출 이력을 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK, 요약 카드 제출 이력 고유 식별자
+user_id | BIGINT | NOT NULL |   | FK(user), 제출한 사용자 ID
+summary_card_id | BIGINT | NOT NULL |   | FK(summary_card), 요약 카드 ID
+summary_card_tag_template_id | BIGINT | NOT NULL |   | FK(summary_card_tag_template), 요약 카드 문항 유형 ID
+result | VARCHAR(20) | NOT NULL |   | 제출 결과 (PASSED, FAILED),
+submitted_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 제출 시각
 
 </details>
 
