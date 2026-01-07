@@ -238,7 +238,7 @@ problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
 choice | JSON | NOT NULL |   | 요약 카드 선지
 
 
-<h3>인덱싱</h3>
+<h3>인덱스</h3>
 <ol>
 <li>(problem_id)</li>
 </ol>
@@ -498,6 +498,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - snapshot의 weekly_exp는 원본 리더보드의 weekly_exp 와 다를 수 있음.
 - PK(season_id, user_id) : user_id 를 통해 유저의 place와 weekly_exp 를 찾음.
 - 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 모두 가져오고 place를 설정.
+- 순위 정렬 기준은 weekly_exp 에 대해 내림차순, 동점 시 updated_at 에 대해 오름차순.
 
 </details>
 
