@@ -133,7 +133,30 @@ name | VARCHAR(10) | NOT NULL |   |  
 
 # 리더보드 도메인
 
-## leaderboard
+<details>
+<summary><b>leaderboard 테이블</b></summary>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+season_id | INT | NOT NULL |   | 시즌(주차) 정보
+user_id | BIGINT | NOT NULL |   | FK(user)
+league_id | INT | NOT NULL |   | FK(league) 소속 리그
+group_id | BIGINT | NOT NULL |   | FK(group) 소속 그룹
+weekly_exp | BIGINT | NOT NULL | 0 | 주간 경험치 획득량
+updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+
+- 주간 시작 시점 전체 활성 유저의 league_id 정보를 토대로 그룹을 배정하고 리더보드 테이블에 insert.
+- weekly_exp : 유저의 이번주 획득 exp를 트래킹 해서 저장. 메인페이지에서 노출.
+- weekly_exp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 점수를 획득한 시간이 된다.
+- 주기적(1시간 간격)으로 스냅샷을 저장.
+
+**인덱스**
+
+1. (season_id)
+    - 스냅샷 생성을 위해 이번 시즌(주차) 모든 참여자 정보를 조회.
+</details>
 
 ## global_leaderboard_snapshot
 
@@ -197,6 +220,23 @@ updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 시각
 deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 </details>
+
+<details>
+<summary><b>season 테이블</b></summary>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+starts_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 주차 시작 시간
+ends_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간
+
+</details>
+
+<details>
+<summary><b> 테이블</b></summary>
+
+</details>
+
 
 # 퀘스트 도메인
 
