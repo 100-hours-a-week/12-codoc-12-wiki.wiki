@@ -5,7 +5,7 @@
 # 회원 도메인
 
 <details>
-<summary>## user</summary>
+<summary><b>user</b></summary>
 
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
