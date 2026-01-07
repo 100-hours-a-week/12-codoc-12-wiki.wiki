@@ -301,25 +301,98 @@ algorithm_tag_id | BIGINT | NOT NULL |   | FK(algorithm_type), 알고리즘 유
 
 </details>
 
-## quiz_tag_template
 
-## quiz_tag
+<details>
+<summary><b>quiz_tag_template 테이블</b></summary>
 
-## summary_card_tag_template
+<p>퀴즈 유형을 저장하는 테이블</p>
 
-## popular_problem_ranking
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+name | VARCHAR(100) | NOT NULL |   | 퀴즈 유형 이름
+
+</details>
+
+
+<details>
+<summary><b>quiz_tag 테이블</b></summary>
+
+<p>퀴즈별 유형을 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+quiz_id | BIGINT | NOT NULL |   | FK(quiz), 퀴즈 ID
+quiz_tag_id | BIGINT | NOT NULL |   | FK(quiz_tag_template), 퀴즈 유형 ID
+
+
+</details>
+
+
+<details>
+<summary><b>summary_card_tag_template 테이블</b></summary>
+
+<p>요약 카드 문항 유형을 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+name | VARCHAR(100) | NOT NULL |   | 요약 카드 문항 유형 이름
+
+
+</details>
+
+
+<details>
+<summary><b>popular_problem_ranking 테이블</b></summary>
+
+<p>지난 1시간 동안 가장 많이 조회된 문제를 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
+calculated_at | TIMESTAMP | NOT NULL |   | 집계 기준 시각
+
+
+</details>
 
 # 학습 도메인
 
-## problem_submit_history
 
-## quiz_submit_history
+<details>
+<summary><b>problem_submit_history 테이블</b></summary>
 
-## summary_card_submit_history
 
-## chatbot_message_history
+</details>
 
-## bookmark
+
+<details>
+<summary><b>quiz_submit_history 테이블</b></summary>
+
+
+</details>
+
+
+<details>
+<summary><b>summary_card_submit_history 테이블</b></summary>
+
+
+</details>
+
+<details>
+<summary><b>chatbot_message_history 테이블</b></summary>
+
+
+</details>
+
+
+<details>
+<summary><b>bookmark 테이블</b></summary>
+
+
+</details>
 
 # 리더보드 도메인
 
