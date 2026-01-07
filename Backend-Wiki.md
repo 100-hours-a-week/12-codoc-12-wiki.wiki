@@ -118,7 +118,7 @@ deploy |
 <br />
 
 ## ERD
-> ERD 이미지 또는 링크 삽입
+[ERD 설계](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/ERD-%EC%84%A4%EA%B3%84)
 
 <br />
 
