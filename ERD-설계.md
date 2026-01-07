@@ -761,6 +761,8 @@ updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 <details>
 <summary><b>analysis_report 테이블</b></summary>
 
+사용자에게 제공된 AI 분석 리포트
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK, 식별자
