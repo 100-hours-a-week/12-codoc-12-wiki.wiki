@@ -757,7 +757,7 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 <h3>인덱스 전략</h3>
 <ol>
-<li>(<code>chat_room_id</code>, <code>send_at DESC</code>, <code>id DESC</code>)
+<li>(<code>chat_room_id</code>, <code>id DESC</code>)
 <ol>
 <li>채팅방 내 메시지를 최신순으로 조회할 때 사용</li>
 </ol>
