@@ -263,7 +263,27 @@ choice | JSON | NOT NULL |   | 요약 카드 선지
 
 </details>
 
-## algorithm_tag_template
+<details>
+<summary><b>algorithm_tag_template 테이블</b></summary>
+
+<p>알고리즘 유형을 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+name | VARCHAR(100) | NOT NULL, UNIQUE |   | 알고리즘 유형 이름
+
+
+<h3>인덱스</h3>
+<ul>
+<li>(name)
+<ul>
+<li>알고리즘 유형으로 문제를 필터링할 때 사용함.</li>
+</ul>
+</li>
+</ul>
+
+</details>
 
 ## problem_algorithm_tag
 
