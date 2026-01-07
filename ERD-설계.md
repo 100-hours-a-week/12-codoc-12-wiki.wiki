@@ -285,7 +285,21 @@ name | VARCHAR(100) | NOT NULL, UNIQUE |   | 알고리즘 유형 이름
 
 </details>
 
-## problem_algorithm_tag
+<details>
+<summary><b>problem_algorithm_tag 테이블</b></summary>
+
+<p>문제별 알고리즘 유형을 저장하는 테이블</p>
+
+<p>problem 테이블과 algorithm_tag_template 테이블의 다대다 관계를 해소하는 중간 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
+algorithm_tag_id | BIGINT | NOT NULL |   | FK(algorithm_type), 알고리즘 유형 ID
+
+
+</details>
 
 ## quiz_tag_template
 
