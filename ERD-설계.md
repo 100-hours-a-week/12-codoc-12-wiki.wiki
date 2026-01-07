@@ -6,6 +6,33 @@
 
 ## user
 
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK, 유저 식별 번호
+nickname | VARCHAR(15) | NOT NULL |   | 닉네임
+exp | BIGINT | NOT NULL |   | 누적 획득 경험치
+league_id | INT | NOT NULL |   | FK(league) 소속 리그
+streak | INT | NOT NULL |   | 연속 문제 해결 일 수
+solved_cnt | INT | NOT NULL |   | 누적 해결 문제 수
+solving_cnt | INT | NOT NULL |   | 도전 중인 문제 수
+avatar_id | INT | NULL |   | FK(avatar) 사용중인 프로필 아바타
+streak_color | ENUM('BLUE','RED','GREEN','YELLOW','PURPLE') | NOT NULL |   | 스트릭 색상 설정 상태
+daily_goal | ENUM('1','3','5') | NOT NULL |   | 일일 문제 해결 목표
+init_level | ENUM('newbie','pupil','specialist','expert','master') | NOT NULL |   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용.
+is_deleted | BOOLEAN | NOT NULL |   | soft delete
+created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시
+updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최근갱신 시간
+deleted_at | TIMESTAMP | NULL |   | 탈퇴 일시
+last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
+
+- solved_cnt, solving_cnt, league_id : 메인페이지, 마이페이지 상에서 자주 조회되는 정보를 반정규화.
+
+**인덱싱 전략**
+
+1. (is_deleted, last_access)
+    - 전체 활성 유저 조회.
+    - 활성 기준은 `last_access + activate_thresold ≥ CURRENT_TIME`
+
 ## social_login
 
 ## refresh_token
