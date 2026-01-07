@@ -418,4 +418,27 @@ is_done | BOOLEAN | NOT NULL | FALSE | 해결 또는 기간 만료시 TRUE
 
 </details>
 
+<details>
+<summary><b>recommended_problem 테이블</b></summary>
+
+사용자에게 제공된 추천 문제
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+user_id | BIGINT | NOT NULL, UNIQUE |   | FK
+problem_id | BIGINT | NOT NULL |   | FK
+updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+
+- 사용자가 문제를 해결 할 때마다 해당 사용자의 추천 문제인지를 확인하고 추천 문제가 맞다면 대기 테이블로 부터 새로 받아 update 한다.
+- 갱신 주기 마다 대기 테이블의 문제로 update 한다.
+
+**인덱스**
+
+1. (user_id)
+
+</details>
+
 ## analysis_report
+
+
