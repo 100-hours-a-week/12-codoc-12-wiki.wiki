@@ -116,7 +116,77 @@ name | VARCHAR(10) | NOT NULL |   |  
 
 # 문제 도메인
 
-## problem
+<details>
+<summary><b>problem 테이블</b></summary>
+
+<p>알고리즘 문제 정보와 AI 챗봇이 활용할 답변 가이드를 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK, 문제 고유 식별자
+title | VARCHAR(255) | NOT NULL |   | 문제 제목
+content | TEXT | NOT NULL |   | 문제 본문(마크다운 형식)
+level | TINYINT | NOT NULL |   | 문제 난이도 (1, 2, 3, 4, 5)
+answer_guide | JSON | NOT NULL |   | AI 챗봇이 활용할 답변 가이드
+
+
+<h3>타입 선택 이유</h3>
+<ul>
+<li>level: 값 범위가 1 ~ 5로 고정이므로 공간 효율이 좋은 TINYINT를 선택함. 애플리케이션 레벨에서 ENUM으로 관리할 예정임.</li>
+<li>content: 단순 렌더링 용도이기 때문에 마크다운 형식으로 저장하기 위해 TEXT를 선택함.</li>
+<li>answer_guide:
+<ul>
+<li>
+<p>문제 상세 조회 시에만 필요한 데이터로, 테이블 분리 시 JOIN 비용과 쿼리 복잡성만 증가한다고 판단했습니다.</p>
+</li>
+<li>
+<p>answer_guide 예시 데이터</p>
+<pre><code class="language-json">{
+	[
+		{
+		  &quot;paragraph_type&quot;: &quot;BACKGROUND&quot;,
+		  &quot;original_text&quot;: &quot;준규가 가지고 있는 동전은 총 N종류이고, 각각의 동전을 매우 많이 가지고 있다.&quot;,
+		  &quot;correct_content&quot;: &quot;동전 종류 N개와 각 동전의 개수는 무한함&quot;, // 요약카드 정답
+		  &quot;essential_keywords&quot;: [&quot;N종류&quot;, &quot;개수 무한&quot;]            // llm 응답 도움 키워드
+		},
+		{
+		  &quot;paragraph_type&quot;: &quot;CONSTRAINT&quot;,
+		  &quot;original_text&quot;: &quot;첫째 줄에 N과 K가 주어진다. (1 ≤ N ≤ 10, 1 ≤ K ≤ 100,000,000)&quot;,
+		  &quot;correct_content&quot;: &quot;N은 10 이하, K는 1억 이하의 자연수&quot;,
+		  &quot;essential_keywords&quot;: [&quot;N &lt;= 10&quot;, &quot;K &lt;= 100,000,000&quot;]
+		}
+	]
+}
+</code></pre>
+</li>
+</ul>
+</li>
+</ul>
+<h3>인덱스</h3>
+<ol>
+<li>(level)
+<ol>
+<li>난이도로 문제를 필터링할 때 사용함.</li>
+</ol>
+</li>
+<li>full-text (title)
+<ol>
+<li>제목으로 문제를 검색할 때 사용함.</li>
+<li>‘%keyword%’ 형태로 조회해야 하는데, LIKE 검색 시 인덱스를 사용하지 못하므로 full-text 인덱스가 필요하다고 판단함.</li>
+</ol>
+</li>
+</ol>
+<h3>향후 확장성</h3>
+<ul>
+<li>문제 본문을 S3 등의 객체 저장소에 저장
+<ul>
+<li>문제 수가 늘어남에 따라 용량아 크게 증가할 것으로 예상되어, 추후 문제 본문(content)은 S3 등의 객체 저장소에 저장하는 방향으로 생각중임.</li>
+</ul>
+</li>
+</ul>
+<!-- notionvc: 157a7e55-8eae-48b8-b389-7d69ab7f755c -->
+
+</details>
 
 ## quiz
 
