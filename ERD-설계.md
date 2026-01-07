@@ -319,7 +319,7 @@ name | VARCHAR(100) | NOT NULL |   | 퀴즈 유형 이름
 <details>
 <summary><b>quiz_tag 테이블</b></summary>
 
-<p>퀴즈별 유형을 저장하는 테이블</p>
+<p>퀴즈와 퀴즈 유형의 N:N 관계를 위한 중간 테이블</p>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
