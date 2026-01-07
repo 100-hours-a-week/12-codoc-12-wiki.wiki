@@ -12,16 +12,16 @@
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK, 유저 식별 번호
 nickname | VARCHAR(15) | NOT NULL |   | 닉네임
-exp | BIGINT | NOT NULL |   | 누적 획득 경험치
+exp | BIGINT | NOT NULL | 0 | 누적 획득 경험치
 league_id | INT | NOT NULL |   | FK(league) 소속 리그
-streak | INT | NOT NULL |   | 연속 문제 해결 일 수
-solved_cnt | INT | NOT NULL |   | 누적 해결 문제 수
-solving_cnt | INT | NOT NULL |   | 도전 중인 문제 수
+streak | INT | NOT NULL | 0 | 연속 문제 해결 일 수
+solved_cnt | INT | NOT NULL | 0 | 누적 해결 문제 수
+solving_cnt | INT | NOT NULL | 0 | 도전 중인 문제 수
 avatar_id | INT | NULL |   | FK(avatar) 사용중인 프로필 아바타
 streak_color | VARCHAR(20) | NOT NULL |   | 스트릭 색상 설정 상태. ENUM('BLUE','RED','GREEN','YELLOW','PURPLE')
 daily_goal | VARCHAR(20) | NOT NULL |   | 일일 문제 해결 목표. ENUM('1','3','5')
 init_level | VARCHAR(20) | NOT NULL |   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM('newbie','pupil','specialist','expert','master')
-is_deleted | BOOLEAN | NOT NULL |   | soft delete
+is_deleted | BOOLEAN | NOT NULL | FALSE | soft delete
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최근갱신 시간
 deleted_at | TIMESTAMP | NULL |   | 탈퇴 일시
