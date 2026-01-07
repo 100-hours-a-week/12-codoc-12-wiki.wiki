@@ -215,7 +215,13 @@ java -jar app.jar
 ---
 
 ### 5.6 배포 아키텍처 다이어그램 및 선택 이유
+
+### 5.6.1 배포 아키텍처 다이어그램
 <img width="600" height="300" alt="빅뱅" src="https://github.com/user-attachments/assets/7b70b861-677e-4323-a298-bbadb29b7d21" />
+
+### 5.6.2 인스턴스 선택 이유
+<img width="600" height="250" alt="인스턴스" src="https://github.com/user-attachments/assets/f940c576-4d6f-4ca4-9e8c-217898e0448e" />
+
 
 ---
 
