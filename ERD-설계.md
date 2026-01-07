@@ -327,6 +327,9 @@ id | BIGINT | NOT NULL |   | PK
 quiz_id | BIGINT | NOT NULL |   | FK(quiz), 퀴즈 ID
 quiz_tag_id | BIGINT | NOT NULL |   | FK(quiz_tag_template), 퀴즈 유형 ID
 
+### 인덱스
+
+1. (quiz_id)
 
 </details>
 
