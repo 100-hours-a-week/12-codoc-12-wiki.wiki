@@ -25,11 +25,11 @@
 id | BIGINT | NOT NULL |   | PK, 유저 식별 번호
 nickname | VARCHAR(15) | NOT NULL |   | 닉네임
 exp | BIGINT | NOT NULL | 0 | 누적 획득 경험치
-league_id | INT | NOT NULL |   | FK(league) 소속 리그
+league_id | BIGINT | NOT NULL |   | FK(league) 소속 리그
 streak | INT | NOT NULL | 0 | 연속 문제 해결 일 수
 solved_cnt | INT | NOT NULL | 0 | 누적 해결 문제 수
 solving_cnt | INT | NOT NULL | 0 | 도전 중인 문제 수
-avatar_id | INT | NULL |   | FK(avatar) 사용중인 프로필 아바타
+avatar_id | BIGINT | NULL |   | FK(avatar) 사용중인 프로필 아바타
 streak_color | VARCHAR(20) | NOT NULL |   | 스트릭 색상 설정 상태. ENUM('BLUE','RED','GREEN','YELLOW','PURPLE')
 daily_goal | VARCHAR(20) | NOT NULL |   | 일일 문제 해결 목표. ENUM('1','3','5')
 init_level | VARCHAR(20) | NOT NULL |   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM('newbie','pupil','specialist','expert','master')
@@ -106,7 +106,7 @@ expires_at | TIMESTAMP | NOT NULL |   | 토큰 만료 시간
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-id | INT | NOT NULL |   | PK
+id | BIGINT | NOT NULL |   | PK
 name | VARCHAR(10) | NOT NULL |   |  
 
 **아바타 이미지 파일 또는 파일 url 이 테이블에 없음**
@@ -154,9 +154,9 @@ name | VARCHAR(10) | NOT NULL |   |  
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
-season_id | INT | NOT NULL |   | 시즌(주차) 정보
+season_id | BIGINT | NOT NULL |   | 시즌(주차) 정보
 user_id | BIGINT | NOT NULL |   | FK(user)
-league_id | INT | NOT NULL |   | FK(league) 소속 리그
+league_id | BIGINT | NOT NULL |   | FK(league) 소속 리그
 group_id | BIGINT | NOT NULL |   | FK(group) 소속 그룹
 weekly_exp | BIGINT | NOT NULL | 0 | 주간 경험치 획득량
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
@@ -188,7 +188,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | INT | NOT NULL |   | PK
+season_id | BIGINT | NOT NULL |   | PK
 user_id | BIGINT | NOT NULL |   | PK
 weekly_exp | BIGINT | NOT NULL |   |  
 updated_at | TIMESTAMP | NOT NULL |   |  
@@ -209,7 +209,7 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | INT | NOT NULL |   | PK
+season_id | BIGINT | NOT NULL |   | PK
 user_id | BIGINT | NOT NULL |   | PK
 league_id | BIGINT | NOT NULL |   |  
 weekly_exp | BIGINT | NOT NULL |   |  
@@ -231,7 +231,7 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | INT | NOT NULL |   | PK
+season_id | BIGINT | NOT NULL |   | PK
 user_id | BIGINT | NOT NULL |   | PK
 group_id | BIGINT | NOT NULL |   |  
 weekly_exp | BIGINT | NOT NULL |   |  
@@ -269,7 +269,7 @@ ends_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-id | INT | NOT NULL |   | PK
+id | BIGINT | NOT NULL |   | PK
 name | VARCHAR(20) | NOT NULL |   |  
 
 
