@@ -346,6 +346,8 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 <details>
 <summary><b>quest_template 테이블</b></summary>
 
+유저에게 발급할 퀘스트 테이블
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
@@ -358,7 +360,7 @@ update_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 is_deleted | BOOLEAN | NOT NULL | FALSE |  
 duration | INT | NOT NULL |   | 퀘스트 수행 기간
 
-- 유저에게 발급할 퀘스트 테이블
+
 
 **인덱스**
 
