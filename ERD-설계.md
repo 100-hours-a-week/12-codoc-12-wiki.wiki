@@ -171,11 +171,73 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 </details>
 
-## global_leaderboard_snapshot
+<details>
+<summary><b>global_leaderboard_snapshot 테이블</b></summary>
 
-## league_leaderboard_snapshot
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+season_id | INT | NOT NULL |   | PK
+user_id | BIGINT | NOT NULL |   | PK
+weekly_exp | BIGINT | NOT NULL |   |  
+updated_at | TIMESTAMP | NOT NULL |   |  
+place_global | BIGINT | NOT NULL |   |  
+snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
-## group_leaderboard_snapshot
+**초기화**
+
+- (exp, updated_at) 을 정렬 기준으로 rank 해서 place_global 을 채움.
+
+**인덱스**
+
+1. (season_id, place_global)
+</details>
+
+<details>
+<summary><b>league_leaderboard_snapshot 테이블</b></summary>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+season_id | INT | NOT NULL |   | PK
+user_id | BIGINT | NOT NULL |   | PK
+league_id | BIGINT | NOT NULL |   |  
+weekly_exp | BIGINT | NOT NULL |   |  
+updated_at | TIMESTAMP | NOT NULL |   |  
+place_league | BIGINT | NOT NULL |   |  
+snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+
+**초기화**
+
+- 각 league 에 대해 `league_id is target_league_id` (exp, updated_at) 을 정렬 기준으로 rank 해서 place_league 을 채움.
+
+**인덱스**
+
+1. (season_id, league_id, place_league)
+</details>
+
+<details>
+<summary><b>group_leaderboard_snapshot 테이블</b></summary>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+season_id | INT | NOT NULL |   | PK
+user_id | BIGINT | NOT NULL |   | PK
+group_id | BIGINT | NOT NULL |   |  
+weekly_exp | BIGINT | NOT NULL |   |  
+updated_at | TIMESTAMP | NOT NULL |   |  
+place_group | BIGINT | NOT NULL |   |  
+snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+
+- 주간 종료시 그룹 리더보드 스냅샷 결과를 바탕으로 각 유저의 userDB의 league_id 업데이트.
+
+**초기화**
+
+- 각 group 에 대해 `group_id is target_group_id` (exp, updated_at) 을 정렬 기준으로 rank 해서 place_group 을 채움.
+
+**인덱스**
+
+1. (season_id, group_id, place_group)
+
+</details>
 
 
 <details>
