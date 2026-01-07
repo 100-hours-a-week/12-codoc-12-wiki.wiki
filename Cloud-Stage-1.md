@@ -41,6 +41,28 @@
 
 > 동시 연결 유지 시간은 길지만 실제 요청 발생은 간헐적인 구조
 
+## 3. 배포 아키텍처 선택 이유
+### 3.1 AWS 선택 이유
+### 3.2 Nginx 선택 이유
+### 3.2 인스턴스 선택 이유
+<img width="600" height="250" alt="인스턴스" src="https://github.com/user-attachments/assets/f940c576-4d6f-4ca4-9e8c-217898e0448e" />
+
+## 4. 배포 아키텍처
+### 4.1 전체 구성 요약
+- EC2 1대
+- Nginx
+- React 정적 파일
+- Spring Boot API
+- FastAPI (내부 AI 서비스)
+
+### 4.2 요청 흐름
+- Client → Nginx
+- / → React 정적 파일
+- /api → Spring Boot
+- /ai → FastAPI
+
+---
+
 ## 5. 배포 방식
 
 ### 5.1 단일 인스턴스 기반 수동(Big Bang) 배포 방식
@@ -172,27 +194,6 @@
 
 ---
 
-## 3. 배포 아키텍처 선택 이유
-### 3.1 AWS 선택 이유
-### 3.2 Nginx 선택 이유
-### 3.2 인스턴스 선택 이유
-<img width="600" height="250" alt="인스턴스" src="https://github.com/user-attachments/assets/f940c576-4d6f-4ca4-9e8c-217898e0448e" />
-
-## 4. 배포 아키텍처
-### 4.1 전체 구성 요약
-- EC2 1대
-- Nginx
-- React 정적 파일
-- Spring Boot API
-- FastAPI (내부 AI 서비스)
-
-### 4.2 요청 흐름
-- Client → Nginx
-- / → React 정적 파일
-- /api → Spring Boot
-- /ai → FastAPI
-
----
 
 ## 5.5 배포 절차 설명서
 
