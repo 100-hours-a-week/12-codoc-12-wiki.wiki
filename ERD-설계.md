@@ -419,6 +419,32 @@ submitted_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 제출 시각
 <summary><b>chatbot_message_history 테이블</b></summary>
 
 
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK, 식별자
+user_id | BIGINT | NOT NULL |   | FK(user), 회원 ID
+problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
+ai_message | VARCHAR(500) | NULL |   | AI가 보낸 메시지
+user_message | VARCHAR(500) | NULL |   | 회원이 보낸 메시지
+node | VARCHAR(20) | NOT NULL |   | ENUM(BACKGROUND, GOAL, RULE, CONSTRAINT)
+send_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 전송일
+
+
+<ul>
+<li>AI가 보낸 메시지 → user_message = NULL</li>
+<li>유저가 보낸 메시지 → ai_message = NULL</li>
+<li>마이페이지 내 AI 분석 리포트 생성을 위한 데이터로 활용.</li>
+<li>node (대화 단계, 풀이 단계) 정보를 포함.</li>
+</ul>
+<p><strong>인덱싱</strong></p>
+<ol>
+<li>(user_id, send_at)
+<ul>
+<li>유저와 챗봇의 대화 히스토리를 시간 순으로 AI에게 전달.</li>
+</ul>
+</li>
+</ol>
+
 </details>
 
 
