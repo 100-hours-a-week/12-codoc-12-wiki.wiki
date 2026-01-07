@@ -425,6 +425,15 @@ submitted_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 제출 시각
 <details>
 <summary><b>bookmark 테이블</b></summary>
 
+<p>사용자가 북마크한 문제를 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+user_id | BIGINT | NOT NULL |   | FK(user), 사용자 ID
+problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
+created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
+
 
 </details>
 
