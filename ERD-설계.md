@@ -31,7 +31,7 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 
 1. (is_deleted, last_access)
     - 전체 활성 유저 조회.
-    - 활성 기준은 `last_access + activate_thresold ≥ CURRENT_TIME`
+    - 활성 기준은 `is_deleted != FALSE and last_access + activate_thresold ≥ CURRENT_TIME`
 
 ## social_login
 
