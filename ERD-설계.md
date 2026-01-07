@@ -42,8 +42,8 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 
 
 
-### solved_cnt, solving_cnt, league_id 관리
-- 메인페이지, 마이페이지 상에서 자주 조회되는 정보를 반정규화.
+### solved_cnt, solving_cnt, league_id 반정규화
+- 메인페이지, 마이페이지 상에서 자주 조회되는 정보의 반정규화를 해 DB 접근 수를 감축
 
 ### 인덱스
 
