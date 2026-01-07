@@ -62,9 +62,42 @@ deleted_at | TIMESTAMP | NULL |   | 소셜 로그인 수단 제거 일시
 
 </details>
 
-## refresh_token
+<details>
+<summary><b>refresh_token 테이블</b></summary>
 
-## avatar
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+user_id | BIGINT | NOT NLL |   | FK(user)
+token_value | VARCHAR(255) | NOT NULL |   | 토큰 정보
+expires_at | TIMESTAMP | NOT NULL |   | 토큰 만료 시간
+
+**리프레시 토큰의 서버 측 저장**
+
+- 무효화, 재사용 탐지를 위함.
+- 추후 redis로 이관 또는 복합사용 예정.
+
+**인덱스**
+
+1. (expires_at)
+    - 만료된 토큰 주기적 정리(Cron) 를 빠르게 하기 위함
+    - `WHERE expires_at < NOW()` 를 빠르게 스캔하기 위해 사용.
+
+</details>
+
+<details>
+<summary><b>avatar 테이블</b></summary>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | INT | NOT NULL |   | PK
+name | VARCHAR(10) | NOT NULL |   |  
+
+**아바타 이미지 파일 또는 파일 url 이 테이블에 없음**
+
+- 유저가 사용가능한 아바타의 종류가 몇 없기 때문에 css에 모든 아바타 이미지를 함께 보내 프런트에서 그리도록 처리. (아바타 6종으로 기획)
+</details>
 
 # 문제 도메인
 
