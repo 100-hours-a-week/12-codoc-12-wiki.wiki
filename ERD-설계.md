@@ -224,7 +224,44 @@ sequence | INT | NOT NULL |   | 문제 내 퀴즈 순서
 </ul>
 </details>
 
-## summary_card
+<details>
+<summary><b>summary_card 테이블</b></summary>
+
+<p>문제별 요약 카드 정보를 저장하는 테이블</p>
+<p>요약 카드는 문제 독해 능력을 파악하는 퀴즈</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
+choice | JSON | NOT NULL |   | 요약 카드 선지
+
+
+<h3>인덱싱</h3>
+<ol>
+<li>(problem_id)</li>
+</ol>
+<h3>타입 선택 이유</h3>
+<ul>
+<li>choice: 조회 성능, 쿼리 단순성의 이점이 있으며, 요약 카드에 종속되어 있는 정적 데이터 조회를 위해 별도의 테이블로 분리해서 사용할 이유를 찾지 못했다.
+<ul>
+<li>
+<p>choice 예시 데이터</p>
+<pre><code class="language-json">{
+	[
+	{&quot;tag_id&quot; : 0, &quot;choice&quot;: [&quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;], &quot;ans&quot;: 3,},
+	{&quot;tag_id&quot; : 1, &quot;choice&quot;: [&quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;], &quot;ans&quot;: 2,},
+	{&quot;tag_id&quot; : 2, &quot;choice&quot;: [&quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;], &quot;ans&quot;: 1,},
+	{&quot;tag_id&quot; : 3, &quot;choice&quot;: [&quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;], &quot;ans&quot;: 0,}
+	]
+}
+</code></pre>
+</li>
+</ul>
+</li>
+</ul>
+
+</details>
 
 ## algorithm_tag_template
 
