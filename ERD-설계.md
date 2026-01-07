@@ -328,21 +328,6 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 </details>
 
-<details>
-<summary><b>season 테이블</b></summary>
-
-이름 | 타입 | 제약조건 | 기본값 | 설명
--- | -- | -- | -- | --
-id | BIGINT | NOT NULL |   | PK
-starts_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 주차 시작 시간
-ends_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간
-
-</details>
-
-<details>
-<summary><b> 테이블</b></summary>
-
-</details>
 
 
 # 퀘스트 도메인
