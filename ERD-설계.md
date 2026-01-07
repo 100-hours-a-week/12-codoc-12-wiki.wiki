@@ -428,7 +428,7 @@ problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
 ai_message | VARCHAR(500) | NULL |   | AI가 보낸 메시지
 user_message | VARCHAR(500) | NULL |   | 회원이 보낸 메시지
 node | VARCHAR(20) | NOT NULL |   | ENUM(BACKGROUND, GOAL, RULE, CONSTRAINT)
-send_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 전송일
+send_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 전송 일시
 
 
 <ul>
@@ -832,6 +832,6 @@ updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 id | BIGINT | NOT NULL |   | PK, 식별자
 user_id | BIGINT | NOT NULL |   | FK(user), 회원 ID
 content | JSON | NOT NULL |   | 리포트 본문
-analyzed_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 분석일
+analyzed_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 분석 일시
 
 </details>
