@@ -574,6 +574,8 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  스냅샷 시점
 <details>
 <summary><b>season 테이블</b></summary>
 
+시즌(주차) 정보 테이블
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
@@ -586,11 +588,15 @@ ends_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간
 <details>
 <summary><b>league 테이블</b></summary>
 
+리그 정보 테이블
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
 name | VARCHAR(20) | NOT NULL |   | 리그 명칭 
 
+### 리그를 enum이 아닌 테이블로 관리하는 이유
+- 추후 리그의 명칭, 단계 수 등의 개편이 있을 수 있음.
 
 </details>
 
@@ -598,6 +604,9 @@ name | VARCHAR(20) | NOT NULL |   | 리그 명칭 
 <details>
 <summary><b>group 테이블</b></summary>
 
+그룹 정보 테이블
+매 시즌(주차) 시작 마다 그룹들이 생성되며 각 그룹은 같은 리그에 소속된 유저 약 50명을 포함.
+- 리그별 그룹 크기는 추후 변경 될 수 있음.
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
