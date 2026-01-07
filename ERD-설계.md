@@ -492,6 +492,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - weekly_exp : 유저의 이번주 획득 exp를 트래킹 해서 저장. 메인페이지에서 노출.
 - weekly_exp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 점수를 획득한 시간이 된다.
 - 주기적(1시간 간격)으로 스냅샷을 저장.
+- 시즌 중간 새로 회원가입한 유저는 다음 시즌 시작 전까지 리더보드 테이블에서 조회되지 않음
 
 ### 인덱스
 
