@@ -35,6 +35,26 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 
 ## social_login
 
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+user_id | BIGINT | NOT NULL |   | FK(user)
+provider_name | VARCHAR(20) | NOT NULL |   | 소셜 로그인 제공 플랫폼
+provider_user_id | VARCHAR(255) | NOT NULL |   | 소셜 로그인 인증
+is_deleted | BOOLEAN | NOT NULL |   | 소셜 로그인 수단 제거 여부
+created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시
+update_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 일시
+deleted_at | TIMESTAMP | NULL |   | 소셜 로그인 수단 제거 일시
+
+**소셜로그인 테이블 분리 이유**
+
+- 기획에서 카카오 소셜 로그인 이외의 로그인 수단 제공하지 않고 있지만 추후 로그인 수단의 확장성을 고려하여 user table 과 분리. 동일 사용자가 다른 소셜로그인(이메일)로 로그인 할 경우 어떻게 처리 할지 정책, 구현의 고려사항이 있음.
+
+인덱스
+
+1. (provider_name, provider_user_id)
+    - 소셜 로그인 정보로 user_id 를 찾음.
+
 ## refresh_token
 
 ## avatar
