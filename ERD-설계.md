@@ -149,7 +149,8 @@ name | VARCHAR(10) | NOT NULL |   |  
 
 # 채팅 도메인
 
-## chat_room
+<details>
+<summary><b>chat_room 테이블</b></summary>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -164,7 +165,10 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 시각
 deleted_at | TIMESTAMP |   |   | 삭제 시각
 
-## chat_participant
+</details>
+
+<details>
+<summary><b>chat_participant 테이블</b></summary>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -176,7 +180,10 @@ is_joined | BOOLEAN | NOT NULL |   | 입장 여부
 joined_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 입장 시각
 leaved_at | TIMESTAMP |   |   | 퇴장 시각
 
-## chat_message
+</details>
+
+<details>
+<summary><b>chat_message 테이블</b></summary>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -188,6 +195,8 @@ is_deleted | BOOLEAN | NOT NULL |   | 삭제 여부
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 시각
 deleted_at | TIMESTAMP |   |   | 삭제 시각
+
+</details>
 
 # 퀘스트 도메인
 
