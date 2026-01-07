@@ -506,12 +506,12 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | BIGINT | NOT NULL |   | PK
-user_id | BIGINT | NOT NULL |   | PK
-weekly_exp | BIGINT | NOT NULL |   |  
+season_id | BIGINT | NOT NULL |   | PK. 시즌 주차 정보
+user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
+weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
 updated_at | TIMESTAMP | NOT NULL |   |  
-place_global | BIGINT | NOT NULL |   |  
-snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+place_global | BIGINT | NOT NULL |   |  전체 순위
+snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  스냅샷 시점
 
 ### 초기화
 
@@ -527,13 +527,13 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | BIGINT | NOT NULL |   | PK
-user_id | BIGINT | NOT NULL |   | PK
-league_id | BIGINT | NOT NULL |   |  
-weekly_exp | BIGINT | NOT NULL |   |  
+season_id | BIGINT | NOT NULL |   | PK. 시즌 주차 정보
+user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
+league_id | BIGINT | NOT NULL |   |  FK. 소속 리그
+weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
 updated_at | TIMESTAMP | NOT NULL |   |  
-place_league | BIGINT | NOT NULL |   |  
-snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+place_league | BIGINT | NOT NULL |   |  리그 순위
+snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  스냅샷 시점
 
 ### 초기화
 
@@ -549,13 +549,13 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | BIGINT | NOT NULL |   | PK
-user_id | BIGINT | NOT NULL |   | PK
-group_id | BIGINT | NOT NULL |   |  
-weekly_exp | BIGINT | NOT NULL |   |  
+season_id | BIGINT | NOT NULL |   | PK. 시즌 주차 정보
+user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
+group_id | BIGINT | NOT NULL |   |  FK. 소속 그룹
+weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
 updated_at | TIMESTAMP | NOT NULL |   |  
-place_group | BIGINT | NOT NULL |   |  
-snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+place_group | BIGINT | NOT NULL |   |  그룹 순위
+snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  스냅샷 시점
 
 - 주간 종료시 그룹 리더보드 스냅샷 결과를 바탕으로 각 유저의 userDB의 league_id 업데이트.
 
