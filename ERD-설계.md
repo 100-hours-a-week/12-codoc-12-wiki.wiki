@@ -120,7 +120,7 @@ name | VARCHAR(10) | NOT NULL |   |  
 <details>
 <summary><b>problem 테이블</b></summary>
 
-<p>알고리즘 문제 정보와 AI 챗봇이 활용할 답변 가이드를 저장하는 테이블</p>
+<p>코딩 테스트 문제 정보와 AI 챗봇이 활용할 답변 가이드를 저장하는 테이블</p>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -574,7 +574,7 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  스냅샷 시점
 <details>
 <summary><b>season 테이블</b></summary>
 
-시즌(주차) 정보 테이블
+<p>시즌(주차) 정보 테이블</p>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -588,7 +588,7 @@ ends_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간
 <details>
 <summary><b>league 테이블</b></summary>
 
-리그 정보 테이블
+<p>리그 정보 테이블</p>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -604,8 +604,8 @@ name | VARCHAR(20) | NOT NULL |   | 리그 명칭 
 <details>
 <summary><b>group 테이블</b></summary>
 
-그룹 정보 테이블
-매 시즌(주차) 시작 마다 그룹들이 생성되며 각 그룹은 같은 리그에 소속된 유저 약 50명을 포함.
+<p>그룹 정보 테이블</p>
+<p>매 시즌(주차) 시작 마다 그룹들이 생성되며 각 그룹은 같은 리그에 소속된 유저 약 50명을 포함.</p>
 - 리그별 그룹 크기는 추후 조정 가능.
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
