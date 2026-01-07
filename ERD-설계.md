@@ -25,7 +25,8 @@ updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최근갱신 시간
 deleted_at | TIMESTAMP | NULL |   | 탈퇴 일시
 last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 
-- solved_cnt, solving_cnt, league_id : 메인페이지, 마이페이지 상에서 자주 조회되는 정보를 반정규화.
+** solved_cnt, solving_cnt, league_id 관리**
+- 메인페이지, 마이페이지 상에서 자주 조회되는 정보를 반정규화.
 
 **인덱스**
 
@@ -46,7 +47,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시
 update_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 일시
 deleted_at | TIMESTAMP | NULL |   | 소셜 로그인 수단 제거 일시
 
-**소셜로그인 테이블 분리 이유**
+**소셜로그인 테이블 분리**
 
 - 기획에서 카카오 소셜 로그인 이외의 로그인 수단 제공하지 않고 있지만 추후 로그인 수단의 확장성을 고려하여 user table 과 분리. 동일 사용자가 다른 소셜로그인(이메일)로 로그인 할 경우 어떻게 처리 할지 정책, 구현의 고려사항이 있음.
 
