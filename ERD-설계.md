@@ -612,42 +612,90 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 <details>
 <summary><b>chat_room 테이블</b></summary>
 
+<p>채팅방의 정보를 관리하는 테이블</p>
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK, 채팅방 고유 식별자
-title | VARCHAR(100) | NOT NULL |   | 제목
-password | VARCHAR(100) |   |   | 비밀번호
+title | VARCHAR(100) | NOT NULL |   | 채팅방 제목
+password | VARCHAR(100) |   |   | 비공개 방 비밀번호
 participant_count | INT | NOT NULL |   | 참가자 수
-last_chat_message_id | BIGINT |   |   | 채팅방의 마지막 채팅 메시지 ID (사용자가 읽지 않은 메시지 수 조회에 사용)
-last_chat_at | TIMESTAMP |   |   | 채팅방의 마지막 채팅 시각
 is_deleted | BOOLEAN | NOT NULL |   | 삭제 여부
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 시각
 deleted_at | TIMESTAMP |   |   | 삭제 시각
+
+
+<h3>participant_count 반정규화 이유</h3>
+<ul>
+<li>채팅방 목록 및 검색 결과에서 항상 참여자 수가 함께 노출됨</li>
+<li>매번 <code>chat_room_participant</code> 테이블에서 COUNT 쿼리를 수행할 경우 비용 증가</li>
+<li>채팅방 입장/퇴장 시 원자적 UPDATE + 동일 트랜잭션으로 정합성 관리할 예정</li>
+</ul>
+<h3>인덱스 전략</h3>
+<ol>
+<li>(<code>is_deleted</code>)
+<ul>
+<li>검색 결과 및 목록 조회 시 기본 필터로 사용</li>
+</ul>
+</li>
+<li>Full-text (<code>title</code>)
+<ul>
+<li>채팅방 제목 검색 시 사용</li>
+</ul>
+</li>
+</ol>
 
 </details>
 
 <details>
 <summary><b>chat_participant 테이블</b></summary>
 
+<p>채팅방 참가자 정보를 관리하는 테이블</p>
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK, 채팅방 참가자 고유 식별자
-user_id | BIGINT | NOT NULL, UNIQUE(user_id, chat_room_id) |   | FK(user), 참가자 ID
+user_id | BIGINT | NOT NULL |   | FK(user), 참가자 ID
 chat_room_id | BIGINT | NOT NULL |   | FK(chat_room), 참가한 채팅방 ID
-last_read_message_id | BIGINT |   |   | FK(chat_message), 참가자가 마지막으로 읽은 메시지 ID (메시지를 읽지 않은 참가자 수 계산에 사용)
+last_read_message_id | BIGINT |   |   | 참가자가 채팅방에서 마지막으로 읽은 메시지 ID, chat_message.id와 정합성 필요
 is_joined | BOOLEAN | NOT NULL |   | 입장 여부
 joined_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 입장 시각
 leaved_at | TIMESTAMP |   |   | 퇴장 시각
+
+
+<h3>UNIQUE 제약</h3>
+<ol>
+<li>(<code>user_id</code>, <code>chat_room_id</code>)
+<ol>
+<li>한 사용자는 동일 채팅방에 동시에 한 번만 입장 가능</li>
+</ol>
+</li>
+</ol>
+<h3>인덱스 전략</h3>
+<ol>
+<li>(<code>user_id</code>, <code>is_joined</code>, <code>chat_room_id</code>)
+<ol>
+<li>사용자가 참여 중인 채팅방 목록 조회 시 사용</li>
+</ol>
+</li>
+</ol>
+
+### last_read_message_id 컬럼에 FK 제약 조건을 걸지 않은 이유
+
+- 읽음 처리 시 매우 자주 변경되는 데이터로, 매번 참조 무결성 검사 비용이 발생함
+- FK 없이 애플리케이션 레벨에서 정합성 관리할 예정
 
 </details>
 
 <details>
 <summary><b>chat_message 테이블</b></summary>
 
+<p>채팅방 내 메시지 로그를 관리하는 테이블</p>
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-id | BIGINT | NOT NULL |   | PK, 채팅 메시지 고유 식별자
+id | BIGINT | NOT NULL, AUTO_INCREMENT |   | PK, 채팅 메시지 고유 식별자
 user_id | BIGINT | NOT NULL |   | FK(user), 작성자 ID
 chat_room_id | BIGINT | NOT NULL |   | FK(chat_room), 채팅방 ID
 content | VARCHAR(500) | NOT NULL |   | 메시지 내용
@@ -655,6 +703,21 @@ is_deleted | BOOLEAN | NOT NULL |   | 삭제 여부
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 시각
 deleted_at | TIMESTAMP |   |   | 삭제 시각
+
+
+<h3>타입 선택 이유</h3>
+<ul>
+<li>content: 현재 기획상 텍스트 입력만 가능하고, 최대 글자수를 제한하기 위해 VARCHAR 타입을 선택함.</li>
+</ul>
+<h3>인덱스 전략</h3>
+<ol>
+<li>(<code>chat_room_id</code>, <code>is_deleted</code>, <code>created_at</code> DESC)
+<ol>
+<li>채팅방 메시지를 최신순으로 페이징 처리할 때 사용</li>
+</ol>
+</li>
+</ol>
+<!-- notionvc: 25057416-59f5-4b63-ae86-8da2686123fc -->
 
 </details>
 
