@@ -61,7 +61,7 @@ id | BIGINT | NOT NULL |   | PK
 user_id | BIGINT | NOT NULL |   | FK(user)
 provider_name | VARCHAR(20) | NOT NULL |   | 소셜 로그인 제공 플랫폼
 provider_user_id | VARCHAR(255) | NOT NULL |   | 소셜 로그인 인증
-is_deleted | BOOLEAN | NOT NULL |   | 소셜 로그인 수단 제거 여부
+is_deleted | BOOLEAN | NOT NULL | FALSE  | 소셜 로그인 수단 제거 여부
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시
 update_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 수정 일시
 deleted_at | TIMESTAMP | NULL |   | 소셜 로그인 수단 제거 일시
