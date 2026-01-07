@@ -40,10 +40,10 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 
 
 
-**solved_cnt, solving_cnt, league_id 관리**
+### solved_cnt, solving_cnt, league_id 관리
 - 메인페이지, 마이페이지 상에서 자주 조회되는 정보를 반정규화.
 
-**인덱스**
+### 인덱스
 
 1. (is_deleted, last_access)
     - 전체 활성 유저 조회.
@@ -69,7 +69,7 @@ deleted_at | TIMESTAMP | NULL |   | 소셜 로그인 수단 제거 일시
 
 - 기획에서 카카오 소셜 로그인 이외의 로그인 수단 제공하지 않고 있지만 추후 로그인 수단의 확장성을 고려하여 user table 과 분리. 동일 사용자가 다른 소셜로그인(이메일)로 로그인 할 경우 어떻게 처리 할지 정책, 구현의 고려사항이 있음.
 
-**인덱스**
+### 인덱스
 
 1. (provider_name, provider_user_id)
     - 소셜 로그인 정보로 user_id 를 찾음.
@@ -92,7 +92,7 @@ expires_at | TIMESTAMP | NOT NULL |   | 토큰 만료 시간
 - 무효화, 재사용 탐지를 위함.
 - 추후 redis로 이관 또는 복합사용 예정.
 
-**인덱스**
+### 인덱스
 
 1. (expires_at)
     - 만료된 토큰 주기적 정리(Cron) 를 빠르게 하기 위함
@@ -166,7 +166,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - weekly_exp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 점수를 획득한 시간이 된다.
 - 주기적(1시간 간격)으로 스냅샷을 저장.
 
-**인덱스**
+### 인덱스
 
 1. (season_id)
     - 스냅샷 생성을 위해 이번 시즌(주차) 모든 참여자 정보를 조회.
@@ -194,11 +194,11 @@ updated_at | TIMESTAMP | NOT NULL |   |  
 place_global | BIGINT | NOT NULL |   |  
 snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
-**초기화**
+### 초기화
 
 - (exp, updated_at) 을 정렬 기준으로 rank 해서 place_global 을 채움.
 
-**인덱스**
+### 인덱스
 
 1. (season_id, place_global)
 </details>
@@ -216,11 +216,11 @@ updated_at | TIMESTAMP | NOT NULL |   |  
 place_league | BIGINT | NOT NULL |   |  
 snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
-**초기화**
+### 초기화
 
 - 각 league 에 대해 `league_id is target_league_id` (exp, updated_at) 을 정렬 기준으로 rank 해서 place_league 을 채움.
 
-**인덱스**
+### 인덱스
 
 1. (season_id, league_id, place_league)
 </details>
@@ -240,11 +240,11 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 - 주간 종료시 그룹 리더보드 스냅샷 결과를 바탕으로 각 유저의 userDB의 league_id 업데이트.
 
-**초기화**
+### 초기화
 
 - 각 group 에 대해 `group_id is target_group_id` (exp, updated_at) 을 정렬 기준으로 rank 해서 place_group 을 채움.
 
-**인덱스**
+### 인덱스
 
 1. (season_id, group_id, place_group)
 
@@ -362,7 +362,7 @@ duration | INT | NOT NULL |   | 퀘스트 수행 기간
 
 
 
-**인덱스**
+### 인덱스
 
 1. (is_deleted, type)
     - 매일 정해진 시간 `is_deleted is FALSE and type = 'DAILY'`  인 퀘스트들을 전체 유저에게 발급.
@@ -388,8 +388,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - 각 유저에게 발급된 퀘스트.
 - 메인페이지의 퀘스트 목록, 기습퀴즈 이벤트 팝업을 통해 확인.
 
-**인덱스**
-
+### 인덱스
 1. (user_id, is_expired)
     - 메인페이지에서 유저에게 발급된 유효한 퀘스트를 조회.
 
@@ -414,7 +413,7 @@ is_done | BOOLEAN | NOT NULL | FALSE | 해결 또는 기간 만료시 TRUE
 - 사용자에 대해 문제가 1개 이하 남았을 때 AI API에 새로 5문제를 요청한다.
 - 갱신 주기 (매일 새벽) 마다 각 활성 사용자에 대해 current_recommend_problem으로 한 문제를 내려준 뒤 모든 문제를 is_done=TRUE 처리하고 활성 이용자에 대해 5문제를 뽑아온다.
 
-**인덱스**
+### 인덱스
 
 1. (user_id, is_done)
 
@@ -435,7 +434,7 @@ updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - 사용자가 문제를 해결 할 때마다 해당 사용자의 추천 문제인지를 확인하고 추천 문제가 맞다면 대기 테이블로 부터 새로 받아 update 한다.
 - 갱신 주기 마다 대기 테이블의 문제로 update 한다.
 
-**인덱스**
+### 인덱스
 
 1. (user_id)
 
