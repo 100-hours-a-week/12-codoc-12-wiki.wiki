@@ -359,6 +359,10 @@ id | BIGINT | NOT NULL |   | PK
 problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
 calculated_at | TIMESTAMP | NOT NULL |   | 집계 기준 시각
 
+### 인덱스
+
+1. (calculated_at)
+    - 가장 최근 선정된 문제를 조회해서 메인페이지에 보여줌.
 
 </details>
 
