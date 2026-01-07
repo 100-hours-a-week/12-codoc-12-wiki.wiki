@@ -164,7 +164,7 @@
 |---|---|
 | 배포 대상 | React, Spring Boot, AI(FastAPI) |
 | 배포 방식 | Big Bang 수작업 배포 |
-| 배포 환경 | AWS EC2 (CPU), RunPod (GPU) |
+| 배포 환경 | AWS EC2 (CPU) |
 | 담당자 | 클라우드 팀 |
 | 평균 소요 시간 | 약 10~15분 |
 | 예상 다운타임 | 약 3~5분 |
