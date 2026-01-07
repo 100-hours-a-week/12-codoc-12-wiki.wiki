@@ -758,6 +758,14 @@ updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 </details>
 
-## analysis_report
+<details>
+<summary><b>analysis_report 테이블</b></summary>
 
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK, 식별자
+user_id | BIGINT | NOT NULL |   | FK(user), 회원 ID
+content | JSON | NOT NULL |   | 리포트 본문
+analyzed_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 분석일
 
+</details>
