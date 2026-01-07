@@ -164,11 +164,43 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 ## group_leaderboard_snapshot
 
-## season
 
-## league
+<details>
+<summary><b>season 테이블</b></summary>
 
-## group
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+starts_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 주차 시작 시간
+ends_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간
+
+</details>
+
+
+<details>
+<summary><b>league 테이블</b></summary>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | INT | NOT NULL |   | PK
+name | VARCHAR(20) | NOT NULL |   |  
+
+
+</details>
+
+
+<details>
+<summary><b>group 테이블</b></summary>
+
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+season_id | BIGINT | NOT NULL |   | FK
+created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+
+
+</details>
 
 # 채팅 도메인
 
