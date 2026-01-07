@@ -627,7 +627,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 # 채팅 도메인
 
 <details>
-<summary><b>chat_room 테이블</b></summary>
+<summary><b>chat_room 테이블</b> ✅</summary>
 
 <p>채팅방의 정보를 관리하는 테이블</p>
 
@@ -682,7 +682,7 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 </details>
 
 <details>
-<summary><b>chat_participant 테이블</b></summary>
+<summary><b>chat_participant 테이블</b> ✅</summary>
 
 <p>채팅방 참가자 정보를 관리하는 테이블</p>
 
@@ -738,7 +738,7 @@ leaved_at | TIMESTAMP |   |   | 퇴장 시각
 </details>
 
 <details>
-<summary><b>chat_message 테이블</b></summary>
+<summary><b>chat_message 테이블</b> ✅</summary>
 
 <p>채팅방 내 메시지 정보를 관리하는 테이블</p>
 
