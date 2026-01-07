@@ -226,3 +226,5 @@ java -jar app.jar
 ---
 
 ### 5.7 배포 전후 한눈에 볼 수 있게 도식화
+
+<img width="1101" height="529" alt="배포 프로세스 drawio" src="https://github.com/user-attachments/assets/8932887f-8d95-4c8b-a4a5-4c9b2d2485e6" />
