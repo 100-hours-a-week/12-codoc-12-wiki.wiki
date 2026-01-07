@@ -188,7 +188,41 @@ answer_guide | JSON | NOT NULL |   | AI 챗봇이 활용할 답변 가이드
 
 </details>
 
-## quiz
+<details>
+<summary><b>quiz 테이블</b></summary>
+
+<h3>quiz</h3>
+<p>문제별 퀴즈 정보를 저장하는 테이블</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK, 퀴즈 고유 식별자
+problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
+question | VARCHAR(255) | NOT NULL |   | 퀴즈 질문
+choice | JSON | NOT NULL |   | 객관식 선지
+sequence | INT | NOT NULL |   | 문제 내 퀴즈 순서
+
+
+<h3>인덱스</h3>
+<ol>
+<li>(problem_id, sequence)</li>
+</ol>
+<h3>타입 선택 이유</h3>
+<ul>
+<li>choice: 조회 성능, 쿼리 단순성의 이점이 있으며, 퀴즈에 종속되어 있는 정적 데이터 조회를 위해 별도의 테이블로 분리해서 사용할 이유를 찾지 못했다.
+<ul>
+<li>
+<p>choice 예시 데이터</p>
+<pre><code class="language-json">{
+	&quot;choice&quot;: [&quot;abc&quot;, &quot;def&quot;, &quot;ghi&quot;],
+	&quot;ans&quot;: 0,
+}
+</code></pre>
+</li>
+</ul>
+</li>
+</ul>
+</details>
 
 ## summary_card
 
