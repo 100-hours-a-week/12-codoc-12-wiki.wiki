@@ -5,8 +5,7 @@
 # 회원 도메인
 
 <details>
-<summary><b>user</b></summary>
-
+<summary><b>user 테이블</b></summary>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -38,7 +37,8 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 
 </details>
 
-## social_login
+<details>
+<summary><b>social_login 테이블</b></summary>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -59,6 +59,8 @@ deleted_at | TIMESTAMP | NULL |   | 소셜 로그인 수단 제거 일시
 
 1. (provider_name, provider_user_id)
     - 소셜 로그인 정보로 user_id 를 찾음.
+
+</details>
 
 ## refresh_token
 
