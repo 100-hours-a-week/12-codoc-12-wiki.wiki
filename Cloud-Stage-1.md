@@ -212,6 +212,41 @@ java -jar app.jar
 
 ### 5.5 수행 명령어
 
+<details>
+  <summary>nginx.conf</summary>
+
+```
+  server {
+    listen 80;
+    server_name codoc.com www.codoc.com;
+
+    location / {
+        root /var/www/html;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://localhost:8080/;
+        proxy_set_header Host $host;
+    }
+
+    location /ai/ {
+        proxy_pass http://localhost:5000/;
+        proxy_set_header Host $host;
+    }
+}
+```
+
+</details>
+
+<details>
+  <summary>ㅇㅇㅇ</summary>
+```
+ㅇㅇㅇ
+```
+</details>
+
 ---
 
 ### 5.6 배포 아키텍처 다이어그램 및 선택 이유
