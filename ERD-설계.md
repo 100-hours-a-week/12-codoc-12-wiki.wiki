@@ -17,7 +17,7 @@
 # 회원 도메인
 
 <details>
-<summary><b>user 테이블</b></summary>
+<summary><b>user 테이블</b> ✅</summary>
 
 <p>사용자 정보 저장 테이블</p>
 
@@ -55,7 +55,7 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 </details>
 
 <details>
-<summary><b>social_login 테이블</b></summary>
+<summary><b>social_login 테이블</b> ✅</summary>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -80,7 +80,7 @@ deleted_at | TIMESTAMP | NULL |   | 소셜 로그인 수단 제거 일시
 </details>
 
 <details>
-<summary><b>refresh_token 테이블</b></summary>
+<summary><b>refresh_token 테이블</b> ✅</summary>
 
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
@@ -104,7 +104,7 @@ expires_at | TIMESTAMP | NOT NULL |   | 토큰 만료 시간
 </details>
 
 <details>
-<summary><b>avatar 테이블</b></summary>
+<summary><b>avatar 테이블</b> ✅</summary>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
