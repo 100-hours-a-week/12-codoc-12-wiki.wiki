@@ -633,7 +633,6 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 <p>채팅방의 정보를 관리하는 테이블</p>
 
-
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
@@ -665,7 +664,7 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 </ul>
 <h3>인덱스 전략</h3>
 <ol>
-<li>(<code>is_deleted</code>, <code>last_message_at DESC</code>)
+<li>(<code>is_deleted</code>, <code>last_message_at DESC</code>, <code>last_message_id DESC</code>)
 <ol>
 <li>존재하는 채팅방 목록을 최신 채팅 순으로 정렬할 때 사용</li>
 </ol>
@@ -744,7 +743,6 @@ leaved_at | TIMESTAMP |   |   | 퇴장 시각
 
 <p>채팅방 내 메시지 정보를 관리하는 테이블</p>
 
-
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
@@ -759,7 +757,7 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 <h3>인덱스 전략</h3>
 <ol>
-<li>(<code>chat_room_id</code>, <code>send_at DESC</code>)
+<li>(<code>chat_room_id</code>, <code>send_at DESC</code>, <code>id DESC</code>)
 <ol>
 <li>채팅방 내 메시지를 최신순으로 조회할 때 사용</li>
 </ol>
