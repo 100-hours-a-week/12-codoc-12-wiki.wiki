@@ -477,6 +477,8 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 <details>
 <summary><b>leaderboard 테이블</b></summary>
 
+<p>사용자의 주간 경험치 획득량을 실시간으로 업데이트 하는 테이블</p>
+
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
@@ -490,14 +492,16 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 - 주간 시작 시점 전체 활성 유저의 league_id 정보를 토대로 그룹을 배정하고 리더보드 테이블에 insert.
 - weekly_exp : 유저의 이번주 획득 exp를 트래킹 해서 저장. 메인페이지에서 노출.
-- weekly_exp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 점수를 획득한 시간이 된다.
+- weekly_exp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 경험치를 획득한 시간이 된다.
 - 주기적(1시간 간격)으로 스냅샷을 저장.
 - 시즌 중간 새로 회원가입한 유저는 다음 시즌 시작 전까지 리더보드 테이블에서 조회되지 않음
 
 ### 인덱스
 
-1. (season_id)
+1. (season_id, user_id)
     - 스냅샷 생성을 위해 이번 시즌(주차) 모든 참여자 정보를 조회.
+    - 유저의 주간 획득 경험치량을 조회, 업데이트
+
 </details>
 
 <details>
