@@ -396,5 +396,26 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 # 분석/추천 도메인
 
 ## recommend_problem
+<details>
+<summary><b>recommended_problem_queue 테이블</b></summary>
+
+사용자에게 제공할 AI 추천 문제 대기 테이블
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+user_id | BIGINT | NOT NULL |   | FK(user), 추천 대상 사용자 ID
+problem_id | BIGINT | NOT NULL |   | FK(problem), 추천 대상 문제 ID
+recommended_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 추천 시각
+is_done | BOOLEAN | NOT NULL | FALSE | 해결 또는 기간 만료시 TRUE
+
+- 사용자에 대해 문제가 1개 이하 남았을 때 AI API에 새로 5문제를 요청한다.
+- 갱신 주기 (매일 새벽) 마다 각 활성 사용자에 대해 current_recommend_problem으로 한 문제를 내려준 뒤 모든 문제를 is_done=TRUE 처리하고 활성 이용자에 대해 5문제를 뽑아온다.
+
+**인덱스**
+
+1. (user_id, is_done)
+
+</details>
 
 ## analysis_report
