@@ -358,7 +358,29 @@ duration | INT | NOT NULL |   | 퀘스트 수행 기간
 
 </details>
 
-## user_quest
+<details>
+<summary><b>user_quest 테이블</b></summary>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+user_id | BIGINT | NOT NULL |   | FK
+quest_id | BIGINT | NOT NULL |   | FK
+status | ENUM('IN_PROGRESS', 'COMPLETED', 'CLAIMED') | NOT NULL |   | 퀘스트 진행 상태
+type | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL |   | 퀘스트 유형
+expires_at | TIMESTAMP | NOT NULL |   |  
+is_expired | BOOLEAN | NOT NULL | FALSE |  
+created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
+
+- 각 유저에게 발급된 퀘스트.
+- 메인페이지의 퀘스트 목록, 기습퀴즈 이벤트 팝업을 통해 확인.
+
+**인덱스**
+
+1. (user_id, is_expired)
+    - 메인페이지에서 유저에게 발급된 유효한 퀘스트를 조회.
+
+</details>
 
 # 분석/추천 도메인
 
