@@ -588,7 +588,7 @@ ends_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
-name | VARCHAR(20) | NOT NULL |   |  
+name | VARCHAR(20) | NOT NULL |   | 리그 명칭 
 
 
 </details>
