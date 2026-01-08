@@ -99,8 +99,8 @@ expires_at | TIMESTAMP | NOT NULL |   | 토큰 만료 시간
     - `WHERE expires_at < NOW()` 를 빠르게 스캔하기 위해 사용.
 
 
-<details>
-<summary><b>avatar 테이블</b> ✅</summary>
+
+<h2>avatar 테이블</h2>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -110,12 +110,11 @@ name | VARCHAR(10) | NOT NULL |   |  
 **아바타 이미지 파일 또는 파일 url 이 테이블에 없음**
 
 - 유저가 사용가능한 아바타의 종류가 몇 없기 때문에 css에 모든 아바타 이미지를 함께 보내 프런트에서 그리도록 처리. (아바타 6종으로 기획)
-</details>
+
 
 # 문제 도메인
 
-<details>
-<summary><b>problem 테이블</b></summary>
+<h2>problem 테이블</h2>
 
 <p>코딩 테스트 문제 정보와 AI 챗봇이 활용할 답변 가이드를 저장하는 테이블</p>
 
@@ -183,12 +182,11 @@ answer_guide | JSON | NOT NULL |   | AI 챗봇이 활용할 답변 가이드
 </li>
 </ul>
 
-</details>
 
-<details>
-<summary><b>quiz 테이블</b></summary>
 
-<h3>quiz</h3>
+
+<h2>quiz 테이블</h2>
+
 <p>문제별 퀴즈 정보를 저장하는 테이블</p>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
@@ -219,10 +217,9 @@ sequence | INT | NOT NULL |   | 문제 내 퀴즈 순서
 </ul>
 </li>
 </ul>
-</details>
 
-<details>
-<summary><b>summary_card 테이블</b></summary>
+
+<h2>summary_card 테이블</h2>
 
 <p>문제별 요약 카드 정보를 저장하는 테이블</p>
 <p>요약 카드는 문제 독해 능력을 파악하는 퀴즈</p>
@@ -258,10 +255,10 @@ choice | JSON | NOT NULL |   | 요약 카드 선지
 </li>
 </ul>
 
-</details>
 
-<details>
-<summary><b>algorithm_tag_template 테이블</b></summary>
+
+
+<h2>algorithm_tag_template 테이블</h2>
 
 <p>알고리즘 유형을 저장하는 테이블</p>
 
@@ -280,10 +277,8 @@ name | VARCHAR(100) | NOT NULL, UNIQUE |   | 알고리즘 유형 이름
 </li>
 </ul>
 
-</details>
 
-<details>
-<summary><b>problem_algorithm_tag 테이블</b></summary>
+<h2>problem_algorithm_tag 테이블</h2>
 
 <p>문제별 알고리즘 유형을 저장하는 테이블</p>
 
@@ -296,11 +291,7 @@ problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
 algorithm_tag_id | BIGINT | NOT NULL |   | FK(algorithm_type), 알고리즘 유형 ID
 
 
-</details>
-
-
-<details>
-<summary><b>quiz_tag_template 테이블</b></summary>
+<h2>quiz_tag_template 테이블</h2>
 
 <p>퀴즈 유형을 저장하는 테이블</p>
 
@@ -309,11 +300,8 @@ algorithm_tag_id | BIGINT | NOT NULL |   | FK(algorithm_type), 알고리즘 유
 id | BIGINT | NOT NULL |   | PK
 name | VARCHAR(100) | NOT NULL |   | 퀴즈 유형 이름
 
-</details>
 
-
-<details>
-<summary><b>quiz_tag 테이블</b></summary>
+<h2>quiz_tag 테이블</h2>
 
 <p>퀴즈와 퀴즈 유형의 N:N 관계를 위한 중간 테이블</p>
 
@@ -327,11 +315,8 @@ quiz_tag_id | BIGINT | NOT NULL |   | FK(quiz_tag_template), 퀴즈 유형 ID
 
 1. (quiz_id)
 
-</details>
 
-
-<details>
-<summary><b>summary_card_tag_template 테이블</b></summary>
+<h2>summary_card_tag_template 테이블</h2>
 
 <p>요약 카드 문항 유형을 저장하는 테이블</p>
 
@@ -341,11 +326,7 @@ id | BIGINT | NOT NULL |   | PK
 name | VARCHAR(100) | NOT NULL |   | 요약 카드 문항 유형 이름
 
 
-</details>
-
-
-<details>
-<summary><b>popular_problem_ranking 테이블</b></summary>
+<h2>popular_problem_ranking 테이블</h2>
 
 <p>지난 1시간 동안 가장 많이 조회된 문제를 저장하는 테이블</p>
 
@@ -360,13 +341,11 @@ calculated_at | TIMESTAMP | NOT NULL |   | 집계 기준 시각
 1. (calculated_at)
     - 가장 최근 선정된 문제를 조회해서 메인페이지에 보여줌.
 
-</details>
 
 # 학습 도메인
 
 
-<details>
-<summary><b>problem_submit_history 테이블</b></summary>
+<h2>problem_submit_history 테이블</h2>
 
 <p>사용자의 문제 제출 이력을 저장하는 테이블</p>
 
@@ -384,11 +363,8 @@ submitted_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 제출 시각
 <li>쓰기 중심</li>
 </ul>
 
-</details>
 
-
-<details>
-<summary><b>quiz_submit_history 테이블</b></summary>
+<h2>quiz_submit_history 테이블</h2>
 
 <p>사용자의 퀴즈 제출 이력을 저장하는 테이블</p>
 
@@ -400,11 +376,8 @@ quiz_id | BIGINT | NOT NULL |   | FK(quiz), 퀴즈 ID
 result | VARCHAR(20) | NOT NULL |   | 제출 결과 (PASSED, FAILED),
 submitted_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 제출 시각
 
-</details>
 
-
-<details>
-<summary><b>summary_card_submit_history 테이블</b></summary>
+<h2>summary_card_submit_history 테이블</h2>
 
 <p>사용자의 요약 카드 제출 이력을 저장하는 테이블</p>
 
@@ -417,11 +390,8 @@ summary_card_tag_template_id | BIGINT | NOT NULL |   | FK(summary_card_tag_temp
 result | VARCHAR(20) | NOT NULL |   | 제출 결과 (PASSED, FAILED),
 submitted_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 제출 시각
 
-</details>
 
-<details>
-<summary><b>chatbot_message_history 테이블</b></summary>
-
+<h2>chatbot_message_history 테이블</h2>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -449,11 +419,7 @@ send_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 전송 일시
 </li>
 </ol>
 
-</details>
-
-
-<details>
-<summary><b>bookmark 테이블</b></summary>
+<h2>bookmark 테이블</h2>
 
 <p>사용자가 북마크한 문제를 저장하는 테이블</p>
 
@@ -465,12 +431,11 @@ problem_id | BIGINT | NOT NULL |   | FK(problem), 문제 ID
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 
 
-</details>
 
 # 리더보드 도메인
 <p> <b>추후 redis Zset (sorted set) 적용</b> </p>
-<details>
-<summary><b>leaderboard 테이블</b></summary>
+
+<h2>leaderboard 테이블</h2>
 
 <p>사용자의 주간 경험치 획득량을 실시간으로 업데이트 하는 테이블</p>
 
@@ -497,10 +462,8 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
     - 스냅샷 생성을 위해 이번 시즌(주차) 모든 참여자 정보를 조회.
     - 유저의 주간 획득 경험치량을 조회, 업데이트
 
-</details>
 
-<details>
-<summary><b>snapshot table 공통 사항</b></summary>
+<h2>snapshot table 공통 사항</h2>
 
 - updated_at은 snapshot 시점의 원본 리더보드 updated_at. 스냅샷 테이블은 INSERT only.
 - snapshot의 weekly_exp는 스냅샷 시점의 weekly_exp 이므로 메인페이지에서 보여주는 weekly_exp는 원본 리더보드에서 조회해야함.
@@ -509,10 +472,8 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - 순위 정렬 기준은 `weekly_exp DESC, updated_at ASC, user_id ASC`
 - 스냅샷 테이블에는 FK를 걸지 않음 : INSERT 속도가 빨라짐, 테이블 크기가 커질 경우 파티셔닝 하기 용이함.
 
-</details>
 
-<details>
-<summary><b>global_leaderboard_snapshot 테이블</b></summary>
+<h2>global_leaderboard_snapshot 테이블</h2>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -530,10 +491,9 @@ place_global | BIGINT | NOT NULL |   |  전체 순위
 ### 인덱스
 
 1. (snapshot_id, place_global)
-</details>
 
-<details>
-<summary><b>league_leaderboard_snapshot 테이블</b></summary>
+
+<h2>league_leaderboard_snapshot 테이블</h2>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -551,10 +511,9 @@ place_league | BIGINT | NOT NULL |   |  리그 순위
 ### 인덱스
 
 1. (snapshot_id, league_id, place_league)
-</details>
 
-<details>
-<summary><b>group_leaderboard_snapshot 테이블</b></summary>
+
+<h2>group_leaderboard_snapshot 테이블</h2>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -575,11 +534,8 @@ place_group | BIGINT | NOT NULL |   |  그룹 순위
 
 1. (snapshot_id, group_id, place_group)
 
-</details>
 
-
-<details>
-<summary><b>season 테이블</b></summary>
+<h2>season 테이블</h2>
 
 <p>시즌(주차) 정보 테이블</p>
 
@@ -589,11 +545,8 @@ id | BIGINT | NOT NULL |   | PK
 starts_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 주차 시작 시간
 ends_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간
 
-</details>
 
-
-<details>
-<summary><b>league 테이블</b></summary>
+<h2>league 테이블</h2>
 
 <p>리그 정보 테이블</p>
 
@@ -605,11 +558,8 @@ name | VARCHAR(20) | NOT NULL |   | 리그 명칭 
 ### 리그를 enum이 아닌 테이블로 관리하는 이유
 - 추후 리그의 명칭, 단계 수 등의 개편이 있을 수 있음.
 
-</details>
 
-
-<details>
-<summary><b>group 테이블</b></summary>
+<h2>group 테이블</h2>
 
 <p>그룹 정보 테이블</p>
 <p>매 시즌(주차) 시작 마다 그룹들이 생성되며 각 그룹은 같은 리그에 소속된 유저 약 50명을 포함.</p>
@@ -622,10 +572,8 @@ season_id | BIGINT | NOT NULL |   | FK
 league_id | BIGINT | NOT NULL |   | FK
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
-</details>
 
-<details>
-<summary><b>leaderboard_snapshot_run 테이블</b></summary>
+<h2>leaderboard_snapshot_run 테이블</h2>
 
 <p>리더보드 스냅샷 헤더 (FK 없음)</p>
 
@@ -643,13 +591,12 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | snapshot 생성 시간
 - 시간 정보는 정밀도, 타임존, 표현 형식 등의 이슈로 PK로 쓰기 적합하지 않음.
 - 필요시 leaderboard_snapshot_run 테이블에 재시도 로직을 위한 status 컬럼이나 로깅을 위한 row_count 등의 기록 컬럼을 추가하고 아카이빙 할 수 있음.
 
-</details>
 
 
 # 채팅 도메인
 
-<details>
-<summary><b>chat_room 테이블</b> ✅</summary>
+
+<h2>chat_room 테이블</h2>
 
 <p>채팅방의 정보를 관리하는 테이블</p>
 
@@ -700,10 +647,9 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 </li>
 </ol>
 
-</details>
 
-<details>
-<summary><b>chat_participant 테이블</b> ✅</summary>
+
+<h2>chat_participant 테이블</h2>
 
 <p>채팅방 참가자 정보를 관리하는 테이블</p>
 
@@ -756,10 +702,9 @@ leaved_at | TIMESTAMP |   |   | 퇴장 시각
 </li>
 </ol>
 
-</details>
 
-<details>
-<summary><b>chat_message 테이블</b> ✅</summary>
+
+<h2>chat_message 테이블</h2>
 
 <p>채팅방 내 메시지 정보를 관리하는 테이블</p>
 
@@ -793,7 +738,6 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 </li>
 </ol>
 
-</details>
 
 
 # 퀘스트 도메인
