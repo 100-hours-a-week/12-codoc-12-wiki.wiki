@@ -48,10 +48,11 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 
 ### 인덱스
 
-1. (is_deleted, last_access)
+1. (is_deleted, last_access, league_id)
     - 전체 활성 유저 조회.
     - 활성 기준은 `is_deleted != FALSE and last_access + activate_thresold ≥ CURRENT_TIME`
     - `acitivate_threshold` 는 1MONTH 로 설정하고 추후 조절 예정
+    - 퀘스트 발급, AI 추천 문제 발급, 리더보드 그룹 배정 등 주기적 이벤트에 활용.
 
 
 <h2>social_login 테이블</h2>
