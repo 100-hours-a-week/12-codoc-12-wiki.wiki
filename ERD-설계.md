@@ -96,6 +96,7 @@
    - `WHERE expires_at < NOW()` 를 빠르게 스캔하기 위해 사용.
 
 2. (token_value)
+   - 요청자 토큰 조회
 
 <h2>avatar 테이블</h2>
 
@@ -782,9 +783,10 @@
 ### 인덱스
 
 1. (is_deleted, type)
-   - 매일 정해진 시간 `is_deleted is FALSE and type = 'DAILY'` 인 퀘스트들을 전체 유저에게 발급.
-   - 매주 정해진 시간 `is_deleted is FALSE and type = 'WEEKLY'` 인 퀘스트들을 전체 유저에게 발급.
-   - 기습 퀴즈 이벤트 시 `is_deleted is FALSE and type = 'SURPRISE'` 인 퀘스트를 전체 유저에게 발급.
+   - 매일 정해진 시간 `is_deleted is FALSE and type = 'DAILY'` 인 퀘스트들을 전체 활성 유저에게 발급.
+   - 매주 정해진 시간 `is_deleted is FALSE and type = 'WEEKLY'` 인 퀘스트들을 전체 활성 유저에게 발급.
+   - 기습 퀴즈 이벤트 시 `is_deleted is FALSE and type = 'SURPRISE'` 인 퀘스트를 전체 활성 유저에게 발급.
+   - 비활성 유저의 경우 접속 시 발급.
 
 <h2>user_quest 테이블</h2>
 
