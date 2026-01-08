@@ -640,6 +640,14 @@ id | BIGINT | NOT NULL |   | PK
 season_id | BIGINT | NOT NULL | | 
 snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | snapshot 생성 시간
 
+### 인덱스
+1. (season_id, snapshot_at) : 히스토리 관리
+
+<h3>snapshot_at을 사용하지 않고 테이블로 분리한 이유</h3>
+- 3종의 스냅샷의 동일 시점을 보장
+- 필요시 leaderboard_snapshot 테이블에 재시도 로직을 위한 status 컬럼이나 로깅을 위한 row_count 등의 기록 컬럼을 추가하고 아카이빙 할 수 있음.
+- 시간 정보는 정밀도, 타임존, 표현 형식 등의 이슈로 PK로 쓰기 적합하지 않음.
+
 </details>
 
 
