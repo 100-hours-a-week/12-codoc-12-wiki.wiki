@@ -187,7 +187,6 @@ answer_guide | JSON | NOT NULL |   | AI 챗봇이 활용할 답변 가이드
 </ul>
 </li>
 </ul>
-<!-- notionvc: 157a7e55-8eae-48b8-b389-7d69ab7f755c -->
 
 </details>
 
@@ -474,7 +473,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 </details>
 
 # 리더보드 도메인
-
+## 추후 redis Zset (sorted set) 적용
 <details>
 <summary><b>leaderboard 테이블</b></summary>
 
