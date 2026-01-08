@@ -33,7 +33,7 @@ solving_cnt | INT | NOT NULL | 0 | 도전 중인 문제 수
 avatar_id | BIGINT | NULL |   | FK(avatar) 사용중인 프로필 아바타
 streak_color | VARCHAR(20) | NOT NULL |   | 스트릭 색상 설정 상태. ENUM('BLUE','RED','GREEN','YELLOW','PURPLE')
 daily_goal | VARCHAR(20) | NOT NULL |   | 일일 문제 해결 목표. ENUM('1','3','5')
-init_level | VARCHAR(20) | NOT NULL |   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM('newbie','pupil','specialist','expert','master')
+init_level | VARCHAR(20) | NOT NULL |   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM('newbie','pupil','specialist','expert','master')
 is_deleted | BOOLEAN | NOT NULL | FALSE | soft delete
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최근갱신 시간
@@ -44,6 +44,7 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
 
 ### solved_cnt, solving_cnt, league_id 반정규화
 - 메인페이지, 마이페이지 상에서 자주 조회되는 정보의 반정규화를 해 DB 접근 수를 감축
+- league_id 의 경우 새로 회원가입한 유저는 리더보드 테이블에 정보가 존재하지 않기 때문에 user 테이블에서 관리.
 
 ### 인덱스
 
