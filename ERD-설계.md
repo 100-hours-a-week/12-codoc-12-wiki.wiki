@@ -484,7 +484,6 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 id | BIGINT | NOT NULL |   | PK
 season_id | BIGINT | NOT NULL |   | 시즌(주차) 정보
 user_id | BIGINT | NOT NULL |   | FK(user)
-league_id | BIGINT | NOT NULL |   | FK(league) 소속 리그
 group_id | BIGINT | NOT NULL |   | FK(group) 소속 그룹
 weekly_exp | BIGINT | NOT NULL | 0 | 주간 경험치 획득량
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
