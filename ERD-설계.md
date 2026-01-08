@@ -627,7 +627,7 @@ name | VARCHAR(20) | NOT NULL |   | 리그 명칭 
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
 season_id | BIGINT | NOT NULL |   | FK
-leauge_id | BIGINT | NOT NULL |   | FK
+league_id | BIGINT | NOT NULL |   | FK
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 
