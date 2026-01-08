@@ -554,7 +554,7 @@
 | 이름         | 타입      | 제약조건 | 기본값            | 설명                         |
 | ------------ | --------- | -------- | ----------------- | ---------------------------- |
 | snapshot_id  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점             |
-| user_id      | BIGINT    | NOT NULL |                   | PK. 사용자 ID                |
+| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID                |
 | weekly_exp   | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치     |
 | updated_at   | TIMESTAMP | NOT NULL |                   |  원본 leaderboard.updated_at |
 | place_global | BIGINT    | NOT NULL |                   |  전체 순위                   |
@@ -572,7 +572,7 @@
 | 이름         | 타입      | 제약조건 | 기본값            | 설명                         |
 | ------------ | --------- | -------- | ----------------- | ---------------------------- |
 | snapshot_id  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점             |
-| user_id      | BIGINT    | NOT NULL |                   | PK. 사용자 ID                |
+| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID                |
 | league_id    | BIGINT    | NOT NULL |                   |  소속 리그                   |
 | weekly_exp   | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치     |
 | updated_at   | TIMESTAMP | NOT NULL |                   |  원본 leaderboard.updated_at |
@@ -591,7 +591,7 @@
 | 이름        | 타입      | 제약조건 | 기본값            | 설명                        |
 | ----------- | --------- | -------- | ----------------- | --------------------------- |
 | snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점            |
-| user_id     | BIGINT    | NOT NULL |                   | PK. 사용자 ID               |
+| user_id     | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID               |
 | group_id    | BIGINT    | NOT NULL |                   | 소속 그룹                   |
 | weekly_exp  | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치    |
 | updated_at  | TIMESTAMP | NOT NULL |                   | 원본 leaderboard.updated_at |
