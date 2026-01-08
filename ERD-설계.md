@@ -856,7 +856,6 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 # 분석/추천 도메인
 
-## recommend_problem
 <details>
 <summary><b>recommended_problem_queue 테이블</b></summary>
 
