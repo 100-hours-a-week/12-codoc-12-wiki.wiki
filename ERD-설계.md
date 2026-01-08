@@ -742,8 +742,8 @@ deleted_at | TIMESTAMP |   |   | 삭제 시각
 
 # 퀘스트 도메인
 
-<details>
-<summary><b>quest_template 테이블</b></summary>
+
+<h2>quest_template 테이블</h2>
 
 유저에게 발급할 퀘스트 테이블
 
@@ -768,10 +768,8 @@ duration | INT | NOT NULL |   | 퀘스트 수행 기간
     - 매주 정해진 시간 `is_deleted is FALSE and type = 'WEEKLY'`  인 퀘스트들을 전체 유저에게 발급.
     - 기습 퀴즈 이벤트 시 `is_deleted is FALSE and type = 'SURPRISE'`  인 퀘스트를 전체 유저에게 발급.
 
-</details>
 
-<details>
-<summary><b>user_quest 테이블</b></summary>
+<h2>user_quest 테이블</h2>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -791,12 +789,11 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 1. (user_id, is_expired)
     - 메인페이지에서 유저에게 발급된 유효한 퀘스트를 조회.
 
-</details>
+
 
 # 분석/추천 도메인
 
-<details>
-<summary><b>recommended_problem_queue 테이블</b></summary>
+<h2>recommended_problem_queue 테이블</h2>
 
 사용자에게 제공할 AI 추천 문제 대기 테이블
 
@@ -815,10 +812,8 @@ is_done | BOOLEAN | NOT NULL | FALSE | 해결 또는 기간 만료시 TRUE
 
 1. (user_id, is_done)
 
-</details>
 
-<details>
-<summary><b>recommended_problem 테이블</b></summary>
+<h2>recommended_problem 테이블</h2>
 
 사용자에게 제공된 추천 문제
 
@@ -836,10 +831,8 @@ updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 1. (user_id)
 
-</details>
 
-<details>
-<summary><b>analysis_report 테이블</b></summary>
+<h2>analysis_report 테이블</h2>
 
 사용자에게 제공된 AI 분석 리포트
 
@@ -850,4 +843,4 @@ user_id | BIGINT | NOT NULL |   | FK(user), 회원 ID
 content | JSON | NOT NULL |   | 리포트 본문
 analyzed_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 분석 일시
 
-</details>
+
