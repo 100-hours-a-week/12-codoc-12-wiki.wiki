@@ -630,7 +630,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 </details>
 
 <details>
-<summary><b>snapshot_at 테이블</b></summary>
+<summary><b>leaderboard_snapshot 테이블</b></summary>
 
 <p>리더보드 스냅샷 헤더 (FK 없음)</p>
 
