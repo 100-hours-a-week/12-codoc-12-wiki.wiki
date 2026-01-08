@@ -656,13 +656,161 @@ java -jar app.jar
 ```
 
 </details>
-
 <details>
-  <summary>ㅇㅇㅇ</summary>
-```
-ㅇㅇㅇ
-```
+<summary>## 5.5.4 수행 명령어 - nginx.conf</summary>
+
+```nginx
+server {
+    listen 80;
+    server_name codoc.com www.codoc.com;
+
+    location / {
+        root /var/www/html;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    location /api/ {
+        proxy_pass http://localhost:8080/;
+        proxy_set_header Host $host;
+    }
+
+    location /ai/ {
+        proxy_pass http://localhost:5000/;
+        proxy_set_header Host $host;
+    }
+}
 </details>
+<details> <summary>## 배포 환경 구축</summary>
+bash
+코드 복사
+# Python
+sudo apt update
+sudo apt install -y python3 python3-pip python3-venv git
+
+# Java
+sudo apt install -y openjdk-17-jdk
+echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> ~/.bashrc
+echo 'export PATH=$JAVA_HOME/bin:$PATH' >> ~/.bashrc
+source ~/.bashrc
+
+# Node
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# MySQL
+sudo apt install -y mysql-server
+sudo systemctl enable mysql
+sudo systemctl start mysql
+
+# Nginx
+sudo apt install -y nginx
+sudo systemctl enable nginx
+sudo systemctl start nginx
+</details>
+<details> <summary>## 배포 전 확인 및 수행사항</summary>
+환경변수 설정
+bash
+코드 복사
+export TZ=Asia/Seoul
+
+export SPRING_PROFILES_ACTIVE=prod
+export DB_URL="jdbc:mysql://localhost:3306/app_db"
+export DB_USERNAME="app_user"
+export DB_PASSWORD="app_password"
+
+export AI_HOST="0.0.0.0"
+export AI_PORT="8000"
+사전 검증 스크립트
+bash
+코드 복사
+REQUIRED_ENV_VARS=(TZ SPRING_PROFILES_ACTIVE DB_URL DB_USERNAME DB_PASSWORD AI_HOST AI_PORT)
+
+for VAR in "${REQUIRED_ENV_VARS[@]}"; do
+  [ -z "${!VAR}" ] && exit 1
+done
+
+systemctl is-active --quiet mysql || exit 1
+
+for PORT in 8080 8000; do
+  lsof -i :"$PORT" || true
+done
+
+mkdir -p /home/ubuntu/{fe,be,ai}/releases
+chmod o+x /home/ubuntu
+</details>
+<details> <summary>## 기존 프로세스 제거</summary>
+bash
+코드 복사
+#!/bin/bash
+pgrep -f uvicorn | xargs -r kill
+lsof -t -i:8080 | xargs -r kill
+</details>
+<details> <summary>## Front-End 배포</summary>
+bash
+코드 복사
+#!/bin/bash
+BASE=/home/ubuntu/fe
+
+mkdir -p $BASE/{source,releases}
+cd $BASE/source
+
+git pull || git clone <FE_REPO_URL> .
+
+npm install
+npm run build
+
+REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
+mkdir -p $REL
+cp -r .next public package.json $REL
+
+ln -sfn $REL $BASE/current
+</details>
+<details> <summary>## Back-End 배포</summary>
+bash
+코드 복사
+#!/bin/bash
+BASE=/home/ubuntu/be
+mkdir -p $BASE/{source,releases}
+cd $BASE/source
+
+git pull || git clone <BE_REPO_URL> .
+
+chmod 700 gradlew
+./gradlew build
+
+REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
+mkdir -p $REL
+cp build/libs/*.jar $REL/app.jar
+
+ln -sfn $REL $BASE/current
+cd $BASE/current
+
+nohup java -jar app.jar > app.log 2>&1 &
+echo $! > app.pid
+</details>
+<details> <summary>## AI 배포</summary>
+bash
+코드 복사
+#!/bin/bash
+BASE=/home/ubuntu/ai
+mkdir -p $BASE/{source,releases}
+cd $BASE/source
+
+git pull || git clone <AI_REPO_URL> .
+
+REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
+mkdir -p $REL
+cp -r . $REL
+
+ln -sfn $REL $BASE/current
+cd $BASE/current
+
+source venv/bin/activate
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+echo $! > app.pid
+</details> ```
+
 
 ---
 
