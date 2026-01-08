@@ -51,6 +51,7 @@
    - 활성 기준은 `is_deleted != FALSE and last_access + activate_thresold ≥ CURRENT_TIME`
    - `acitivate_threshold` 는 1MONTH 로 설정하고 추후 조절 예정
    - 퀘스트 발급, AI 추천 문제 발급, 리더보드 그룹 배정 등 주기적 이벤트에 활용.
+   - leauge_id 의 경우 정렬 조건이 아닌 리더보드 그룹 배정 시 커버링 인덱스로 사용하기 위해 붙임.
 
 <h2>social_login 테이블</h2>
 
@@ -493,7 +494,7 @@
 <li>마이페이지 내 AI 분석 리포트 생성을 위한 데이터로 활용.</li>
 <li>node (대화 단계, 풀이 단계) 정보를 포함.</li>
 </ul>
-<p><strong>인덱싱</strong></p>
+<p><strong>인덱스</strong></p>
 <ol>
 <li>(user_id, send_at)
 <ul>
