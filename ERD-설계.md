@@ -530,7 +530,7 @@ place_global | BIGINT | NOT NULL |   |  전체 순위
 
 ### 초기화
 
-- (exp, updated_at) 을 정렬 기준으로 rank 해서 place_global 을 채움.
+- 전체 유저에 대해 rank 해서 place_global 을 채움.
 
 ### 인덱스
 
@@ -552,7 +552,7 @@ place_league | BIGINT | NOT NULL |   |  리그 순위
 
 ### 초기화
 
-- 각 league 에 대해 `league_id is target_league_id` (exp, updated_at) 을 정렬 기준으로 rank 해서 place_league 을 채움.
+- 각 league 에 대해 `league_id is target_league_id` rank 해서 place_league 을 채움.
 
 ### 인덱스
 
@@ -576,7 +576,7 @@ place_group | BIGINT | NOT NULL |   |  그룹 순위
 
 ### 초기화
 
-- 각 group 에 대해 `group_id is target_group_id` (exp, updated_at) 을 정렬 기준으로 rank 해서 place_group 을 채움.
+- 각 group 에 대해 `group_id is target_group_id` rank 해서 place_group 을 채움.
 
 ### 인덱스
 
