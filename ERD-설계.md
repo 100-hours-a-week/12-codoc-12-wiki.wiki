@@ -133,6 +133,32 @@
   - 테이블 분리 시 JOIN 비용 + 구조 복잡도만 증가한다고 판단
   - AI 응답 품질 개선을 위한 구조화된 데이터(JSON)가 필요
 
+<details>
+
+<summary>answer_guide 예시 데이터</summary>
+
+```json
+{
+  "items": [
+    {
+      "paragraph_type": "BACKGROUND",
+      "original_text": "준규가 가지고 있는 동전은 총 N종류이고, 각각의 동전을 매우 많이 가지고 있다.",
+      "answer_context": "동전 종류 N개, 각 동전은 무한개",
+      "answer": ["N종류", "무한개"]
+    },
+    {
+      "paragraph_type": "CONSTRAINT",
+      "original_text": "첫째 줄에 N과 K가 주어진다. (1 ≤ N ≤ 10, 1 ≤ K ≤ 100,000,000)",
+      "answer_context": "N≤10, K≤1e8",
+      "answer": ["N<=10", "K<=100000000"]
+    }
+  ]
+}
+
+```
+
+</details>
+
 ### 인덱스 전략
 
 1. (`level`)
