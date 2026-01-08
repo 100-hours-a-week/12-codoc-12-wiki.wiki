@@ -99,6 +99,7 @@ expires_at | TIMESTAMP | NOT NULL |   | 토큰 만료 시간
     - 만료된 토큰 주기적 정리(Cron) 를 빠르게 하기 위함
     - `WHERE expires_at < NOW()` 를 빠르게 스캔하기 위해 사용.
 
+2. (token_value)
 
 
 <h2>avatar 테이블</h2>
