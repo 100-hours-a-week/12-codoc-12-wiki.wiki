@@ -689,7 +689,7 @@ sudo systemctl start nginx
 
 </details>
 
-<details> <summary>## 배포 전 확인 및 수행사항</summary>
+<details> <summary>배포 전 확인 및 수행사항</summary>
 환경변수 설정
 
 ```
