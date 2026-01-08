@@ -490,6 +490,7 @@ weekly_exp | BIGINT | NOT NULL | 0 | 주간 경험치 획득량
 updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
+- UNIQUE(season_id, user_id) .
 - 주간 시작 시점 전체 활성 유저의 league_id 정보를 토대로 그룹을 배정하고 리더보드 테이블에 insert.
 - weekly_exp : 유저의 이번주 획득 exp를 트래킹 해서 저장. 메인페이지에서 노출.
 - weekly_exp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 경험치를 획득한 시간이 된다.
@@ -626,6 +627,7 @@ name | VARCHAR(20) | NOT NULL |   | 리그 명칭 
 -- | -- | -- | -- | --
 id | BIGINT | NOT NULL |   | PK
 season_id | BIGINT | NOT NULL |   | FK
+leauge_id | BIGINT | NOT NULL |   | FK
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 
