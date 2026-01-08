@@ -548,7 +548,9 @@
 - ~~스냅샷 테이블에는 FK를 걸지 않음 : INSERT 속도가 빨라짐, 테이블 크기가 커질 경우 파티셔닝 하기 용이함.~~
 - 쓰기 보다 읽기가 많은 테이블이며 순위표 조회시 user_id를 통해 user.nickname 을 가져와야 하기 때문에 FK를 걸어줌.
 - 테이블 크기가 커지는 것의 근복적인 원인이 지나치게 많은 데이터기 대문에 파티셔닝이 아닌 비즈니스 로직 레벨에서 해결.
-
+<details>
+<summary>스냅샷 저장 범위</summary>
+</details>
 
 <h2>global_leaderboard_snapshot 테이블</h2>
 
