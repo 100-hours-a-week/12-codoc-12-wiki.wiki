@@ -683,10 +683,8 @@ sudo apt install -y nginx
 sudo systemctl enable nginx
 sudo systemctl start nginx
 ```
-</details>
-</details>
-</details>
-</details>
+<details> <summary>## 배포 전 확인 및 수행사항</summary>
+환경변수 설정
 </details>
 
 
