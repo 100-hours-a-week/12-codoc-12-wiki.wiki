@@ -511,7 +511,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - updated_at은 snapshot 시점의 원본 리더보드 updated_at. 스냅샷은 업데이트 없음.
 - snapshot의 weekly_exp는 스냅샷 시점의 weekly_exp 이므로 메인페이지에서 보여주는 weekly_exp는 원본 리더보드에서 조회해야함.
 - PK(season_id, snapshot_at, user_id) 복합키 사용 : 테이블에 INSERT/SELECT 이외의 커리가 사용되지 않으며 스냅샷을 참조하는 테이블이 존재하지 않음.
-- 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 모두 가져오고 `season_id is current_season_id and snapshot_at is last_snapshot_at`인 row들에 대해 place를 설정.
+- 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 조회, DENSE_RANK 를 통해 순위를 붙여 스냅샷 테이블에 INSERT.
 - 순위 정렬 기준은 `weekly_exp DESC, updated_at ASC, user_id ASC`
 
 </details>
