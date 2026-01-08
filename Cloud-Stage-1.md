@@ -657,9 +657,10 @@ java -jar app.jar
 
 </details>
 
-<details> <summary>## 배포 환경 구축</summary>
+<details> <summary>배포 환경 구축</summary>
 
 ```
+#!/bin/basn
 # Python
 sudo apt update
 sudo apt install -y python3 python3-pip python3-venv git
@@ -684,6 +685,151 @@ sudo apt install -y nginx
 sudo systemctl enable nginx
 sudo systemctl start nginx
 
+```
+
+</details>
+
+<details> <summary>## 배포 전 확인 및 수행사항</summary>
+환경변수 설정
+
+```
+#!/bin/bash
+export TZ=Asia/Seoul
+
+export SPRING_PROFILES_ACTIVE=prod
+export DB_URL="jdbc:mysql://localhost:3306/app_db"
+export DB_USERNAME="app_user"
+export DB_PASSWORD="app_password"
+
+export AI_HOST="0.0.0.0"
+export AI_PORT="8000"
+
+```
+
+사전 검증 스크립트
+```
+REQUIRED_ENV_VARS=(TZ SPRING_PROFILES_ACTIVE DB_URL DB_USERNAME DB_PASSWORD AI_HOST AI_PORT)
+
+for VAR in "${REQUIRED_ENV_VARS[@]}"; do
+  [ -z "${!VAR}" ] && exit 1
+done
+
+systemctl is-active --quiet mysql || exit 1
+
+for PORT in 8080 8000; do
+  lsof -i :"$PORT" || true
+done
+
+mkdir -p /home/ubuntu/{fe,be,ai}/releases
+chmod o+x /home/ubuntu
+```
+
+</details>
+
+
+<details> <summary>기존 프로세스 제거</summary>
+
+```
+#!/bin/bash
+set -e
+
+# Fast api
+AI_PIDS=$(pgrep -f "uvicorn" || true)
+
+if [ -n "$AI_PIDS" ]; then
+  echo "FastAPI 프로세스 종료 시도"
+  kill $AI_PIDS
+  sleep 2
+else
+  echo "FastAPI 실행 중인 프로세스 없음"
+fi
+
+
+# BE
+BE_PID_BY_PORT=$(lsof -t -i:8080 || true)
+
+if [ -n "$BE_PID_BY_PORT" ]; then
+  echo "Back-End 프로세스 종료 시도 (PID: $BE_PID_BY_PORT)"
+  kill $BE_PID_BY_PORT
+  sleep 3
+else
+  echo "8080 포트 사용 중인 프로세스 없음"
+fi
+```
+
+</details>
+
+
+<details> <summary> Front-End 배포</summary>
+
+```
+#!/bin/bash
+BASE=/home/ubuntu/fe
+
+mkdir -p $BASE/{source,releases}
+cd $BASE/source
+
+git pull || git clone <FE_REPO_URL> .
+
+npm install
+npm run build
+
+REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
+mkdir -p $REL
+cp -r .next public package.json $REL
+
+ln -sfn $REL $BASE/current
+```
+
+</details>
+
+<details> <summary> Back-End 배포</summary>
+
+```
+#!/bin/bash
+BASE=/home/ubuntu/be
+mkdir -p $BASE/{source,releases}
+cd $BASE/source
+
+git pull || git clone <BE_REPO_URL> .
+
+chmod 700 gradlew
+./gradlew build
+
+REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
+mkdir -p $REL
+cp build/libs/*.jar $REL/app.jar
+
+ln -sfn $REL $BASE/current
+cd $BASE/current
+
+nohup java -jar app.jar > app.log 2>&1 &
+echo $! > app.pid
+```
+
+</details>
+
+
+<details> <summary> AI 배포</summary>
+
+```
+#!/bin/bash
+BASE=/home/ubuntu/ai
+mkdir -p $BASE/{source,releases}
+cd $BASE/source
+
+git pull || git clone <AI_REPO_URL> .
+
+REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
+mkdir -p $REL
+cp -r . $REL
+
+ln -sfn $REL $BASE/current
+cd $BASE/current
+
+source venv/bin/activate
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+echo $! > app.pid
 ```
 
 </details>
