@@ -435,6 +435,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 
 # 리더보드 도메인
 <h3>추후 redis Zset 적용</h3>
+
 - 실시간으로 인덱스에 따라 순위를 확인할 수 있어 실시간 리더보드 제공 가능.
 
 <h2>leaderboard 테이블</h2>
