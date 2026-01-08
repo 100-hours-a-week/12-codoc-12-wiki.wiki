@@ -51,6 +51,29 @@
 
 > 동시 연결 유지 시간은 길지만 실제 요청 발생은 간헐적인 구조
 
+<details>
+  <summary><strong>트래픽 가정 근거</strong></summary>
+- DAU: 약 100명 (카테부 기준) <br>
+- 동시 활성 사용자: 약 30명(30%) <br>
+
+- 평균 세션 길이: 약 17분 <br>
+<details>
+  <summary><strong>이유</strong></summary>
+</details>
+
+- 사용자 한명당 평균 요청 수: 약 70회 <br>
+<details>
+  <summary><strong>이유</strong></summary>
+</details>
+
+- 평균 RPS: 약 4 RPS <br>
+<details>
+  <summary><strong>이유</strong></summary>
+</details>
+ 
+
+</details>
+
 ## 3. 배포 아키텍처 선택 이유
 
 ### 3.1 AWS 선택 이유 (수정중)
