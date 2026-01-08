@@ -477,6 +477,8 @@
    4. `user_id` : COUNT(DISTINCT) 대상
 
 ### redis로 이관 예정
+- 실시간 인기 문제를 위한 최근 1시간 기록만 필요.
+- 쓰기가 빈번.
 
 <h2>chatbot_message_history 테이블</h2>
 
