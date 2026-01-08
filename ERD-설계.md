@@ -509,7 +509,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 - updated_at은 snapshot 시점의 원본 리더보드 updated_at. 스냅샷은 업데이트 없음.
 - snapshot의 weekly_exp는 스냅샷 시점의 weekly_exp 이므로 메인페이지에서 보여주는 weekly_exp는 원본 리더보드에서 조회해야함.
-- PK(season_id, snapshot_at, user_id) 복합키 사용 : 테이블에 INSERT/SELECT 이외의 커리가 사용되지 않으며 스냅샷을 참조하는 테이블이 존재하지 않음.
+- PK(snapshot_id, user_id) 복합키 사용 : 테이블에 INSERT/SELECT 이외의 커리가 사용되지 않으며 스냅샷을 참조하는 테이블이 존재하지 않음.
 - 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 조회, DENSE_RANK 를 통해 순위를 붙여 스냅샷 테이블에 INSERT.
 - 순위 정렬 기준은 `weekly_exp DESC, updated_at ASC, user_id ASC`
 
@@ -520,8 +520,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | BIGINT | NOT NULL |   | PK. 시즌 주차 정보
-snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
+snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
 user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
 weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
 updated_at | TIMESTAMP | NOT NULL |   |  
@@ -534,7 +533,7 @@ place_global | BIGINT | NOT NULL |   |  전체 순위
 
 ### 인덱스
 
-1. (season_id, snapshot_at, place_global)
+1. (snapshot_id, place_global)
 </details>
 
 <details>
@@ -542,8 +541,7 @@ place_global | BIGINT | NOT NULL |   |  전체 순위
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | BIGINT | NOT NULL |   | PK. 시즌 주차 정보
-snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
+snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
 user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
 league_id | BIGINT | NOT NULL |   |  소속 리그
 weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
@@ -556,7 +554,7 @@ place_league | BIGINT | NOT NULL |   |  리그 순위
 
 ### 인덱스
 
-1. (season_id, snapshot_at, league_id, place_league)
+1. (snapshot_id, league_id, place_league)
 </details>
 
 <details>
@@ -564,8 +562,7 @@ place_league | BIGINT | NOT NULL |   |  리그 순위
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
-season_id | BIGINT | NOT NULL |   | PK. 시즌 주차 정보
-snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
+snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
 user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
 group_id | BIGINT | NOT NULL |   |  소속 그룹
 weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
@@ -580,7 +577,7 @@ place_group | BIGINT | NOT NULL |   |  그룹 순위
 
 ### 인덱스
 
-1. (season_id, snapshot_at, group_id, place_group)
+1. (snapshot_id, group_id, place_group)
 
 </details>
 
@@ -629,8 +626,21 @@ season_id | BIGINT | NOT NULL |   | FK
 league_id | BIGINT | NOT NULL |   | FK
 created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
+</details>
+
+<details>
+<summary><b>snapshot 테이블</b></summary>
+
+<p>리더보드 스냅샷 헤더 (FK 없음)</p>
+
+이름 | 타입 | 제약조건 | 기본값 | 설명
+-- | -- | -- | -- | --
+id | BIGINT | NOT NULL |   | PK
+season_id | BIGINT | NOT NULL | | 
+snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | snapshot 생성 시간
 
 </details>
+
 
 # 채팅 도메인
 
