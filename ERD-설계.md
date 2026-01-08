@@ -512,6 +512,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - PK(snapshot_id, user_id) 복합키 사용 : 테이블에 INSERT/SELECT 이외의 커리가 사용되지 않으며 스냅샷을 참조하는 테이블이 존재하지 않음.
 - 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 조회, DENSE_RANK 를 통해 순위를 붙여 스냅샷 테이블에 INSERT.
 - 순위 정렬 기준은 `weekly_exp DESC, updated_at ASC, user_id ASC`
+- 스냅샷 테이블에는 FK를 걸지 않음 : INSERT 속도가 빨라짐, 테이블 크기가 커질 경우 파티셔닝 하기 용이함.
 
 </details>
 
