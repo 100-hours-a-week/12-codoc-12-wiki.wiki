@@ -16,8 +16,8 @@
 
 # 회원 도메인
 
-<details>
-<summary><b>user 테이블</b> ✅</summary>
+
+<h2>user 테이블</h2>
 
 <p>사용자 정보 저장 테이블</p>
 
@@ -53,10 +53,8 @@ last_access | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간
     - 활성 기준은 `is_deleted != FALSE and last_access + activate_thresold ≥ CURRENT_TIME`
     - `acitivate_threshold` 는 1MONTH 로 설정하고 추후 조절 예정
 
-</details>
 
-<details>
-<summary><b>social_login 테이블</b> ✅</summary>
+<h2>social_login 테이블</h2>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -78,11 +76,9 @@ deleted_at | TIMESTAMP | NULL |   | 소셜 로그인 수단 제거 일시
 1. (provider_name, provider_user_id)
     - 소셜 로그인 정보로 user_id 를 찾음.
 
-</details>
 
-<details>
-<summary><b>refresh_token 테이블</b> ✅</summary>
 
+<h2>refresh_token 테이블</h2>
 
 이름 | 타입 | 제약조건 | 기본값 | 설명
 -- | -- | -- | -- | --
@@ -102,7 +98,6 @@ expires_at | TIMESTAMP | NOT NULL |   | 토큰 만료 시간
     - 만료된 토큰 주기적 정리(Cron) 를 빠르게 하기 위함
     - `WHERE expires_at < NOW()` 를 빠르게 스캔하기 위해 사용.
 
-</details>
 
 <details>
 <summary><b>avatar 테이블</b> ✅</summary>
