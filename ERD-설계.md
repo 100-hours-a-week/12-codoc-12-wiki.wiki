@@ -509,7 +509,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 
 - updated_at은 snapshot 시점의 원본 리더보드 updated_at. 스냅샷은 업데이트 없음.
 - snapshot의 weekly_exp는 스냅샷 시점의 weekly_exp 이므로 마이페이지에서 보여주는 weekly_exp는 원본 리더보드에서 조회해야함.
-- PK(season_id, user_id) : user_id 를 통해 유저의 place와 weekly_exp 를 찾음.
+- (season_id, snapshot_at, user_id) 복합키 사용 : 테이블에 INSERT/SELECT 이외의 커리가 사용되지 않으며 스냅샷을 참조하는 테이블이 존재하지 않음.
 - 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 모두 가져오고 place를 설정.
 - 순위 정렬 기준은 weekly_exp 에 대해 내림차순, 동점 시 updated_at 에 대해 오름차순.
 
@@ -533,7 +533,7 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  스냅샷 시점
 
 ### 인덱스
 
-1. (season_id, place_global)
+1. (season_id, snapshot_at, place_global)
 </details>
 
 <details>
@@ -555,7 +555,7 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  스냅샷 시점
 
 ### 인덱스
 
-1. (season_id, league_id, place_league)
+1. (season_id, snapshot_at, league_id, place_league)
 </details>
 
 <details>
@@ -579,7 +579,7 @@ snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  스냅샷 시점
 
 ### 인덱스
 
-1. (season_id, group_id, place_group)
+1. (season_id, snapshot_at, group_id, place_group)
 
 </details>
 
