@@ -473,7 +473,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 시각
 </details>
 
 # 리더보드 도메인
-## 추후 redis Zset (sorted set) 적용
+<p> <b>추후 redis Zset (sorted set) 적용</b> </p>
 <details>
 <summary><b>leaderboard 테이블</b></summary>
 
