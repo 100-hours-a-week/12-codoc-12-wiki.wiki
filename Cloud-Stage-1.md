@@ -657,6 +657,38 @@ java -jar app.jar
 
 </details>
 
+<details> <summary>## 배포 환경 구축</summary>
+```
+# Python
+sudo apt update
+sudo apt install -y python3 python3-pip python3-venv git
+
+# Java
+sudo apt install -y openjdk-17-jdk
+echo 'export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64' >> ~/.bashrc
+echo 'export PATH=$JAVA_HOME/bin:$PATH' >> ~/.bashrc
+source ~/.bashrc
+
+# Node
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# MySQL
+sudo apt install -y mysql-server
+sudo systemctl enable mysql
+sudo systemctl start mysql
+
+# Nginx
+sudo apt install -y nginx
+sudo systemctl enable nginx
+sudo systemctl start nginx
+```
+</details>
+</details>
+</details>
+</details>
+</details>
+
 
 ---
 
