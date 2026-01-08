@@ -471,6 +471,7 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 - 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 조회, DENSE_RANK 를 통해 순위를 붙여 스냅샷 테이블에 INSERT.
 - 순위 정렬 기준은 `weekly_exp DESC, updated_at ASC, user_id ASC`
 - 스냅샷 테이블에는 FK를 걸지 않음 : INSERT 속도가 빨라짐, 테이블 크기가 커질 경우 파티셔닝 하기 용이함.
+- 리더보드 조회를 위해 스냅샷에 걸어준 인덱스에는 `weekly_exp`를 추가해서 커버링 인덱스 활용.
 
 
 <h2>global_leaderboard_snapshot 테이블</h2>
@@ -490,7 +491,7 @@ place_global | BIGINT | NOT NULL |   |  전체 순위
 
 ### 인덱스
 
-1. (snapshot_id, place_global)
+1. (snapshot_id, place_global, weekly_exp)
 
 
 <h2>league_leaderboard_snapshot 테이블</h2>
@@ -510,7 +511,7 @@ place_league | BIGINT | NOT NULL |   |  리그 순위
 
 ### 인덱스
 
-1. (snapshot_id, league_id, place_league)
+1. (snapshot_id, league_id, place_league, weekly_exp)
 
 
 <h2>group_leaderboard_snapshot 테이블</h2>
@@ -532,7 +533,7 @@ place_group | BIGINT | NOT NULL |   |  그룹 순위
 
 ### 인덱스
 
-1. (snapshot_id, group_id, place_group)
+1. (snapshot_id, group_id, place_group, weekly_exp)
 
 
 <h2>season 테이블</h2>
