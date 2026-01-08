@@ -476,6 +476,8 @@
    3. `problem_id` : GROUP BY 대상
    4. `user_id` : COUNT(DISTINCT) 대상
 
+### redis로 이관 예정
+
 <h2>chatbot_message_history 테이블</h2>
 
 | 이름         | 타입         | 제약조건 | 기본값            | 설명                                     |
