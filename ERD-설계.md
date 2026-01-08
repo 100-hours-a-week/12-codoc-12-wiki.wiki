@@ -522,8 +522,8 @@ created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  
 -- | -- | -- | -- | --
 snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
 user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
-weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
-updated_at | TIMESTAMP | NOT NULL |   |  
+weekly_exp | BIGINT | NOT NULL |   |  스냅샷 시점 주간 경험치
+updated_at | TIMESTAMP | NOT NULL |   |  원본 leaderboard.updated_at
 place_global | BIGINT | NOT NULL |   |  전체 순위
 
 
@@ -544,8 +544,8 @@ place_global | BIGINT | NOT NULL |   |  전체 순위
 snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
 user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
 league_id | BIGINT | NOT NULL |   |  소속 리그
-weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
-updated_at | TIMESTAMP | NOT NULL |   |  
+weekly_exp | BIGINT | NOT NULL |   |  스냅샷 시점 주간 경험치
+updated_at | TIMESTAMP | NOT NULL |   |  원본 leaderboard.updated_at
 place_league | BIGINT | NOT NULL |   |  리그 순위
 
 ### 초기화
@@ -565,8 +565,8 @@ place_league | BIGINT | NOT NULL |   |  리그 순위
 snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점
 user_id | BIGINT | NOT NULL |   | PK. 사용자 ID
 group_id | BIGINT | NOT NULL |   |  소속 그룹
-weekly_exp | BIGINT | NOT NULL |   |  주간 경험치 획득량
-updated_at | TIMESTAMP | NOT NULL |   |  
+weekly_exp | BIGINT | NOT NULL |   |  스냅샷 시점 주간 경험치
+updated_at | TIMESTAMP | NOT NULL |   | 원본 leaderboard.updated_at
 place_group | BIGINT | NOT NULL |   |  그룹 순위
 
 - 주간 종료시 그룹 리더보드 스냅샷 결과를 바탕으로 각 유저의 userDB의 league_id 업데이트.
