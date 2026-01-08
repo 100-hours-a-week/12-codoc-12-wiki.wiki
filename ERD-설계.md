@@ -543,8 +543,11 @@
 - PK(snapshot_id, user_id) 복합키 사용 : 테이블에 INSERT/SELECT 이외의 커리가 사용되지 않으며 스냅샷을 참조하는 테이블이 존재하지 않음.
 - 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 조회, DENSE_RANK 를 통해 순위를 붙여 스냅샷 테이블에 INSERT.
 - 순위 정렬 기준은 `weekly_exp DESC, updated_at ASC, user_id ASC`
-- 스냅샷 테이블에는 FK를 걸지 않음 : INSERT 속도가 빨라짐, 테이블 크기가 커질 경우 파티셔닝 하기 용이함.
-- 리더보드 조회를 위해 스냅샷에 걸어준 인덱스에는 `weekly_exp`를 추가해서 커버링 인덱스 활용.
+- 리더보드 조회를 위해 인덱스에 `weekly_exp`를 추가해서 커버링 인덱스 활용.
+- ~~스냅샷 테이블에는 FK를 걸지 않음 : INSERT 속도가 빨라짐, 테이블 크기가 커질 경우 파티셔닝 하기 용이함.~~
+- 쓰기 보다 읽기가 많은 테이블이며 순위표 조회시 user_id를 통해 user.nickname 을 가져와야 하기 때문에 FK를 걸어줌.
+- 테이블 크기가 커지는 것의 근복적인 원인이 지나치게 많은 데이터기 대문에 파티셔닝이 아닌 비즈니스 로직 레벨에서 해결.
+
 
 <h2>global_leaderboard_snapshot 테이블</h2>
 
