@@ -467,15 +467,14 @@
 | id         | BIGINT    | NOT NULL |                   | PK                   |
 | user_id    | BIGINT    | NOT NULL |                   | FK(user), 사용자 ID  |
 | problem_id | BIGINT    | NOT NULL |                   | FK(problem), 문제 ID |
-| viewed_at  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 조회 시각            |
+| viewed_at  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 마지막 조회 시각            |
+
+- UNIQUE(user_id, problem_id)
 
 ### 인덱스 전략
 
-1. (`viewed_at`, `problem_id`, `user_id`) → 커버링 인덱스
+1. (`viewed_at`)
    1. `popular_problem` 테이블에 저장할 지난 1시간 인기 문제를 저장할 때 사용
-   2. `viewed_at` : WHERE 대상
-   3. `problem_id` : GROUP BY 대상
-   4. `user_id` : COUNT(DISTINCT) 대상
 
 ### redis로 이관 예정
 - 실시간 인기 문제를 위한 최근 1시간 기록만 필요.
