@@ -383,6 +383,16 @@ k6 기반 부하 테스트를 수행하였다.
 | Swap 사용 | 지속 발생 (300MB 이상) | 없음 |
 | 메모리 여유 | 60~80MB 수준 | 수백 MB |
 
+<details>
+  <summary><strong>부하테스트 결과 - t3.micro</strong></summary>
+<img width="766" height="765" alt="micro" src="https://github.com/user-attachments/assets/1b382bec-c775-47bb-84bb-ead08b52640d" />
+</details>
+
+<details>
+  <summary><strong>부하테스트 결과 - t3.small</strong></summary>
+<img width="771" height="780" alt="small" src="https://github.com/user-attachments/assets/b7599792-7498-4013-9651-4cb478e3ac68" />
+</details>
+
 테스트 결과, 두 인스턴스 모두 기능적으로는 요청을 정상 처리하였으며,  
 단순 CRUD 기반 V1 트래픽에서는 평균 응답 속도와 처리량의 차이가 크지 않았다.
 
