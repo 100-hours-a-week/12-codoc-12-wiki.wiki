@@ -287,7 +287,7 @@
 | id   | BIGINT       | NOT NULL |        | PK                       |
 | name | VARCHAR(100) | NOT NULL |        | 요약 카드 문항 태그 이름 |
 
-## **popular_problem_ranking 테이블 ☑️**
+## **popular_problem 테이블 ☑️**
 
 지난 1시간 동안 가장 많이 조회된 문제(인기 문제)를 저장하는 테이블
 
@@ -319,7 +319,7 @@
 1. Redis를 활용한 집계 주기 단축
    1. 현재는 시스템 부하를 줄이기 위해 실시간 인기 문제가 아닌 지난 1시간 동안의 인기 문제만 제공
    2. 추후 Redis를 도입하면 조회 수를 실시간으로 집계하여 인기 문제 집계 주기를 더 짧게 가져갈 수 있도록 확장 가능
-   3. 집계 결과를 주기적으로 `popular_problem_ranking` 테이블에 영속화하여, 장애 발생 시 복구 가능하도록 설계
+   3. 집계 결과를 주기적으로 `popular_problem` 테이블에 영속화하여, 장애 발생 시 복구 가능하도록 설계
 
 ## **bookmark 테이블 ☑️**
 
@@ -472,7 +472,7 @@
 ### 인덱스 전략
 
 1. (`viewed_at`, `problem_id`, `user_id`) → 커버링 인덱스
-   1. `popular_problem_ranking` 테이블에 저장할 지난 1시간 인기 문제를 저장할 때 사용
+   1. `popular_problem` 테이블에 저장할 지난 1시간 인기 문제를 저장할 때 사용
    2. `viewed_at` : WHERE 대상
    3. `problem_id` : GROUP BY 대상
    4. `user_id` : COUNT(DISTINCT) 대상
