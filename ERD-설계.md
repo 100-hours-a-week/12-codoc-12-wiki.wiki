@@ -817,9 +817,6 @@
 # 분석/추천 도메인
 
 
-1. (user_id, is_done)
-
-
 <h2>analysis_report 테이블</h2>
 
 사용자에게 제공된 AI 분석 리포트
@@ -830,3 +827,32 @@
 | user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
 | content     | JSON      | NOT NULL |                   | 리포트 본문       |
 | analyzed_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 분석 일시         |
+
+# 도메인 분류 대기중
+
+<h2>problem_solving_status 테이블</h2>
+
+<p>맞틀</p>
+
+| 이름        | 타입      | 제약조건 | 기본값            | 설명              |
+| ----------- | --------- | -------- | ----------------- | ----------------- |
+| id          | BIGINT    | NOT NULL |                   | PK, 식별자        |
+| user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
+| problem_id     | BIGINT    | NOT NULL |                   | FK, 문제 ID      |
+| is_solved | BOOLEAN | NOT NULL |  | 해결 여부        |
+
+- UNIQUE(user_id, problem_id)
+
+<h2>daily_solving_count 테이블</h2>
+
+<p>일일 해결 문제 수</p>
+
+| 이름        | 타입      | 제약조건 | 기본값            | 설명              |
+| ----------- | --------- | -------- | ----------------- | ----------------- |
+| id          | BIGINT    | NOT NULL |                   | PK, 식별자        |
+| user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
+| solve_count    | BIGINT    | NOT NULL |                   | 일일 해결 문제 수     |
+| date | | TIMESTAMP | NOT NULL | 날짜     |
+
+- UNIQUE(user_id, date)
+- date는 년월일만 저장 (추후 날짜 변경 기준 조정 가능)
