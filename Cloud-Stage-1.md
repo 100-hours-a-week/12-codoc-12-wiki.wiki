@@ -1017,28 +1017,30 @@ echo $! > app.pid
 #!/bin/bash
 set -e
 
-BASE=/home/ubuntu/ai
+BASE="/home/ubuntu/ai"
 CUR=$BASE/current
 PREV=$BASE/prev
 
-# prev 없으면 롤백 불가
-if [ ! -L $PREV ] && [ ! -d $PREV ]; then
-  echo "rollback failed: prev does not exist"
-  exit 1
+# 1. 이전 버전(PREV)이 있는지 체크
+if [ ! -L $PREV ]; then
+  echo "No prev version" && exit 1
 fi
 
-# 기존 프로세스 종료
-if [ -f $CUR/app.pid ]; then
-  kill "$(cat $CUR/app.pid)" || true
-fi
+# 2. 기존 프로세스 종료
+[ -f $CUR/app.pid ] && kill $(cat $CUR/app.pid) || true
 
-# current를 prev로 교체
-ln -sfn "$(readlink -f $PREV)" $CUR
+# 3. 롤백: PREV의 실제 경로를 가져와서 CUR에 덮어씌움
+TARGET=$(readlink -f $PREV)
+ln -sfn $TARGET $CUR
 
+# 4. 실행
 cd $CUR
 source venv/bin/activate
 nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
 echo $! > app.pid
+
+echo "Rollback to $TARGET done."
+
 
 ```
 
