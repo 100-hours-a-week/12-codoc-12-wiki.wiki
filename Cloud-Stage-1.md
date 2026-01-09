@@ -973,24 +973,73 @@ echo $! > app.pid
 
 <details> <summary> AI 배포</summary>
 
+### 배포 스크립트
 ```
 #!/bin/bash
+set -e
+
 BASE=/home/ubuntu/ai
-mkdir -p $BASE/{source,releases}
-cd $BASE/source
+SRC=$BASE/source
+REL_BASE=$BASE/releases
+CUR=$BASE/current
+PREV=$BASE/prev
 
-git pull || git clone <AI_REPO_URL> .
+mkdir -p $SRC $REL_BASE
+cd $SRC
 
-REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
+if [ -d .git ]; then
+  git pull
+else
+  git clone <AI_REPO_URL> .
+fi
+
+REL=$REL_BASE/$(date +%Y%m%d_%H%M%S)
 mkdir -p $REL
 cp -r . $REL
 
-ln -sfn $REL $BASE/current
-cd $BASE/current
+# current가 존재할 때만 prev 생성
+if [ -L $CUR ] || [ -d $CUR ]; then
+  ln -sfn "$(readlink -f $CUR)" $PREV
+fi
 
+# current 갱신
+ln -sfn $REL $CUR
+
+cd $CUR
 source venv/bin/activate
 nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
 echo $! > app.pid
+```
+
+### 롤백 스크립트
+
+```
+#!/bin/bash
+set -e
+
+BASE=/home/ubuntu/ai
+CUR=$BASE/current
+PREV=$BASE/prev
+
+# prev 없으면 롤백 불가
+if [ ! -L $PREV ] && [ ! -d $PREV ]; then
+  echo "rollback failed: prev does not exist"
+  exit 1
+fi
+
+# 기존 프로세스 종료
+if [ -f $CUR/app.pid ]; then
+  kill "$(cat $CUR/app.pid)" || true
+fi
+
+# current를 prev로 교체
+ln -sfn "$(readlink -f $PREV)" $CUR
+
+cd $CUR
+source venv/bin/activate
+nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
+echo $! > app.pid
+
 ```
 
 </details>
