@@ -2,7 +2,7 @@
 
 ### [ERD Cloud](https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ)
 
-## 공통
+# 공통
 
 ### ENUM 타입을 사용하지 않는 이유
 
@@ -20,23 +20,23 @@
 
 <p>사용자 정보 저장 테이블</p>
 
-| 이름         | 타입        | 제약조건 | 기본값            | 설명                                                                                                                                                                       |
-| ------------ | ----------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| id           | BIGINT      | NOT NULL |                   | PK, 유저 식별 번호                                                                                                                                                         |
-| nickname     | VARCHAR(15) | NOT NULL |                   | 닉네임                                                                                                                                                                     |
-| exp          | BIGINT      | NOT NULL | 0                 | 누적 획득 경험치                                                                                                                                                           |
-| league_id    | BIGINT      | NOT NULL |                   | FK(league) 소속 리그                                                                                                                                                       |
-| streak       | INT         | NOT NULL | 0                 | 연속 문제 해결 일 수                                                                                                                                                       |
-| solved_cnt   | INT         | NOT NULL | 0                 | 누적 해결 문제 수                                                                                                                                                          |
-| solving_cnt  | INT         | NOT NULL | 0                 | 도전 중인 문제 수                                                                                                                                                          |
-| avatar_id    | BIGINT      | NULL     |                   | FK(avatar) 사용중인 프로필 아바타                                                                                                                                                                                                                                               |
-| daily_goal   | VARCHAR(20) | NOT NULL |                   | 일일 문제 해결 목표. ENUM('1','3','5')                                                                                                                                     |
-| init_level   | VARCHAR(20) | NOT NULL |                   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM('newbie','pupil','specialist','expert','master') |
-| is_deleted   | BOOLEAN     | NOT NULL | FALSE             | soft delete                                                                                                                                                                |
-| created_at   | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                                                                                                                                                                  |
-| updated_at   | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 최근갱신 시간                                                                                                                                                              |
-| deleted_at   | TIMESTAMP   | NULL     |                   | 탈퇴 일시                                                                                                                                                                  |
-| last_access  | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간                                                                                                                                                             |
+| 이름        | 타입        | 제약조건 | 기본값            | 설명                                                                                                                                                                       |
+| ----------- | ----------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| id          | BIGINT      | NOT NULL |                   | PK, 유저 식별 번호                                                                                                                                                         |
+| nickname    | VARCHAR(15) | NOT NULL |                   | 닉네임                                                                                                                                                                     |
+| exp         | BIGINT      | NOT NULL | 0                 | 누적 획득 경험치                                                                                                                                                           |
+| league_id   | BIGINT      | NOT NULL |                   | FK(league) 소속 리그                                                                                                                                                       |
+| streak      | INT         | NOT NULL | 0                 | 연속 문제 해결 일 수                                                                                                                                                       |
+| solved_cnt  | INT         | NOT NULL | 0                 | 누적 해결 문제 수                                                                                                                                                          |
+| solving_cnt | INT         | NOT NULL | 0                 | 도전 중인 문제 수                                                                                                                                                          |
+| avatar_id   | BIGINT      | NULL     |                   | FK(avatar) 사용중인 프로필 아바타                                                                                                                                          |
+| daily_goal  | VARCHAR(20) | NOT NULL |                   | 일일 문제 해결 목표. ENUM('1','3','5')                                                                                                                                     |
+| init_level  | VARCHAR(20) | NOT NULL |                   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM('newbie','pupil','specialist','expert','master') |
+| is_deleted  | BOOLEAN     | NOT NULL | FALSE             | soft delete                                                                                                                                                                |
+| created_at  | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                                                                                                                                                                  |
+| updated_at  | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 최근갱신 시간                                                                                                                                                              |
+| deleted_at  | TIMESTAMP   | NULL     |                   | 탈퇴 일시                                                                                                                                                                  |
+| last_access | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간                                                                                                                                                             |
 
 ### solved_cnt, solving_cnt, league_id 반정규화
 
@@ -109,6 +109,76 @@
 
 - 유저가 사용가능한 아바타의 종류가 몇 없기 때문에 css에 모든 아바타 이미지를 함께 보내 프런트에서 그리도록 처리. (아바타 6종으로 기획)
 
+<h2>daily_solve_count 테이블</h2>
+
+<p>일일 해결 문제 수</p>
+
+| 이름        | 타입   | 제약조건 | 기본값       | 설명              |
+| ----------- | ------ | -------- | ------------ | ----------------- |
+| id          | BIGINT | NOT NULL |              | PK, 식별자        |
+| user_id     | BIGINT | NOT NULL |              | FK(user), 회원 ID |
+| solve_count | BIGINT | NOT NULL |              | 일일 해결 문제 수 |
+| date        | DATE   | NOT NULL | CURRENT_DATE | 날짜              |
+
+- UNIQUE(user_id, date)
+- date는 년월일만 저장 (추후 날짜 변경 기준 조정 가능)
+
+<h2>quest_template 테이블</h2>
+
+유저에게 발급할 퀘스트 테이블
+
+| 이름         | 타입                                        | 제약조건 | 기본값            | 설명                                                   |
+| ------------ | ------------------------------------------- | -------- | ----------------- | ------------------------------------------------------ |
+| id           | BIGINT                                      | NOT NULL |                   | PK                                                     |
+| title        | VARCHAR(255)                                | NOT NULL |                   | 퀘스트 이름                                            |
+| requirements | JSON                                        | NOT NULL |                   | 퀘스트 완료 조건                                       |
+| reward       | INT                                         | NOT NULL |                   | 보상이 복합적으로 구성되는 경우 추후 테이블 분리 가능. |
+| type         | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL | ‘NONE’            | 퀘스트 유형                                            |
+| created_at   | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
+| update_at    | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
+| is_deleted   | BOOLEAN                                     | NOT NULL | FALSE             |                                                        |
+| duration     | INT                                         | NOT NULL |                   | 퀘스트 수행 기간                                       |
+
+### 인덱스
+
+1. (is_deleted, type)
+   - 매일 정해진 시간 `is_deleted is FALSE and type = 'DAILY'` 인 퀘스트들을 전체 활성 유저에게 발급.
+   - 매주 정해진 시간 `is_deleted is FALSE and type = 'WEEKLY'` 인 퀘스트들을 전체 활성 유저에게 발급.
+   - 기습 퀴즈 이벤트 시 `is_deleted is FALSE and type = 'SURPRISE'` 인 퀘스트를 전체 활성 유저에게 발급.
+   - 비활성 유저의 경우 접속 시 발급.
+
+<h2>user_quest 테이블</h2>
+
+| 이름       | 타입                                        | 제약조건 | 기본값            | 설명             |
+| ---------- | ------------------------------------------- | -------- | ----------------- | ---------------- |
+| id         | BIGINT                                      | NOT NULL |                   | PK               |
+| user_id    | BIGINT                                      | NOT NULL |                   | FK               |
+| quest_id   | BIGINT                                      | NOT NULL |                   | FK               |
+| status     | ENUM('IN_PROGRESS', 'COMPLETED', 'CLAIMED') | NOT NULL |                   | 퀘스트 진행 상태 |
+| type       | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL |                   | 퀘스트 유형      |
+| expires_at | TIMESTAMP                                   | NOT NULL |                   |                  |
+| is_expired | BOOLEAN                                     | NOT NULL | FALSE             |                  |
+| created_at | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                  |
+
+- 각 유저에게 발급된 퀘스트.
+- 메인페이지의 퀘스트 목록, 기습퀴즈 이벤트 팝업을 통해 확인.
+
+### 인덱스
+
+1. (user_id, is_expired)
+   - 메인페이지에서 유저에게 발급된 유효한 퀘스트를 조회.
+
+<h2>analysis_report 테이블</h2>
+
+사용자에게 제공된 AI 분석 리포트
+
+| 이름        | 타입      | 제약조건 | 기본값            | 설명              |
+| ----------- | --------- | -------- | ----------------- | ----------------- |
+| id          | BIGINT    | NOT NULL |                   | PK, 식별자        |
+| user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
+| content     | JSON      | NOT NULL |                   | 리포트 본문       |
+| analyzed_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 분석 일시         |
+
 # 문제 도메인
 
 ## problem **☑️**
@@ -155,7 +225,6 @@
     }
   ]
 }
-
 ```
 
 </details>
@@ -461,7 +530,7 @@
 | id         | BIGINT    | NOT NULL |                   | PK                   |
 | user_id    | BIGINT    | NOT NULL |                   | FK(user), 사용자 ID  |
 | problem_id | BIGINT    | NOT NULL |                   | FK(problem), 문제 ID |
-| viewed_at  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 마지막 조회 시각            |
+| viewed_at  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 마지막 조회 시각     |
 
 - UNIQUE(user_id, problem_id)
 
@@ -471,6 +540,7 @@
    1. `popular_problem` 테이블에 저장할 지난 1시간 인기 문제를 저장할 때 사용
 
 ### redis로 이관 예정
+
 - 실시간 인기 문제를 위한 최근 1시간 기록만 필요.
 - 쓰기가 빈번.
 
@@ -500,6 +570,19 @@
 </ul>
 </li>
 </ol>
+
+<h2>problem_solving_status 테이블</h2>
+
+<p>맞틀</p>
+
+| 이름       | 타입    | 제약조건 | 기본값 | 설명              |
+| ---------- | ------- | -------- | ------ | ----------------- |
+| id         | BIGINT  | NOT NULL |        | PK, 식별자        |
+| user_id    | BIGINT  | NOT NULL |        | FK(user), 회원 ID |
+| problem_id | BIGINT  | NOT NULL |        | FK, 문제 ID       |
+| is_solved  | BOOLEAN | NOT NULL |        | 해결 여부         |
+
+- UNIQUE(user_id, problem_id)
 
 # 리더보드 도메인
 
@@ -555,7 +638,7 @@
 | 이름         | 타입      | 제약조건 | 기본값            | 설명                         |
 | ------------ | --------- | -------- | ----------------- | ---------------------------- |
 | snapshot_id  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점             |
-| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID                |
+| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID             |
 | weekly_exp   | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치     |
 | updated_at   | TIMESTAMP | NOT NULL |                   |  원본 leaderboard.updated_at |
 | place_global | BIGINT    | NOT NULL |                   |  전체 순위                   |
@@ -573,7 +656,7 @@
 | 이름         | 타입      | 제약조건 | 기본값            | 설명                         |
 | ------------ | --------- | -------- | ----------------- | ---------------------------- |
 | snapshot_id  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점             |
-| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID                |
+| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID             |
 | league_id    | BIGINT    | NOT NULL |                   |  소속 리그                   |
 | weekly_exp   | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치     |
 | updated_at   | TIMESTAMP | NOT NULL |                   |  원본 leaderboard.updated_at |
@@ -592,7 +675,7 @@
 | 이름        | 타입      | 제약조건 | 기본값            | 설명                        |
 | ----------- | --------- | -------- | ----------------- | --------------------------- |
 | snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점            |
-| user_id     | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID               |
+| user_id     | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID            |
 | group_id    | BIGINT    | NOT NULL |                   | 소속 그룹                   |
 | weekly_exp  | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치    |
 | updated_at  | TIMESTAMP | NOT NULL |                   | 원본 leaderboard.updated_at |
@@ -766,93 +849,3 @@
 1. 메시지를 읽지 않은 참가자 수 조회
    1. 현재는 메시지를 읽지 않은 참가자 수를 조회하려면 메시지(N)마다 참가자(M)를 대상으로 `chat_room_participant` 테이블에 대한 COUNT 연산이 발생 ⇒ O(N\*M)
    2. 추후 Redis 등의 캐시 저장소 도입 시 메시지 단위로 읽지 않은 참가자 수를 메모리에서 관리함으로써, 반복적인 COUNT 연산을 제거하고 실시간 집계를 효율적으로 처리할 수 있을 것으로 기대
-
-# 퀘스트 도메인
-
-<h2>quest_template 테이블</h2>
-
-유저에게 발급할 퀘스트 테이블
-
-| 이름         | 타입                                        | 제약조건 | 기본값            | 설명                                                   |
-| ------------ | ------------------------------------------- | -------- | ----------------- | ------------------------------------------------------ |
-| id           | BIGINT                                      | NOT NULL |                   | PK                                                     |
-| title        | VARCHAR(255)                                | NOT NULL |                   | 퀘스트 이름                                            |
-| requirements | JSON                                        | NOT NULL |                   | 퀘스트 완료 조건                                       |
-| reward       | INT                                         | NOT NULL |                   | 보상이 복합적으로 구성되는 경우 추후 테이블 분리 가능. |
-| type         | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL | ‘NONE’            | 퀘스트 유형                                            |
-| created_at   | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
-| update_at    | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
-| is_deleted   | BOOLEAN                                     | NOT NULL | FALSE             |                                                        |
-| duration     | INT                                         | NOT NULL |                   | 퀘스트 수행 기간                                       |
-
-### 인덱스
-
-1. (is_deleted, type)
-   - 매일 정해진 시간 `is_deleted is FALSE and type = 'DAILY'` 인 퀘스트들을 전체 활성 유저에게 발급.
-   - 매주 정해진 시간 `is_deleted is FALSE and type = 'WEEKLY'` 인 퀘스트들을 전체 활성 유저에게 발급.
-   - 기습 퀴즈 이벤트 시 `is_deleted is FALSE and type = 'SURPRISE'` 인 퀘스트를 전체 활성 유저에게 발급.
-   - 비활성 유저의 경우 접속 시 발급.
-
-<h2>user_quest 테이블</h2>
-
-| 이름       | 타입                                        | 제약조건 | 기본값            | 설명             |
-| ---------- | ------------------------------------------- | -------- | ----------------- | ---------------- |
-| id         | BIGINT                                      | NOT NULL |                   | PK               |
-| user_id    | BIGINT                                      | NOT NULL |                   | FK               |
-| quest_id   | BIGINT                                      | NOT NULL |                   | FK               |
-| status     | ENUM('IN_PROGRESS', 'COMPLETED', 'CLAIMED') | NOT NULL |                   | 퀘스트 진행 상태 |
-| type       | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL |                   | 퀘스트 유형      |
-| expires_at | TIMESTAMP                                   | NOT NULL |                   |                  |
-| is_expired | BOOLEAN                                     | NOT NULL | FALSE             |                  |
-| created_at | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                  |
-
-- 각 유저에게 발급된 퀘스트.
-- 메인페이지의 퀘스트 목록, 기습퀴즈 이벤트 팝업을 통해 확인.
-
-### 인덱스
-
-1. (user_id, is_expired)
-   - 메인페이지에서 유저에게 발급된 유효한 퀘스트를 조회.
-
-# 분석/추천 도메인
-
-
-<h2>analysis_report 테이블</h2>
-
-사용자에게 제공된 AI 분석 리포트
-
-| 이름        | 타입      | 제약조건 | 기본값            | 설명              |
-| ----------- | --------- | -------- | ----------------- | ----------------- |
-| id          | BIGINT    | NOT NULL |                   | PK, 식별자        |
-| user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
-| content     | JSON      | NOT NULL |                   | 리포트 본문       |
-| analyzed_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 분석 일시         |
-
-# 도메인 분류 대기중
-
-<h2>problem_solving_status 테이블</h2>
-
-<p>맞틀</p>
-
-| 이름        | 타입      | 제약조건 | 기본값            | 설명              |
-| ----------- | --------- | -------- | ----------------- | ----------------- |
-| id          | BIGINT    | NOT NULL |                   | PK, 식별자        |
-| user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
-| problem_id     | BIGINT    | NOT NULL |                   | FK, 문제 ID      |
-| is_solved | BOOLEAN | NOT NULL |  | 해결 여부        |
-
-- UNIQUE(user_id, problem_id)
-
-<h2>daily_solve_count 테이블</h2>
-
-<p>일일 해결 문제 수</p>
-
-| 이름        | 타입      | 제약조건 | 기본값            | 설명              |
-| ----------- | --------- | -------- | ----------------- | ----------------- |
-| id          | BIGINT    | NOT NULL |                   | PK, 식별자        |
-| user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
-| solve_count    | BIGINT    | NOT NULL |                   | 일일 해결 문제 수     |
-| date |DATE | NOT NULL | CURRENT_DATE | 날짜     |
-
-- UNIQUE(user_id, date)
-- date는 년월일만 저장 (추후 날짜 변경 기준 조정 가능)
