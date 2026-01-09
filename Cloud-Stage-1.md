@@ -910,6 +910,66 @@ echo $! > app.pid
 </details>
 
 
+<details> <summary> 모니터링</summary>
+
+```
+#!/bin/bash
+
+# 1. 설정 변수
+INTERVAL=2
+BASE="/home/ubuntu/monitor/logs"
+mkdir -p "$BASE"
+
+ALL="$BASE/all.csv"
+JAVA="$BASE/java.csv"
+PY="$BASE/python.csv"
+MYSQL="$BASE/mysql.csv"
+NGINX="$BASE/nginx.csv"
+
+HEADER="timestamp,target,pid,cpu_pct,mem_mb"
+
+# 2. 헤더 생성 (따옴표 사용 권장)
+for FILE in "$ALL" "$JAVA" "$PY" "$MYSQL" "$NGINX"; do
+  [ -f "$FILE" ] || echo "$HEADER" > "$FILE"
+done
+
+# 3. 함수 정의는 반복문 '밖'으로 빼는 것이 성능상 좋습니다.
+collect () {
+  local TARGET=$1
+  local FILE=$2
+  
+  # pgrep 시 스크립트 자체(monitor.sh)가 검색되지 않도록 필터링하거나 정확한 패턴 사용
+  PIDS=$(pgrep -f "$TARGET" | grep -v "$$" || true)
+  
+  for PID in $PIDS; do
+    # ps 결과가 없을 경우를 대비해 에러 출력 방지(2>/dev/null)
+    # awk 처리 시 결과값이 비어있지 않은지 확인
+    STAT=$(ps -o %cpu=,rss= -p "$PID" 2>/dev/null | awk '{printf "%.2f,%.2f", $1, $2/1024}')
+    
+    if [ -n "$STAT" ]; then
+      LINE="$TS,$TARGET,$PID,$STAT"
+      echo "$LINE" >> "$ALL"
+      echo "$LINE" >> "$FILE"
+    fi
+  done
+}
+
+# 4. 메인 루프
+while true; do
+  TS=$(date "+%Y-%m-%d %H:%M:%S")
+
+  collect "java"    "$JAVA"
+  collect "uvicorn" "$PY"
+  collect "mysqld"  "$MYSQL"
+  collect "nginx"   "$NGINX"
+
+  sleep "$INTERVAL"
+done
+
+```
+
+</details>
+
 ---
 
 ### 5.6 배포 아키텍처 다이어그램
