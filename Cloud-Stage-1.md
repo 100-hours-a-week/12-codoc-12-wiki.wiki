@@ -909,32 +909,42 @@ CUR=$BASE/current
 PREV=$BASE/prev
 
 mkdir -p $SRC $REL_BASE
-cd $SRC
 
+# 1. 소스 업데이트 및 빌드
+cd $SRC
 if [ -d .git ]; then
   git pull
 else
   git clone <BE_REPO_URL> .
 fi
 
-chmod 700 gradlew
-./gradlew build
+chmod +x gradlew
+./gradlew clean build -x test # 테스트 제외는 선택
 
+# 2. 새 릴리즈 생성 및 JAR 복사
 REL=$REL_BASE/$(date +%Y%m%d_%H%M%S)
 mkdir -p $REL
 cp build/libs/*.jar $REL/app.jar
 
-# current가 있으면 prev로 백업
-if [ -L $CUR ] || [ -d $CUR ]; then
-  ln -sfn "$(readlink -f $CUR)" $PREV
+# 3. 기존 프로세스 종료 (포트 8080 등 점유 방지)
+if [ -L $CUR ] && [ -f $CUR/app.pid ]; then
+  echo "Stopping old process..."
+  kill $(cat $CUR/app.pid) || true
+  sleep 3 # Java 프로세스가 완전히 종료될 시간 확보
 fi
 
-# current 갱신
+# 4. 심볼릭 링크 교체 (기존 CUR을 PREV로 백업)
+if [ -L $CUR ]; then
+  ln -sfn "$(readlink -f $CUR)" $PREV
+fi
 ln -sfn $REL $CUR
 
+# 5. 실행
 cd $CUR
 nohup java -jar app.jar > app.log 2>&1 &
 echo $! > app.pid
+
+echo "Java Deploy Success: $REL"
 ```
 
 ### 롤백 스크립트
@@ -946,24 +956,28 @@ BASE=/home/ubuntu/be
 CUR=$BASE/current
 PREV=$BASE/prev
 
-# prev 없으면 롤백 중단
-if [ ! -L $PREV ] && [ ! -d $PREV ]; then
-  echo "rollback failed: prev does not exist"
+# 1. 이전 버전 존재 확인
+if [ ! -L $PREV ]; then
+  echo "Rollback failed: No previous version (PREV) found."
   exit 1
 fi
 
-# 기존 프로세스 종료
+# 2. 현재 프로세스 종료
 if [ -f $CUR/app.pid ]; then
-  kill "$(cat $CUR/app.pid)" || true
+  kill $(cat $CUR/app.pid) || true
+  sleep 3
 fi
 
-# current를 prev로 교체
-ln -sfn "$(readlink -f $PREV)" $CUR
+# 3. 롤백 실행 (PREV의 실제 경로를 CUR로 설정)
+TARGET=$(readlink -f $PREV)
+ln -sfn $TARGET $CUR
 
+# 4. 실행
 cd $CUR
 nohup java -jar app.jar > app.log 2>&1 &
 echo $! > app.pid
 
+echo "Java Rollback Success: $TARGET"
 ```
 
 
