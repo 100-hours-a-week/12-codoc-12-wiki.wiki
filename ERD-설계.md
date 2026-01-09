@@ -843,7 +843,7 @@
 
 - UNIQUE(user_id, problem_id)
 
-<h2>daily_solving_count 테이블</h2>
+<h2>daily_solve_count 테이블</h2>
 
 <p>일일 해결 문제 수</p>
 
