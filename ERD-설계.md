@@ -374,7 +374,7 @@
 | ----------------- | ------ | -------- | ------ | ---------------------------------- |
 | id                | BIGINT | NOT NULL |        | PK                                 |
 | custom_problem_id | BIGINT | NOT NULL |        | FK(custom_problem), 생성된 문제 ID |
-| choice            | JSON   | NOT NULL |        | 요약 카드 선지                     |
+| content           | JSON   | NOT NULL |        | 요약 카드 선지                     |
 
 ## **recommended_problem_queue 테이블**
 
