@@ -339,7 +339,7 @@
 
 ### 인덱스 전략
 
-1. (`problem_id`, `user_id`)
+1. (`user_id`, `problem_id`)
    1. 북마크한 문제를 필터링할 때 사용
 
 ## **custom_problem 테이블 ☑️**
