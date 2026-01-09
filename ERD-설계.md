@@ -852,7 +852,7 @@
 | id          | BIGINT    | NOT NULL |                   | PK, 식별자        |
 | user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
 | solve_count    | BIGINT    | NOT NULL |                   | 일일 해결 문제 수     |
-| date | | TIMESTAMP | NOT NULL | 날짜     |
+| date |DATE | NOT NULL | CURRENT_DATE | 날짜     |
 
 - UNIQUE(user_id, date)
 - date는 년월일만 저장 (추후 날짜 변경 기준 조정 가능)
