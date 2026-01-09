@@ -843,34 +843,24 @@ set -e
 
 BASE=/home/ubuntu/fe
 SRC=$BASE/source
-REL_BASE=$BASE/releases
+REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
 CUR=$BASE/current
 PREV=$BASE/prev
 
-mkdir -p $SRC $REL_BASE
+# 빌드 (Next.js인 경우 output: 'export' 설정 필요)
 cd $SRC
+git pull
+npm install && npm run build
 
-if [ -d .git ]; then
-  git pull
-else
-  git clone <FE_REPO_URL> .
-fi
-
-npm install
-npm run build
-
-REL=$REL_BASE/$(date +%Y%m%d_%H%M%S)
+# 빌드 결과물(out 또는 dist)만 릴리즈로 복사
 mkdir -p $REL
-cp -r .next public package.json $REL
+cp -r out/* $REL/  # Next.js 정적 빌드 기준
 
-# current가 존재할 때만 prev 갱신
-if [ -L $CUR ] || [ -d $CUR ]; then
-  ln -sfn "$(readlink -f $CUR)" $PREV
-fi
-
-# current 갱신
+# 링크 교체 (Nginx는 CUR만 보고 있으면 됨)
+[ -L $CUR ] && ln -sfn "$(readlink -f $CUR)" $PREV
 ln -sfn $REL $CUR
 
+echo "Static Deploy Success: $REL"
 ```
 
 ### 롤백 스크립트
@@ -882,15 +872,13 @@ BASE=/home/ubuntu/fe
 CUR=$BASE/current
 PREV=$BASE/prev
 
-# prev가 없으면 롤백 불가
-if [ ! -L $PREV ] && [ ! -d $PREV ]; then
-  echo "rollback failed: prev does not exist"
-  exit 1
-fi
+[ ! -L $PREV ] && echo "No prev" && exit 1
 
-# current가 있으면 current -> prev로 교체
-ln -sfn "$(readlink -f $PREV)" $CUR
+# 롤백
+TARGET=$(readlink -f $PREV)
+ln -sfn $TARGET $CUR
 
+echo "Static Rollback Success: $TARGET"
 ```
 
 </details>
