@@ -839,21 +839,58 @@ fi
 
 ```
 #!/bin/bash
+set -e
+
 BASE=/home/ubuntu/fe
+SRC=$BASE/source
+REL_BASE=$BASE/releases
+CUR=$BASE/current
+PREV=$BASE/prev
 
-mkdir -p $BASE/{source,releases}
-cd $BASE/source
+mkdir -p $SRC $REL_BASE
+cd $SRC
 
-git pull || git clone <FE_REPO_URL> .
+if [ -d .git ]; then
+  git pull
+else
+  git clone <FE_REPO_URL> .
+fi
 
 npm install
 npm run build
 
-REL=$BASE/releases/$(date +%Y%m%d_%H%M%S)
+REL=$REL_BASE/$(date +%Y%m%d_%H%M%S)
 mkdir -p $REL
 cp -r .next public package.json $REL
 
-ln -sfn $REL $BASE/current
+# current가 존재할 때만 prev 갱신
+if [ -L $CUR ] || [ -d $CUR ]; then
+  ln -sfn "$(readlink -f $CUR)" $PREV
+fi
+
+# current 갱신
+ln -sfn $REL $CUR
+
+```
+
+### 롤백 스크립트
+```
+#!/bin/bash
+set -e
+
+BASE=/home/ubuntu/fe
+CUR=$BASE/current
+PREV=$BASE/prev
+
+# prev가 없으면 롤백 불가
+if [ ! -L $PREV ] && [ ! -d $PREV ]; then
+  echo "rollback failed: prev does not exist"
+  exit 1
+fi
+
+# current가 있으면 current -> prev로 교체
+ln -sfn "$(readlink -f $PREV)" $CUR
+
 ```
 
 </details>
