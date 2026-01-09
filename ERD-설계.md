@@ -822,42 +822,9 @@
 
 # 분석/추천 도메인
 
-<h2>recommended_problem_queue 테이블</h2>
-
-사용자에게 제공할 AI 추천 문제 대기 테이블
-
-| 이름           | 타입      | 제약조건 | 기본값            | 설명                           |
-| -------------- | --------- | -------- | ----------------- | ------------------------------ |
-| id             | BIGINT    | NOT NULL |                   | PK                             |
-| user_id        | BIGINT    | NOT NULL |                   | FK(user), 추천 대상 사용자 ID  |
-| problem_id     | BIGINT    | NOT NULL |                   | FK(problem), 추천 대상 문제 ID |
-| recommended_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 추천 시각                      |
-| is_done        | BOOLEAN   | NOT NULL | FALSE             | 해결 또는 기간 만료시 TRUE     |
-
-- 사용자에 대해 문제가 1개 이하 남았을 때 AI API에 새로 5문제를 요청한다.
-- 갱신 주기 (매일 새벽) 마다 각 활성 사용자에 대해 current_recommend_problem으로 한 문제를 내려준 뒤 모든 문제를 is_done=TRUE 처리하고 활성 이용자에 대해 5문제를 뽑아온다.
-
-### 인덱스
 
 1. (user_id, is_done)
 
-<h2>recommended_problem 테이블</h2>
-
-사용자에게 제공된 추천 문제
-
-| 이름       | 타입      | 제약조건         | 기본값            | 설명 |
-| ---------- | --------- | ---------------- | ----------------- | ---- |
-| id         | BIGINT    | NOT NULL         |                   | PK   |
-| user_id    | BIGINT    | NOT NULL, UNIQUE |                   | FK   |
-| problem_id | BIGINT    | NOT NULL         |                   | FK   |
-| updated_at | TIMESTAMP | NOT NULL         | CURRENT_TIMESTAMP |      |
-
-- 사용자가 문제를 해결 할 때마다 해당 사용자의 추천 문제인지를 확인하고 추천 문제가 맞다면 대기 테이블로 부터 새로 받아 update 한다.
-- 갱신 주기 마다 대기 테이블의 문제로 update 한다.
-
-### 인덱스
-
-1. (user_id)
 
 <h2>analysis_report 테이블</h2>
 
