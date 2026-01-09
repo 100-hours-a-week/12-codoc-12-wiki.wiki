@@ -985,30 +985,38 @@ CUR=$BASE/current
 PREV=$BASE/prev
 
 mkdir -p $SRC $REL_BASE
-cd $SRC
 
+# 1. 소스 업데이트
+cd $SRC
 if [ -d .git ]; then
   git pull
 else
   git clone <AI_REPO_URL> .
 fi
 
+# 2. 새 릴리즈 생성
 REL=$REL_BASE/$(date +%Y%m%d_%H%M%S)
 mkdir -p $REL
 cp -r . $REL
 
-# current가 존재할 때만 prev 생성
-if [ -L $CUR ] || [ -d $CUR ]; then
-  ln -sfn "$(readlink -f $CUR)" $PREV
+# 3. 기존 프로세스 종료 (포트 점유 방지)
+if [ -L $CUR ] && [ -f $CUR/app.pid ]; then
+  kill $(cat $CUR/app.pid) || true
 fi
 
-# current 갱신
+# 4. 심볼릭 링크 교체 (기존 CUR을 PREV로 백업)
+if [ -L $CUR ]; then
+  ln -sfn "$(readlink -f $CUR)" $PREV
+fi
 ln -sfn $REL $CUR
 
+# 5. 실행
 cd $CUR
 source venv/bin/activate
 nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
 echo $! > app.pid
+
+echo "Deploy Success: $REL"
 ```
 
 ### 롤백 스크립트
@@ -1017,19 +1025,20 @@ echo $! > app.pid
 #!/bin/bash
 set -e
 
-BASE="/home/ubuntu/ai"
+BASE=/home/ubuntu/ai
 CUR=$BASE/current
 PREV=$BASE/prev
 
-# 1. 이전 버전(PREV)이 있는지 체크
+# 1. 이전 버전 존재 확인
 if [ ! -L $PREV ]; then
-  echo "No prev version" && exit 1
+  echo "Rollback failed: No previous version found."
+  exit 1
 fi
 
-# 2. 기존 프로세스 종료
+# 2. 현재 프로세스 종료
 [ -f $CUR/app.pid ] && kill $(cat $CUR/app.pid) || true
 
-# 3. 롤백: PREV의 실제 경로를 가져와서 CUR에 덮어씌움
+# 3. 롤백 실행 (PREV가 가리키던 실제 경로로 CUR 업데이트)
 TARGET=$(readlink -f $PREV)
 ln -sfn $TARGET $CUR
 
@@ -1039,9 +1048,7 @@ source venv/bin/activate
 nohup uvicorn main:app --host 0.0.0.0 --port 8000 > app.log 2>&1 &
 echo $! > app.pid
 
-echo "Rollback to $TARGET done."
-
-
+echo "Rollback Success: $TARGET"
 ```
 
 </details>
