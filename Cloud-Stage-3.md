@@ -159,14 +159,14 @@ t3.medium(RAM 4GB) 환경에서 상시 서비스(MySQL, Nginx 등) 구동 시 �
 <img width="761" height="1091" alt="최종본 drawio" src="https://github.com/user-attachments/assets/b4c52969-4630-4a29-b097-22ae4da9917e" />
 
 
-색상/영역 | 설명 | 관련 기술 스택/환경
+색상/영역 | 설명 (다이어그램 내 텍스트) | 관련 기술 스택/환경
 -- | -- | --
-노란색 박스 | 시작지점 | github CLI/ 개발
-하늘색 박스 | 애플리케이션 서버 내부 | EC2 인스턴스 (Ubuntu), Bash Script (deploy.sh, swap_handler.sh)
-보라색 박스 | CI/CD 플랫폼 (GitHub Actions) | GitHub Actions Runner, appleboy/scp-action, appleboy/ssh-action
-빨간색 박스 | 실패 후처리/알람 | Nginx 웹서버, Discord Webhook
-다이아몬드 | 조건부 판단/분기 | CI 성공 여부, 헬스 체크 성공 여부
-연두색 박스 | 배포 성공/완료 상태 | 최종 성공 알림 및 프로세스 종료
+노란색 박스 | 시작지점 (개발 진행, pr 푸시) | github CLI / 개발 환경
+하늘색 박스 | 애플리케이션 서버 내부 (스왑 증가, 포트 확인, 신규 버전 실행 등) | EC2 인스턴스 (Ubuntu), Bash Script (deploy.sh, swap_handler.sh)
+보라색 박스 | CI/CD 플랫폼 (CI 수행, 이전 버전 프로세스 종료) | GitHub Actions Runner 환경 (appleboy/scp-action, appleboy/ssh-action 등)
+빨간색 박스 | 실패 후처리/알람 (배포 실패 알림 및 롤백) | Nginx 웹서버, Discord Webhook
+다이아몬드 | 조건부 판단/분기 (CI 성공 여부, 헬스 체크 성공 여부) | GitHub Actions (조건부), EC2 (헬스체크)
+연두색 박스 | 배포 성공/완료 상태 (배포 성공 알림) | 최종 성공 알림 및 프로세스 종료
 
 ---
 
