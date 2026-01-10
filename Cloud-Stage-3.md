@@ -229,7 +229,7 @@ Nginx 전환 직후에도 기존 Blue 서버와 연결된 잔여 세션이 있�
 ### 8.1 모듈별 배포 스크립트
 
 #### 프론트엔드 CD 워크플로우
-```
+```yaml
 name: frontend-cd
 on:
   push:
@@ -283,7 +283,7 @@ jobs:
 
 #### 백엔드 CD 워크플로우 
 
-```
+```yaml
 name: backend-cd
 on:
   push:
@@ -338,7 +338,7 @@ jobs:
 
 #### AI CD 워크플로우 
 
-```
+```yaml
 name: ai-cd
 on:
   push:
@@ -392,7 +392,7 @@ jobs:
 
 #### 프론트엔드 배포 스크립트
 
-```
+```bash
 #!/bin/bash
 set -e
 source /home/ubuntu/scripts/swap_handler.sh
@@ -422,7 +422,7 @@ fi
 
 #### 백엔드 배포 스크립트
 
-```
+```bash
 #!/bin/bash
 set -e
 source /home/ubuntu/scripts/swap_handler.sh
@@ -467,7 +467,7 @@ exit 1
 
 #### AI 배포 스크립트
 
-```
+```bash
 #!/bin/bash
 set -e
 source /home/ubuntu/scripts/swap_handler.sh
@@ -509,7 +509,7 @@ exit 1
 
 #### 스왑 메모리 생성 스크립트
 
-```
+```bash
 # 1. 4GB 크기의 스왑 파일 생성
 sudo fallocate -l 4G /swapfile
 sudo chmod 600 /swapfile
@@ -524,7 +524,7 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
 #### 배포상태에 따른 스왑 관리 함수화
 
-```
+```bash
 #!/bin/bash
 COUNT_FILE="/tmp/deploy_count"
 LOCK_FILE="/tmp/deploy_swap.lock" # 락 파일 추가
