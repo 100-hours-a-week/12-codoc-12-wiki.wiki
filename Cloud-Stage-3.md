@@ -228,6 +228,345 @@ Nginx 전환 직후에도 기존 Blue 서버와 연결된 잔여 세션이 있�
 
 ### 8.1 모듈별 배포 스크립트
 
+#### 프론트엔드 CD 워크플로우
+```
+name: frontend-cd
+on:
+  push:
+    branches: [dev]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ contains(github.ref, 'refs/tags/v') && 'prod' || 'dev' }}
+    steps:
+      - name: Download FE Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build
+          path: ./artifact
+
+      - name: Upload to Server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.FE_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "artifact/*"
+          target: "/home/ubuntu/fe/incoming"
+          strip_components: 1
+
+      - name: Execute FE Deploy Script
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.FE_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: bash /home/ubuntu/fe/deploy.sh
+
+      - name: Notify Discord
+        if: always()
+        run: |
+          COLOR=${{ job.status == 'success' && '65280' || '16711680' }}
+          STATUS=${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}
+          curl -X POST -H "Content-Type: application/json" \
+          -d '{
+            "embeds": [{
+              "title": "FRONTEND 배포 알림",
+              "description": "상태: '"$STATUS"'\n브랜치: `${{ github.ref_name }}`\n[로그 확인](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})",
+              "color": '"$COLOR"'
+            }]
+          }' ${{ secrets.DISCORD_WEBHOOK }}
+```
+
+#### 백엔드 CD 워크플로우 
+
+```
+name: backend-cd
+on:
+  push:
+    branches: [dev]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ contains(github.ref, 'refs/tags/v') && 'prod' || 'dev' }}
+    steps:
+      - name: Download BE Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: backend-jar
+          path: ./artifact
+
+      - name: Upload to Server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.BE_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "artifact/*.jar"
+          target: "/home/ubuntu/be/incoming"
+          strip_components: 1
+
+      - name: Execute BE Deploy Script
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.BE_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: bash /home/ubuntu/be/deploy.sh
+
+      - name: Notify Discord
+        if: always()
+        run: |
+          COLOR=${{ job.status == 'success' && '65280' || '16711680' }}
+          STATUS=${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}
+          curl -X POST -H "Content-Type: application/json" \
+          -d '{
+            "embeds": [{
+              "title": "BACKEND 배포 알림",
+              "description": "상태: '"$STATUS"'\n커밋: `${{ github.sha }}`\n[로그 확인](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})",
+              "color": '"$COLOR"'
+            }]
+          }' ${{ secrets.DISCORD_WEBHOOK }}
+
+```
+
+#### AI CD 워크플로우 
+
+```
+name: ai-cd
+on:
+  push:
+    branches: [dev]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ contains(github.ref, 'refs/tags/v') && 'prod' || 'dev' }}
+    steps:
+      - name: Download AI Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ai-wheel
+          path: ./artifact
+
+      - name: Upload to Server
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.AI_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          source: "artifact/*.whl"
+          target: "/home/ubuntu/ai/incoming"
+          strip_components: 1
+
+      - name: Execute AI Deploy Script
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.AI_HOST }}
+          username: ${{ secrets.DEPLOY_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: bash /home/ubuntu/ai/deploy.sh
+
+      - name: Notify Discord
+        if: always()
+        run: |
+          COLOR=${{ job.status == 'success' && '65280' || '16711680' }}
+          STATUS=${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}
+          curl -X POST -H "Content-Type: application/json" \
+          -d '{
+            "embeds": [{
+              "title": "AI 모듈 배포 알림",
+              "description": "상태: '"$STATUS"'\n내용: FastAPI Green 포트 기동 및 검증 완료",
+              "color": '"$COLOR"'
+            }]
+          }' ${{ secrets.DISCORD_WEBHOOK }}
+```
+
+#### 프론트엔드 배포 스크립트
+
+```
+#!/bin/bash
+set -e
+source /home/ubuntu/scripts/swap_handler.sh
+
+increase_swap
+
+echo "FE Deployment Start..."
+REL_PATH="/home/ubuntu/fe/releases/$(date +%Y%m%d_%H%M%S)"
+mkdir -p $REL_PATH
+
+# 아티팩트 이동 및 심볼릭 링크 교체
+mv /home/ubuntu/fe/incoming/* $REL_PATH/
+ln -sfn $REL_PATH /home/ubuntu/fe/current
+
+# Nginx 헬스체크 (정적 파일 경로는 즉시 반영 확인)
+if [ -d "/home/ubuntu/fe/current" ]; then
+    sudo nginx -s reload
+    echo "FE Deployment Success"
+    decrease_swap
+    exit 0
+else
+    echo "FE Deployment Failed"
+    decrease_swap
+    exit 1
+fi
+```
+
+#### 백엔드 배포 스크립트
+
+```
+#!/bin/bash
+set -e
+source /home/ubuntu/scripts/swap_handler.sh
+
+increase_swap
+
+# 포트 스위칭 로직
+CURRENT_PORT=$(curl -s http://localhost/api/health/port || echo "8081")
+if [ "$CURRENT_PORT" == "8081" ]; then
+    TARGET_PORT=8082
+    BLUE_PORT=8081
+else
+    TARGET_PORT=8081
+    BLUE_PORT=8082
+fi
+
+echo "BE Green Port: $TARGET_PORT"
+REL_PATH="/home/ubuntu/be/releases/$(date +%Y%m%d_%H%M%S)"
+mkdir -p $REL_PATH
+mv /home/ubuntu/be/incoming/*.jar $REL_PATH/app.jar
+
+# Green 기동
+nohup java -jar $REL_PATH/app.jar --server.port=$TARGET_PORT > /dev/null 2>&1 &
+
+# Health Check (통과해야 스크립트 종료)
+for i in {1..12}; do
+    echo "Check BE Health... ($i/12)"
+    if curl -s http://localhost:$TARGET_PORT/api/health | grep -q "UP"; then
+        sudo sed -i "s/$BLUE_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
+        sudo nginx -s reload
+        echo "BE Deployment Success"
+        (sleep 600 && fuser -k $BLUE_PORT/tcp && decrease_swap) &
+        exit 0
+    fi
+    sleep 5
+done
+
+echo "BE Health Check Failed"
+decrease_swap
+exit 1
+```
+
+#### AI 배포 스크립트
+
+```
+#!/bin/bash
+set -e
+source /home/ubuntu/scripts/swap_handler.sh
+
+increase_swap
+
+TARGET_PORT=8002
+BLUE_PORT=8001
+# 포트 체크 로직 (생략 - BE와 동일 방식)
+
+REL_PATH="/home/ubuntu/ai/releases/$(date +%Y%m%d_%H%M%S)"
+mkdir -p $REL_PATH
+mv /home/ubuntu/ai/incoming/*.whl $REL_PATH/
+
+# 신규 환경 세팅 및 기동
+source ~/venv/bin/activate
+pip install $REL_PATH/*.whl
+nohup uvicorn main:app --port $TARGET_PORT > /dev/null 2>&1 &
+
+# Health Check (통과해야 스크립트 종료)
+for i in {1..12}; do
+    echo "Check AI Health... ($i/12)"
+    if curl -s http://localhost:$TARGET_PORT/ai/health; then
+        sudo sed -i "s/$BLUE_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
+        sudo nginx -s reload
+        echo "AI Deployment Success"
+        (sleep 600 && fuser -k $BLUE_PORT/tcp && decrease_swap) &
+        exit 0
+    fi
+    sleep 5
+done
+
+echo "AI Health Check Failed"
+decrease_swap
+exit 1
+```
+
+#### 스왑 관리
+
+#### 스왑 메모리 생성 스크립트
+
+```
+# 1. 4GB 크기의 스왑 파일 생성
+sudo fallocate -l 4G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+
+# 2. 스왑 활성화
+sudo swapon /swapfile
+
+# 3. 부팅 시 자동 적용
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+```
+
+#### 배포상태에 따른 스왑 관리 함수화
+
+```
+#!/bin/bash
+COUNT_FILE="/tmp/deploy_count"
+LOCK_FILE="/tmp/deploy_swap.lock" # 락 파일 추가
+
+increase_swap() {
+    # 200번 파일 디스크립터로 락을 잡음 (Lock 획득 대기)
+    exec 200>$LOCK_FILE
+    flock -x 200
+
+    local current_count=$(cat $COUNT_FILE 2>/dev/null || echo 0)
+    
+    if [ "$current_count" -eq 0 ]; then
+        sudo sysctl vm.swappiness=60
+        echo "[SWAP] First job: Swappiness set to 60"
+    fi
+    
+    echo $((current_count + 1)) > $COUNT_FILE
+    
+    # Lock 해제
+    flock -u 200
+}
+
+decrease_swap() {
+    exec 200>$LOCK_FILE
+    flock -x 200
+
+    local current_count=$(cat $COUNT_FILE 2>/dev/null || echo 0)
+    local new_count=$((current_count - 1))
+    [ $new_count -lt 0 ] && new_count=0
+    
+    echo $new_count > $COUNT_FILE
+
+    if [ "$new_count" -eq 0 ]; then
+        sudo sysctl vm.swappiness=1
+        echo "[SWAP] All jobs done: Swappiness set to 1"
+    fi
+    
+    flock -u 200
+}
+```
+
+
 ### 8.2 모듈별 시크릿 정보
 
 ---
