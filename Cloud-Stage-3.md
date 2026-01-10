@@ -131,12 +131,19 @@ main push
 ## 4.2 브랜치 전략 및 CD 트리거 정책
 정책 세부화 필요
 
+환경 (Target) | 트리거 조건 (Trigger) | 배포 방식 (Mode) | 비고
+-- | -- | -- | --
+개발 (Dev) | dev 브랜치에 Push 발생 시 | 전체 자동 배포 | 개발 인스턴스 즉시 반영 및 최신 코드 검증
+운영 (Prod) | main 브랜치에 v 형식 태그 Push* 시 | 수동 승인 후 배포 | 승인권자의 최종 확인 후 운영 환경 스위칭
 
-| 브랜치 | CD 여부 | 설명 |
-|--------|--------|------|
-| feature/* | ❌ | 개발 전용 |
-| dev | ❌ | 통합 검증 |
-| main | ⭕ | 운영 자동 배포 |
+1. 개발 환경 
+동작: dev 브랜치에 코드가 push되거나 PR이 머지되면 GitHub Actions가 즉시 실행
+설정: on.push.branches: [dev]를 통해 개발용 EC2 인스턴스에 자동으로 빌드 및 배포를 수행
+2. 운영 환경 
+태그 기반 트리거: 실수로 main에 push하여 배포되는 사고를 방지하기 위해 on.push.tags: ['v*'] 조건만 허용 (예: v1.2.3)
+수동 승인 제어:
+GitHub Environments의 Deployment Protection Rules를 사용하여 지정된 관리자가 승인해야만 배포 스크립트가 실행
+태그 생성 없이도 UI에서 특정 버전을 수동으로 즉시 배포하거나 롤백할 수 있는 유연성을 확보
 
 ---
 
@@ -144,9 +151,9 @@ main push
 
 | 서비스 | Blue 포트 | Green 포트 | 헬스체크 |
 |--------|----------|-----------|----------|
-| Backend(Spring) | 8081 | 8082 | /health |
-| Frontend(React) | 3001 | 3002 | / |
-| AI(FastAPI) | 8001 | 8002 | /health |
+| Backend(Spring) | 8081 | 8082 | /api/health |
+| Frontend(정적 파일) | X | X | / |
+| AI(FastAPI) | 8001 | 8002 | /ai/health |
 
 ---
 
