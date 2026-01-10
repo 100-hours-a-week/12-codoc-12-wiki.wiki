@@ -155,15 +155,18 @@ t3.medium(RAM 4GB) 환경에서 상시 서비스(MySQL, Nginx 등) 구동 시 �
 ## 4. CD 파이프라인 설계 및 명세
 
 ### 4.1 CD 파이프라인 다이어그램
-도식화 필요, 모듈간 동기화 설계 필요, 
 
-main push  
-→ AI, BackEnd, FrontEnd의 main 브랜치에서 CI 산출물 artifact 생성  
-→ 아티팩트를 scp로 전송 후 실행.  
-→ Green 서버 신규 포트 기동  
-→ /health 헬스체크  
-→ Nginx upstream 전환  
-→ 기존 Blue 서버 종료  
+<img width="761" height="1091" alt="최종본 drawio" src="https://github.com/user-attachments/assets/b4c52969-4630-4a29-b097-22ae4da9917e" />
+
+
+색상/영역 | 설명 | 관련 기술 스택/환경
+-- | -- | --
+노란색 박스 | 시작지점 | github CLI/ 개발
+하늘색 박스 | 애플리케이션 서버 내부 | EC2 인스턴스 (Ubuntu), Bash Script (deploy.sh, swap_handler.sh)
+보라색 박스 | CI/CD 플랫폼 (GitHub Actions) | GitHub Actions Runner, appleboy/scp-action, appleboy/ssh-action
+빨간색 박스 | 실패 후처리/알람 | Nginx 웹서버, Discord Webhook
+다이아몬드 | 조건부 판단/분기 | CI 성공 여부, 헬스 체크 성공 여부
+연두색 박스 | 배포 성공/완료 상태 | 최종 성공 알림 및 프로세스 종료
 
 ---
 
