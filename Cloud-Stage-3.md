@@ -121,6 +121,7 @@ Recreate 방식은 배포 시점에 반드시 다운타임이 발생하므로 �
 
 main push  
 → AI, BackEnd, FrontEnd의 main 브랜치에서 CI 산출물 artifact 생성  
+→ 아티팩트를 scp로 전송 후 실행.
 → Green 서버 신규 포트 기동  
 → /health 헬스체크  
 → Nginx upstream 전환  
