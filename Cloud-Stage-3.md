@@ -389,22 +389,55 @@ jobs:
 ```bash
 #!/bin/bash
 set -e
-# ... (상단 경로 설정 동일)
 
-# 1. 새 폴더에 빌드 결과물 저장
+# ===== 기본 설정 =====
+BASE_DIR="/home/ubuntu/fe"
+RELEASES_DIR="$BASE_DIR/releases"
+INCOMING_DIR="$BASE_DIR/incoming"
+
+CURRENT_LINK="$BASE_DIR/current"
+PREVIOUS_LINK="$BASE_DIR/previous"
+
+NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
+NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
+
+# 0. 사전 준비
+# 릴리즈 및 임시 업로드 디렉토리 보장
+mkdir -p "$RELEASES_DIR"
+mkdir -p "$INCOMING_DIR"
+
+# 1. 신규 릴리즈 디렉토리 생성
+# CI에서 전달된 빌드 산출물을 버전 단위로 보관
 mkdir -p "$NEW_REL_PATH"
-mv /home/ubuntu/fe/incoming/* "$NEW_REL_PATH/"
 
-# 2. 링크 교체 (가장 중요)
-# current가 가리키던 이전 경로를 previous에 백업
-[ -L "$CURRENT_LINK" ] && ln -sfn $(readlink -f "$CURRENT_LINK") "$PREVIOUS_LINK"
-# current가 이제 새 폴더를 가리키도록 변경
+if [ -z "$(ls -A $INCOMING_DIR)" ]; then
+  echo "Incoming 디렉토리에 배포 파일이 없습니다."
+  exit 1
+fi
+
+mv "$INCOMING_DIR"/* "$NEW_REL_PATH/"
+
+# 2. 이전 버전 백업 (심볼릭 링크)
+# current가 가리키던 경로를 previous로 보존하여 롤백 대비
+if [ -L "$CURRENT_LINK" ]; then
+  PREV_TARGET=$(readlink -f "$CURRENT_LINK")
+  ln -sfn "$PREV_TARGET" "$PREVIOUS_LINK"
+fi
+
+# 3. 활성 버전 전환
+# Nginx document root가 참조하는 current 링크를 신규 릴리즈로 교체
 ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
 
-# 3. Nginx에게 알림
+# 4. Nginx 설정 Reload
+# 기존 커넥션은 유지한 채, document root 변경 사항만 반영
 sudo nginx -s reload
 
-echo "FE 배포 완료: current -> $NEW_REL_NAME"
+# 5. 이전 릴리즈 정리
+# 디스크 사용량 관리 목적, 최근 5개 릴리즈만 유지
+ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
+
+echo "FE 배포 완료"
+echo "current -> $NEW_REL_NAME"
 ```
 
 #### 백엔드 배포 스크립트
