@@ -590,6 +590,17 @@ decrease_swap() {
 
 ### 8.2 모듈별 시크릿 정보
 
+Secret 항목 명칭 | 내용 및 용도 | 비고
+-- | -- | --
+SSH_PRIVATE_KEY | EC2 접속을 위한 SSH Private Key (PEM) | 배포 유저 권한
+BE_HOST / FE_HOST / AI_HOST | 각 서비스가 배포될 서버의 퍼블릭 IP/도메인 | 단일 서버 시 동일 IP
+DEPLOY_USER | 서버 접속용 계정명 (예: ubuntu 또는 deploy-user) | 최소 권한 권장
+DISCORD_WEBHOOK | 배포 결과 알림 전송을 위한 Discord 채널 웹훅 URL | 성공/실패 가시성
+DB_PASSWORD | 운영 데이터베이스(MySQL) 접속 비밀번호 | BE 런타임 주입
+JWT_SECRET | Backend 인증용 JWT 서명 키 | BE 런타임 주입
+VITE_API_URL | Frontend가 참조할 API 서버 주소 | FE CI 빌드 시 주입
+MODEL_API_KEY | AI 모델 외부 API 연동을 위한 인증 키 | AI 런타임 주입
+
 ---
 
 ## 9. CD 결과 활용 방안
