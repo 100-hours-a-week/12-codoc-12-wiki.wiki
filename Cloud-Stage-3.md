@@ -296,7 +296,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ contains(github.ref, 'refs/tags/v') && 'prod' || 'dev' }}
     steps:
-      - name: Download BE Artifact
+      - name: Download Artifact
         uses: actions/download-artifact@v4
         with:
           name: backend-jar
@@ -312,28 +312,23 @@ jobs:
           target: "/home/ubuntu/be/incoming"
           strip_components: 1
 
-      - name: Execute BE Deploy Script
+      - name: Execute Deploy Script with Secrets
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.BE_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: bash /home/ubuntu/be/deploy.sh
+          script: |
+            # 시크릿 정보를 인자(Arguments)로 안전하게 전달
+            bash /home/ubuntu/be/deploy.sh "${{ secrets.DB_PASSWORD }}" "${{ secrets.JWT_SECRET }}"
 
       - name: Notify Discord
         if: always()
         run: |
-          COLOR=${{ job.status == 'success' && '65280' || '16711680' }}
-          STATUS=${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}
+          STATUS="${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}"
           curl -X POST -H "Content-Type: application/json" \
-          -d '{
-            "embeds": [{
-              "title": "BACKEND 배포 알림",
-              "description": "상태: '"$STATUS"'\n커밋: `${{ github.sha }}`\n[로그 확인](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})",
-              "color": '"$COLOR"'
-            }]
-          }' ${{ secrets.DISCORD_WEBHOOK }}
-
+          -d "{\"content\": \"**[BE] 배포 $STATUS**\n- 담당자: ${{ github.actor }}\n- 로그: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
+          ${{ secrets.DISCORD_WEBHOOK }}
 ```
 
 #### AI CD 워크플로우 
@@ -367,27 +362,23 @@ jobs:
           target: "/home/ubuntu/ai/incoming"
           strip_components: 1
 
-      - name: Execute AI Deploy Script
+      - name: Execute AI Deploy Script with Secrets
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.AI_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: bash /home/ubuntu/ai/deploy.sh
+          script: |
+            # 모델 API 키 등 시크릿 정보를 인자(Arguments)로 전달
+            bash /home/ubuntu/ai/deploy.sh "${{ secrets.MODEL_API_KEY }}"
 
       - name: Notify Discord
         if: always()
         run: |
-          COLOR=${{ job.status == 'success' && '65280' || '16711680' }}
-          STATUS=${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}
+          STATUS="${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}"
           curl -X POST -H "Content-Type: application/json" \
-          -d '{
-            "embeds": [{
-              "title": "AI 모듈 배포 알림",
-              "description": "상태: '"$STATUS"'\n내용: FastAPI Green 포트 기동 및 검증 완료",
-              "color": '"$COLOR"'
-            }]
-          }' ${{ secrets.DISCORD_WEBHOOK }}
+          -d "{\"content\": \"**[AI] 배포 $STATUS**\n- 로그: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
+          ${{ secrets.DISCORD_WEBHOOK }}
 ```
 
 #### 프론트엔드 배포 스크립트
@@ -427,40 +418,37 @@ fi
 set -e
 source /home/ubuntu/scripts/swap_handler.sh
 
+# 1. 인자로 전달받은 시크릿 변수 할당
+DB_PASSWORD=$1
+JWT_SECRET=$2
+
 increase_swap
 
-# 포트 스위칭 로직
+# 2. 블루-그린 포트 결정
 CURRENT_PORT=$(curl -s http://localhost/api/health/port || echo "8081")
-if [ "$CURRENT_PORT" == "8081" ]; then
-    TARGET_PORT=8082
-    BLUE_PORT=8081
-else
-    TARGET_PORT=8081
-    BLUE_PORT=8082
-fi
+TARGET_PORT=$([ "$CURRENT_PORT" == "8081" ] && echo "8082" || echo "8081")
 
-echo "BE Green Port: $TARGET_PORT"
+# 3. 신규 버전 기동 (전달받은 시크릿을 실행 시점에만 주입)
 REL_PATH="/home/ubuntu/be/releases/$(date +%Y%m%d_%H%M%S)"
 mkdir -p $REL_PATH
 mv /home/ubuntu/be/incoming/*.jar $REL_PATH/app.jar
 
-# Green 기동
+DB_PASSWORD=$DB_PASSWORD JWT_SECRET=$JWT_SECRET \
 nohup java -jar $REL_PATH/app.jar --server.port=$TARGET_PORT > /dev/null 2>&1 &
 
-# Health Check (통과해야 스크립트 종료)
+# 4. Health Check (성공 시 스크립트 종료 -> 워크플로우 성공)
 for i in {1..12}; do
-    echo "Check BE Health... ($i/12)"
     if curl -s http://localhost:$TARGET_PORT/api/health | grep -q "UP"; then
-        sudo sed -i "s/$BLUE_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
+        sudo sed -i "s/$CURRENT_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
         sudo nginx -s reload
-        echo "BE Deployment Success"
-        (sleep 600 && fuser -k $BLUE_PORT/tcp && decrease_swap) &
+        
+        # 5. 사후 처리 (백그라운드)
+        (sleep 600 && fuser -k $CURRENT_PORT/tcp && decrease_swap) &
         exit 0
     fi
     sleep 5
 done
 
-echo "BE Health Check Failed"
 decrease_swap
 exit 1
 ```
@@ -472,37 +460,70 @@ exit 1
 set -e
 source /home/ubuntu/scripts/swap_handler.sh
 
+# 1. GitHub Actions에서 전달받은 시크릿 변수 할당
+MODEL_API_KEY=$1
+
+# 2. 리소스 버퍼 확보 (스왑 카운트 UP)
 increase_swap
 
-TARGET_PORT=8002
-BLUE_PORT=8001
-# 포트 체크 로직 (생략 - BE와 동일 방식)
+# 3. 블루-그린 포트 결정
+# 현재 Nginx가 8001을 보고 있으면 Green은 8002, 반대면 8001
+CURRENT_PORT=$(curl -s http://localhost/ai/health/port || echo "8001")
+if [ "$CURRENT_PORT" == "8001" ]; then
+    TARGET_PORT=8002
+    BLUE_PORT=8001
+else
+    TARGET_PORT=8001
+    BLUE_PORT=8002
+fi
 
+echo "AI Deployment: Current($CURRENT_PORT) -> Target($TARGET_PORT)"
+
+# 4. 신규 릴리즈 경로 생성 및 파일 이동
 REL_PATH="/home/ubuntu/ai/releases/$(date +%Y%m%d_%H%M%S)"
 mkdir -p $REL_PATH
 mv /home/ubuntu/ai/incoming/*.whl $REL_PATH/
 
-# 신규 환경 세팅 및 기동
-source ~/venv/bin/activate
-pip install $REL_PATH/*.whl
-nohup uvicorn main:app --port $TARGET_PORT > /dev/null 2>&1 &
+# 5. 가상환경 활성화 및 패키지 설치
+# (서버에 미리 생성된 venv 사용)
+source /home/ubuntu/ai/venv/bin/activate
+pip install $REL_PATH/*.whl --force-reinstall
 
-# Health Check (통과해야 스크립트 종료)
+# 6. Green 서버 기동 (전달받은 시크릿을 환경변수로 주입)
+# nohup으로 백그라운드 실행
+MODEL_API_KEY=$MODEL_API_KEY \
+nohup uvicorn main:app --host 0.0.0.0 --port $TARGET_PORT > /dev/null 2>&1 &
+
+# 7. Health Check (최대 60초 대기)
+echo "Waiting for AI Health Check..."
 for i in {1..12}; do
-    echo "Check AI Health... ($i/12)"
     if curl -s http://localhost:$TARGET_PORT/ai/health; then
+        echo "AI Health Check Passed!"
+        
+        # 8. Nginx Upstream 전환 (설정 파일의 포트 번호 치환)
         sudo sed -i "s/$BLUE_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
         sudo nginx -s reload
-        echo "AI Deployment Success"
-        (sleep 600 && fuser -k $BLUE_PORT/tcp && decrease_swap) &
+        
+        echo "AI Deployment Switch Success"
+        
+        # 9. 사후 처리 (백그라운드 실행)
+        # 10분 유예 후 기존 Blue 프로세스 종료 및 스왑 카운트 DOWN
+        (
+          sleep 600
+          fuser -k $BLUE_PORT/tcp || true
+          decrease_swap
+        ) &
         exit 0
     fi
+    echo "Retry Health Check... ($i/12)"
     sleep 5
 done
 
-echo "AI Health Check Failed"
+# 헬스체크 실패 시
+echo "AI Health Check Failed. Aborting Deployment."
 decrease_swap
 exit 1
+
 ```
 
 #### 스왑 관리
