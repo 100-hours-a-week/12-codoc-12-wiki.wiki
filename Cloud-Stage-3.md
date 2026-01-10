@@ -68,7 +68,6 @@ Argo CD | GitOps 표준, K8s 상태 동기화 및 가시성 우수 | Kubernetes 
 
 ### 2.3 최종 도구 선정
 
-2.3 최종 도구 선정
 최종 선정 도구: GitHub Actions
 선정 이유 및 근거
 - 기존 CI 파이프라인과의 통합성: 이미 CI 파이프라인이 GitHub Actions 기반으로 구성되어 있어 CI 산출물(Artifact)과 자연스럽게 연계 및 CD 확장 가능.
