@@ -386,29 +386,22 @@ jobs:
 ```bash
 #!/bin/bash
 set -e
-source /home/ubuntu/scripts/swap_handler.sh
+# ... (상단 경로 설정 동일)
 
-increase_swap
+# 1. 새 폴더에 빌드 결과물 저장
+mkdir -p "$NEW_REL_PATH"
+mv /home/ubuntu/fe/incoming/* "$NEW_REL_PATH/"
 
-echo "FE Deployment Start..."
-REL_PATH="/home/ubuntu/fe/releases/$(date +%Y%m%d_%H%M%S)"
-mkdir -p $REL_PATH
+# 2. 링크 교체 (가장 중요)
+# current가 가리키던 이전 경로를 previous에 백업
+[ -L "$CURRENT_LINK" ] && ln -sfn $(readlink -f "$CURRENT_LINK") "$PREVIOUS_LINK"
+# current가 이제 새 폴더를 가리키도록 변경
+ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
 
-# 아티팩트 이동 및 심볼릭 링크 교체
-mv /home/ubuntu/fe/incoming/* $REL_PATH/
-ln -sfn $REL_PATH /home/ubuntu/fe/current
+# 3. Nginx에게 알림
+sudo nginx -s reload
 
-# Nginx 헬스체크 (정적 파일 경로는 즉시 반영 확인)
-if [ -d "/home/ubuntu/fe/current" ]; then
-    sudo nginx -s reload
-    echo "FE Deployment Success"
-    decrease_swap
-    exit 0
-else
-    echo "FE Deployment Failed"
-    decrease_swap
-    exit 1
-fi
+echo "FE 배포 완료: current -> $NEW_REL_NAME"
 ```
 
 #### 백엔드 배포 스크립트
@@ -418,32 +411,47 @@ fi
 set -e
 source /home/ubuntu/scripts/swap_handler.sh
 
-# 1. 인자로 전달받은 시크릿 변수 할당
 DB_PASSWORD=$1
 JWT_SECRET=$2
 
+BASE_DIR="/home/ubuntu/be"
+RELEASES_DIR="$BASE_DIR/releases"
+CURRENT_LINK="$BASE_DIR/current"
+PREVIOUS_LINK="$BASE_DIR/previous"
+NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
+NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
+
 increase_swap
 
-# 2. 블루-그린 포트 결정
+# 1. 포트 결정
 CURRENT_PORT=$(curl -s http://localhost/api/health/port || echo "8081")
 TARGET_PORT=$([ "$CURRENT_PORT" == "8081" ] && echo "8082" || echo "8081")
 
-# 3. 신규 버전 기동 (전달받은 시크릿을 실행 시점에만 주입)
-REL_PATH="/home/ubuntu/be/releases/$(date +%Y%m%d_%H%M%S)"
-mkdir -p $REL_PATH
-mv /home/ubuntu/be/incoming/*.jar $REL_PATH/app.jar
+# 2. 신규 릴리즈 준비
+mkdir -p "$NEW_REL_PATH"
+mv $BASE_DIR/incoming/*.jar "$NEW_REL_PATH/app.jar"
 
+# 3. 신규 버전 기동
 DB_PASSWORD=$DB_PASSWORD JWT_SECRET=$JWT_SECRET \
-nohup java -jar $REL_PATH/app.jar --server.port=$TARGET_PORT > /dev/null 2>&1 &
+nohup java -jar "$NEW_REL_PATH/app.jar" --server.port=$TARGET_PORT > /dev/null 2>&1 &
 
-# 4. Health Check (성공 시 스크립트 종료 -> 워크플로우 성공)
+# 4. Health Check 및 링크 교체
 for i in {1..12}; do
     if curl -s http://localhost:$TARGET_PORT/api/health | grep -q "UP"; then
+        # 성공 시 링크 교체
+        if [ -L "$CURRENT_LINK" ]; then
+            TEMP_TARGET=$(readlink -f "$CURRENT_LINK")
+            ln -sfn "$TEMP_TARGET" "$PREVIOUS_LINK"
+        fi
+        ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
+
+        # Nginx 전환
         sudo sed -i "s/$CURRENT_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
         sudo nginx -s reload
         
-        # 5. 사후 처리 (백그라운드)
+        # 사후 처리
         (sleep 600 && fuser -k $CURRENT_PORT/tcp && decrease_swap) &
+        ls -dt $RELEASES_DIR/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
         exit 0
     fi
     sleep 5
@@ -460,70 +468,54 @@ exit 1
 set -e
 source /home/ubuntu/scripts/swap_handler.sh
 
-# 1. GitHub Actions에서 전달받은 시크릿 변수 할당
 MODEL_API_KEY=$1
 
-# 2. 리소스 버퍼 확보 (스왑 카운트 UP)
+BASE_DIR="/home/ubuntu/ai"
+RELEASES_DIR="$BASE_DIR/releases"
+CURRENT_LINK="$BASE_DIR/current"
+PREVIOUS_LINK="$BASE_DIR/previous"
+NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
+NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
+
 increase_swap
 
-# 3. 블루-그린 포트 결정
-# 현재 Nginx가 8001을 보고 있으면 Green은 8002, 반대면 8001
+# 1. 포트 결정
 CURRENT_PORT=$(curl -s http://localhost/ai/health/port || echo "8001")
-if [ "$CURRENT_PORT" == "8001" ]; then
-    TARGET_PORT=8002
-    BLUE_PORT=8001
-else
-    TARGET_PORT=8001
-    BLUE_PORT=8002
-fi
+TARGET_PORT=$([ "$CURRENT_PORT" == "8001" ] && echo "8002" || echo "8001")
 
-echo "AI Deployment: Current($CURRENT_PORT) -> Target($TARGET_PORT)"
+# 2. 신규 릴리즈 준비 및 패키지 설치
+mkdir -p "$NEW_REL_PATH"
+mv $BASE_DIR/incoming/*.whl "$NEW_REL_PATH/"
+source $BASE_DIR/venv/bin/activate
+pip install "$NEW_REL_PATH"/*.whl --force-reinstall
 
-# 4. 신규 릴리즈 경로 생성 및 파일 이동
-REL_PATH="/home/ubuntu/ai/releases/$(date +%Y%m%d_%H%M%S)"
-mkdir -p $REL_PATH
-mv /home/ubuntu/ai/incoming/*.whl $REL_PATH/
-
-# 5. 가상환경 활성화 및 패키지 설치
-# (서버에 미리 생성된 venv 사용)
-source /home/ubuntu/ai/venv/bin/activate
-pip install $REL_PATH/*.whl --force-reinstall
-
-# 6. Green 서버 기동 (전달받은 시크릿을 환경변수로 주입)
-# nohup으로 백그라운드 실행
+# 3. 신규 버전 기동
+# (주의: 소스 코드가 포함된 폴더로 이동하여 실행하거나 PYTHONPATH 설정 필요)
+cd "$NEW_REL_PATH"
 MODEL_API_KEY=$MODEL_API_KEY \
 nohup uvicorn main:app --host 0.0.0.0 --port $TARGET_PORT > /dev/null 2>&1 &
 
-# 7. Health Check (최대 60초 대기)
-echo "Waiting for AI Health Check..."
+# 4. Health Check 및 링크 교체
 for i in {1..12}; do
     if curl -s http://localhost:$TARGET_PORT/ai/health; then
-        echo "AI Health Check Passed!"
-        
-        # 8. Nginx Upstream 전환 (설정 파일의 포트 번호 치환)
-        sudo sed -i "s/$BLUE_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
+        if [ -L "$CURRENT_LINK" ]; then
+            TEMP_TARGET=$(readlink -f "$CURRENT_LINK")
+            ln -sfn "$TEMP_TARGET" "$PREVIOUS_LINK"
+        fi
+        ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
+
+        sudo sed -i "s/$CURRENT_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
         sudo nginx -s reload
         
-        echo "AI Deployment Switch Success"
-        
-        # 9. 사후 처리 (백그라운드 실행)
-        # 10분 유예 후 기존 Blue 프로세스 종료 및 스왑 카운트 DOWN
-        (
-          sleep 600
-          fuser -k $BLUE_PORT/tcp || true
-          decrease_swap
-        ) &
+        (sleep 600 && fuser -k $CURRENT_PORT/tcp && decrease_swap) &
+        ls -dt $RELEASES_DIR/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
         exit 0
     fi
-    echo "Retry Health Check... ($i/12)"
     sleep 5
 done
 
-# 헬스체크 실패 시
-echo "AI Health Check Failed. Aborting Deployment."
 decrease_swap
 exit 1
-
 ```
 
 #### 스왑 관리
