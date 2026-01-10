@@ -178,17 +178,7 @@ GitHub Environments의 Deployment Protection Rules를 사용하여 지정된 관
 
 ---
 
-## 6. CD 스크립트 흐름
-모듈별 흐름 정의와 나름 구체적인 스크립트 필요
-(nginx, python, java, node, 실행파일 위치 등.)
-
-- 신규 서버 실행: new.jar를 Green 포트로 기동
-- 헬스체크 통과 시 nginx upstream 전환
-- 기존 Blue 프로세스 종료
-
----
-
-## 7. 배포 실패 대응 전략
+## 6. 배포 실패 대응 전략
 
 상황 | 대응 전략 | 세부 내용
 -- | -- | --
