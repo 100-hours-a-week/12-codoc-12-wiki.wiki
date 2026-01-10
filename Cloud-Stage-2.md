@@ -494,6 +494,16 @@ AI 서비스는 다음 특성으로 인해 **경량 검증 중심**으로 CI를 
 - PR 작성자가 1차 수정
 - Required Checks 실패 시 **병합 금지(우회 금지)**
 
+CI 실패 시 다음과 같은 방식으로 결과를 활용한다.
+
+- Pull Request 병합 차단
+    - GitHub Required Status Check 설정을 통해 CI 실패 시 dev / main 브랜치 병합 불가
+- 즉각적인 피드백 제공
+    - GitHub Actions 결과를 PR 화면에서 바로 확인 가능
+- 기본 알림 활용
+    - GitHub 이메일 및 앱 알림을 통해 실패 상황 공유
+    - Discord 연동으로 팀 실시간 알림 가능
+
 ### 11.3 PR 코멘트 자동화
 - 초기에는 기본 로그 확인
 - 필요 시 실패 원인 요약 코멘트 자동화 도입
