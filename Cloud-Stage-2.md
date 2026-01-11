@@ -849,3 +849,57 @@ GitHub Actions의 artifact 업로드/보관은 “편리함”과 동시에 **�
 8) (향후) CD 파이프라인 연계(배포 자동화)로 확장
 
 ## 15. CI 파이프라인 전체 흐름도
+```mermaid
+flowchart TB
+    %% Trigger
+    TRIGGER["[ Trigger ]<br/>Pull Request / Push<br/>- feature/* → develop<br/>- hotfix/* → main<br/>- develop → main<br/><br/>✔ paths 기반 트리거 → 변경된 서비스 워크플로우만 실행<br/>✔ Required Checks 실패 시 병합 불가"]
+
+    %% PR Stage
+    PR_STAGE["[ PR 단계 : 품질 게이트 (Fail Fast / 병합 차단) ]<br/>목적: 빠른 실패 + 품질 기준 강제"]
+
+    subgraph PR_VERIFY["PR 검증 (서비스별 병렬 실행)"]
+        BE_PR["Backend (Java21)<br/>- Build<br/>- Unit Test<br/>- Static Check"]
+        FE_PR["Frontend (Node)<br/>- npm ci<br/>- Lint<br/>- Format Check<br/>- Audit (High+)<br/>- Test (Optional)<br/>- Build"]
+        AI_PR["AI (Python)<br/>- pip install<br/>- ruff check<br/>- ruff format<br/>- Dependency Audit<br/>- Test<br/>- Import Check"]
+    end
+
+    FAIL["❌ CI 실패<br/>→ 병합 차단"]
+    PASS["✅ CI 성공<br/>→ 병합 가능"]
+
+    %% Develop Stage
+    DEV_MERGE["PR Merge → develop<br/><br/>※ 기본 정책: PR 단계 검증을 신뢰<br/>※ 필요 시에만 develop push 트리거 활성화"]
+    DEV_STAGE["[ develop 단계 : 통합 안정화 ]<br/>- 통합 테스트<br/>- 보안 스캔 확장<br/>- 성능/리그레션 검증"]
+    DEV_OK["develop 기준 기능 통합 안정화 완료<br/>→ Release 후보 상태"]
+
+    %% Main Stage
+    MAIN_MERGE["PR Merge / Push → main<br/>(릴리즈 기준 브랜치)"]
+    MAIN_STAGE["[ main 단계 : 릴리즈 파이프라인 ]<br/>목적: 배포 가능 상태 보증"]
+
+    subgraph MAIN_VERIFY["릴리즈 검증 (main)"]
+        BE_MAIN["Backend<br/>- Build/Test<br/>- Static Check<br/>- Artifact (JAR)<br/>(14일 보관)"]
+        FE_MAIN["Frontend<br/>- Lint/Format<br/>- Audit/Test<br/>- Build<br/>- Artifact<br/>(7일 보관)"]
+        AI_MAIN["AI<br/>- Lint/Format<br/>- Audit/Test<br/>- Package (선택)<br/>- Artifact<br/>(7일 보관)"]
+    end
+
+    AI_NOTE["※ AI 모델/가중치/GPU 작업은 CI에서 제외<br/>→ 외부 스토리지 / 별도 파이프라인으로 분리"]
+
+    FINAL["배포 준비 완료<br/>- main 기준 artifact 확보<br/>- 장애 시: 직전 artifact로 즉시 롤백 가능"]
+
+    %% Flow
+    TRIGGER --> PR_STAGE
+    PR_STAGE --> PR_VERIFY
+
+    PR_VERIFY --> FAIL
+    PR_VERIFY --> PASS
+
+    PASS --> DEV_MERGE
+    DEV_MERGE --> DEV_STAGE
+    DEV_STAGE --> DEV_OK
+
+    DEV_OK --> MAIN_MERGE
+    MAIN_MERGE --> MAIN_STAGE
+    MAIN_STAGE --> MAIN_VERIFY
+
+    MAIN_VERIFY --> AI_NOTE
+    AI_NOTE --> FINAL
+```
