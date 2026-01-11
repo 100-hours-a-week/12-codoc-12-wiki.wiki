@@ -294,7 +294,7 @@ jobs:
       - name: Static Analysis (check)
         run: ./gradlew check --no-daemon
 
-      # (선택) 의존성 취약점 검사: 팀 정책에 따라 실패 기준 조정
+      # 의존성 취약점 검사
       - name: Dependency Vulnerability Scan (optional)
         run: ./gradlew dependencyCheckAnalyze || true
 
@@ -768,8 +768,6 @@ GitHub Actions의 artifact 업로드/보관은 “편리함”과 동시에 **�
 ---
 
 ## 14. CI 파이프라인 전체 흐름도
-
-
 1) `feature/*` 브랜치에서 개발  
 2) `develop` 대상 PR 생성  
 3) CI 자동 실행(paths 기반으로 필요한 워크플로우만)  
@@ -778,3 +776,5 @@ GitHub Actions의 artifact 업로드/보관은 “편리함”과 동시에 **�
 6) `develop → main` PR 생성 및 최종 검증  
 7) `main` 병합/푸시 시 릴리즈 기준 검증 + 아티팩트 업로드  
 8) (향후) CD 파이프라인 연계(배포 자동화)로 확장
+
+## 15. CI 파이프라인 전체 흐름도
