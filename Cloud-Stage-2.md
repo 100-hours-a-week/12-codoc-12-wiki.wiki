@@ -1,4 +1,3 @@
-# 수정중!!!
 # 2. CI(지속적 통합) 파이프라인 구축 설계
 
 ## 1. CI 도입 배경
@@ -125,7 +124,7 @@ GitHub Actions는 본 프로젝트의 평가 기준을 가장 균형 있게 충�
 - `feature/*`: 기능 개발
 - `develop`: 통합 검증
 - `main`: 릴리즈 기준
-- `hotfix/*`: 긴급 수정(필요 시)
+- `hotfix/*`: 긴급 수정
 
 ### 4.2 트리거 전략
 - **PR 기반 검증**: `pull_request`(to `develop`, `main`)
