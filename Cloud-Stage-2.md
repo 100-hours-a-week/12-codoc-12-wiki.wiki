@@ -9,55 +9,76 @@
 
 배포는 자동화된 파이프라인 없이, 담당자가 직접 SSH 접속 후 아래 과정을 순차적으로 수동 수행한다.
 
-- 프론트엔드 빌드 → 정적 파일 교체(Nginx 반영)
-- 백엔드 빌드 및 재기동
-- AI 서버 재시작(또는 AI 배포 반영)
+| 단계 | 수동 수행 작업 | 대표 리스크 |
+|---|---|---|
+| FE 배포 | 빌드 → 정적 파일 교체 → Nginx 반영 | 파일 누락/경로 오류 |
+| BE 배포 | 빌드 → 프로세스 재기동 | 재기동 중 API 중단 |
+| AI 반영 | 서버 재시작 또는 코드 반영 | AI 기능 동시 중단 |
+| 검증 | 브라우저/수동 API 호출 | 누락/편차 발생 |
 
-이 구조는 MVP 단계에서 빠른 기능 검증에는 적합하지만, 팀 규모 확대 및 기능 증가에 따라 개발·운영 리스크가 누적되는 한계를 가진다.
+> 결론적으로, MVP 단계에서는 빠른 배포가 가능하지만 <br>
+> **“재현 가능한 검증 체계”**가 부재하여 변경이 누적될수록 운영 리스크가 증가한다.
+
+---
 
 ### 1.2 기존 배포·검증 방식의 문제점
 
-#### 인프라 안정성
+#### 인프라 안정성 리스크
 - Spring Boot 재기동 시 API 전체 중단
 - AI 서비스 재시작 시 AI 기능(챗봇/요약 등) 동시 중단
 - 배포 시점의 메모리 피크/응답 지연 가능
 
-#### 운영 관측성 및 신뢰성 부족
+#### 운영 관측성 및 변경 신뢰성 부족
 - 배포 성공 여부를 정량적으로 검증할 기준/수단 부재
 - 장애 발생 시 원인 추적이 로그 확인에 의존
 - 즉각적인 롤백을 위한 아티팩트/버전 관리 체계 부재
 
-#### 코드 품질 관리
+#### 사전 품질 게이트 부재
 - PR 병합 전 자동 테스트/정적 분석 부재
 - 코드 스타일/품질 기준이 개인 판단에 의존
 
-#### 운영 효율성 및 인적 리소스 저하
+#### 운영 효율 및 인적 리소스 비효율
 - 반복적인 빌드·배포 작업으로 피로 누적
 - 배포 담당자 의존성 증가
 - 실수(명령어 오타, 순서 오류)로 인한 장애 가능성
+
+**문제 요약(원인-영향 정리)**
+
+| 문제 영역 | 핵심 원인 | 운영 영향 |
+|---|---|---|
+| 안정성 | 운영 서버에서 재기동/작업 집중 | 배포 중 다운타임/성능 저하 |
+| 신뢰성 | 표준 검증/기록 부재 | 배포 성공 여부 판단 어려움 |
+| 품질 | 자동 테스트/정적 분석 부재 | 회귀/컨벤션 이탈 유입 |
+| 효율 | 수동 절차 의존 | 반복 비용 증가, 개인 의존 |
 
 ---
 
 ## 2. CI 도입 목표 및 기대 효과
 
-- PR 단위 자동 빌드/테스트로 **머지 전 오류 사전 차단**
-- 정적 분석·의존성/보안 점검으로 **품질 기준의 팀 규칙화**
-- 결과(성공/실패) 히스토리화로 **운영 신뢰성 강화**
-- 향후 CD(지속적 배포)로 확장 가능한 기반 확보
+CI 도입은 “자동화” 자체가 목적이 아니라, **운영 서버와 분리된 Runner에서 표준 검증을 수행**하여
+**병합 전 품질 게이트를 강제**하고 **변경 신뢰성을 확보**하는 것을 목표로 한다.
 
 ### 2.1 문제 해결 관점
-- PR 자동 검증으로 운영 유입 전 차단
-- 빌드 실패 시 즉각 피드백
-- 휴먼 에러 최소화
+
+| 항목 | CI 도입 전 | CI 도입 후(목표) |
+|---|---|---|
+| 머지 전 오류 차단 | 로컬/수동 검증에 의존 | PR에서 빌드/테스트/정적분석 자동 실행 |
+| 피드백 속도 | 이슈 발견 시점이 늦음 | PR 단위로 즉시 실패 피드백 |
+| 휴먼 에러 | 명령/순서 실수 가능 | 표준 YAML로 절차 고정(재현성 확보) |
 
 ### 2.2 서비스 운영 관점
-- 배포 안정성 향상, 장애 가능성 감소
-- 빌드/테스트/정적분석 지표의 정량적 관리
+
+| 항목 | CI 도입 전 | CI 도입 후(목표) |
+|---|---|---|
+| 운영 서버 가용성 | 배포 시점에 작업 집중 | Runner에서 검증 수행(운영 부담 감소) |
+| 변경 신뢰성 | “성공/실패” 근거 부족 | 로그/결과 히스토리로 정량 관리 |
+| 롤백 준비 | 아티팩트/버전 체계 불명확 | main 기준 아티팩트 보관 + 태깅 기반 복원 |
 
 ### 2.3 개발 문화 및 협업
+
 - “돌아가면 OK” → “검증 통과 후 병합”
-- 리뷰는 설계/로직에 집중
-- 신규 인원 온보딩 비용 감소
+- 리뷰는 포맷/스타일이 아니라 **설계·로직·도메인**에 집중
+- 신규 인원은 문서+파이프라인을 통해 빠르게 동일한 품질 기준을 학습
 
 ---
 
@@ -65,16 +86,11 @@
 
 ### 3.1 평가 기준
 - **비용 효율성(초기 단계 적합성)**  
-  MVP 단계에서 과도한 고정비 또는 사용량 기반 과금이 발생하지 않는지,  
-  무료 티어로 실험·운영이 가능한지를 중점적으로 평가한다.
-
+  MVP 단계에서 추가 고정비/운영비 없이 무료 티어 범위 내 운영 가능 여부
 - **협업/학습 비용**  
-  팀원들이 빠르게 이해하고 운영할 수 있는 설정 방식(YAML 등),  
-  GitHub PR 중심 개발 흐름과의 자연스러운 연계 여부를 고려한다.
-
+  GitHub PR 기반 개발 흐름과의 자연스러운 통합, YAML 구성 난이도/레퍼런스
 - **인프라 요구사항(별도 서버 필요 여부)**  
-  CI 도구 운영을 위해 별도의 서버(Jenkins 등) 구축·보안·유지보수가 필요한지,  
-  관리 부담이 어느 정도인지 평가한다.
+  CI 서버 구축/보안/운영(업데이트/권한/장애 대응) 부담 유무
 
 ### 3.2 후보 도구 비교 (2026년 기준)
 
@@ -121,44 +137,89 @@ GitHub Actions는 본 프로젝트의 평가 기준을 가장 균형 있게 충�
 ## 4. CI 파이프라인 전체 설계 개요
 
 ### 4.1 브랜치 전략 연계
-- `feature/*`: 기능 개발
-- `develop`: 통합 검증
-- `main`: 릴리즈 기준
-- `hotfix/*`: 긴급 수정
+| 브랜치 | 역할 | 생성/병합 흐름 |
+|---|---|---|
+| feature/* | 기능 개발 단위 | feature/* → PR → develop |
+| develop | 통합 검증 브랜치 | develop → PR → main |
+| main | 릴리즈 기준 브랜치 | main push 시 산출물 생성(아티팩트) |
+| hotfix/* | 긴급 수정(필요 시) | hotfix/* → PR → main (+ develop 반영) |
+
+커밋 컨벤션
+- `feat:` 기능
+- `fix:` 버그 수정
+- `chore:` 설정/빌드/문서
+- `refactor:` 리팩토링(동작 변경 없음 또는 최소화)
 
 ### 4.2 트리거 전략
-- **PR 기반 검증**: `pull_request`(to `develop`, `main`)
-- **릴리즈 검증/산출물**: `push(main)`
+| 트리거 | 대상 브랜치 | 목적 |
+|---|---|---|
+| pull_request | to develop / main | 병합 전 사전 검증(품질 게이트) |
+| push | main | 릴리즈 기준 산출물 생성 + 이력 보관 |
+
+> **운영 서버에서 빌드하지 않는다.** 검증은 Runner에서 수행한다
 
 ### 4.3 단계 요약
 1) Checkout → 2) 런타임 세팅 → 3) 의존성 설치/캐시 → 4) 빌드 → 5) 테스트 →  
 6) 정적 분석(포맷/보안/의존성 포함) → 7) (main) 아티팩트 업로드
+| 단계 | 목적 | 주요 작업 |
+|---|---|---|
+| Checkout | 소스 확보 | actions/checkout |
+| Runtime setup | 빌드 환경 통일 | Java/Node/Python 설정 |
+| Dependency install + Cache | 시간 최적화 | Gradle/npm/pip 캐시 |
+| Build | 컴파일/빌드 검증 | gradle build / npm build |
+| Test | 회귀 차단 | JUnit/Jest/pytest |
+| Static Analysis | 품질/보안/의존성 | lint/format/audit(High+) |
+| Artifact(조건부) | 이력/롤백 준비 | main에서만 업로드 |
 
 ---
 
 ## 5. 브랜치별 CI 파이프라인 설계
 
-> 원칙: “모든 브랜치 동일 CI”를 피하고 **역할별 차등 검증**으로 속도/품질 균형
+> 모든 브랜치 동일 CI를 피하고 **역할별 차등 검증**으로 속도/품질 균형을 맞춘다.
 
 ### 5.1 Feature 브랜치
 - 트리거: `pull_request`(to `develop`)
-- 작업: 변경 영역만 빌드/테스트/정적분석(paths)
-- 정책: 실패 시 병합 차단(Required checks)
+- 목표: 빠른 피드백(수 분 내), 변경 범위 중심 검증
+- 정책: Required checks 실패 시 병합 차단
+
+| 검증 범주 | 수행 내용 | 실패 시 처리 |
+|---|---|---|
+| Build | FE/BE/AI 해당 영역 빌드 확인 | PR merge 차단 |
+| Test | 단위 테스트(가능한 범위) | PR merge 차단 |
+| Static | lint/format, dependency audit(High+) | PR merge 차단 |
 
 ### 5.2 Develop 브랜치
-- 트리거: `pull_request`(to `develop`)
-- 작업: 서비스별 빌드 + 테스트 + 정적 분석(필수)
-- 정책: CI 실패 시 병합 불가
+- 트리거: `pull_request`(to `develop`)  
+- 목표: 통합 전 검증의 표준화(품질 게이트 강화)
+- 정책: develop 병합은 “검증 통과”를 전제
+
+| 검증 범주 | 수행 내용 | 비고 |
+|---|---|---|
+| Build/Test | 서비스별 빌드 + 단위 테스트 | 기본 필수 |
+| Static | 린트/포맷/의존성 취약점 검사 | High 이상 실패 |
+| 선택(추후) | SonarCloud/커버리지 | 파이프라인 안정화 후 도입 |
 
 ### 5.3 Hotfix 브랜치
 - 트리거: `pull_request`(to `main`)
-- 작업: 핵심 빌드/핵심 테스트
-- 정책: CI 성공 시에만 반영
+- 목표: 운영 영향 최소화(핵심 경로 보호)
+- 정책: 최소 검증이지만 **운영 반영 전 필수 통과**
+
+| 검증 범주 | 수행 내용(최소) |
+|---|---|
+| Build | 운영 빌드 성공 여부 |
+| Test | 핵심 테스트(스모크/크리티컬) |
+| Static | lint + 보안(High) |
 
 ### 5.4 Main 브랜치
-- 트리거: `push(main)` + `pull_request`(to `main`)
-- 작업: 전체 검증 + 아티팩트 생성
-- 정책: Required checks 필수
+- 트리거: `push(main)` + `pull_request(to main)`
+- 목표: 릴리즈 기준 검증 + 산출물 보관
+- 정책: 아티팩트는 main에서만 생성/업로드
+
+| 산출물 | 생성 위치 | 보관 목적 |
+|---|---|---|
+| backend JAR | main push | 롤백/이력 |
+| frontend build 결과 | main push | 배포 패키지/검증 |
+| ai wheel(선택) | main push | 배포 패키지/이력 |
 
 ---
 
@@ -170,13 +231,24 @@ GitHub Actions는 본 프로젝트의 평가 기준을 가장 균형 있게 충�
 - `main`에서만 산출물 업로드
 
 ### 6.2 설계 원칙
-- 워크플로우 분리: `backend-ci.yml`, `frontend-ci.yml`, `ai-ci.yml`
-- 초기 단계는 가독성/명시성 우선
-- 캐시/조건부 실행 적극 활용
+| 원칙 | 적용 이유 |
+|---|---|
+| 워크플로우 분리(서비스 단위) | 변경된 영역만 실행하여 시간/비용 절감 |
+| 명시성 우선(초기 단계) | 유지보수/온보딩 비용 감소 |
+| 캐시 적극 활용 | 의존성 설치가 병목이므로 최우선 최적화 |
+| 보안/의존성 검증 포함 | 단순 lint를 넘어 품질 기준을 팀 규칙으로 고정 |
+
+워크플로우 파일 구조
+- `.github/workflows/backend-ci.yml`
+- `.github/workflows/frontend-ci.yml`
+- `.github/workflows/ai-ci.yml`
 
 ### 6.3 YAML 예시
+> 아래 예시는 “구조/원칙”을 보여주기 위한 템플릿이며, 실제 경로/명령은 레포 구조에 맞게 조정한다.
 
 #### 6.3.1 backend-ci.yml (Spring Boot / **Java 21**)
+
+```#### 6.3.1 backend-ci.yml (Spring Boot / Java 21)
 
 ```yaml
 name: backend-ci
@@ -197,7 +269,7 @@ permissions:
   contents: read
 
 jobs:
-  build-test:
+  build-test-static:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -214,23 +286,20 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Gradle build
+      - name: Build
         run: ./gradlew clean build --no-daemon
 
-      - name: Unit tests
+      - name: Unit Tests
         run: ./gradlew test --no-daemon
 
-      # 정적 분석(스타일/버그)
-      - name: Static analysis
+      - name: Static Analysis (check)
         run: ./gradlew check --no-daemon
 
-      # (선택) 의존성 취약점 검사(High 이상 실패)
-      - name: Dependency audit (optional)
-        run: |
-          ./gradlew dependencyCheckAnalyze || true
+      # (선택) 의존성 취약점 검사: 팀 정책에 따라 실패 기준 조정
+      - name: Dependency Vulnerability Scan (optional)
+        run: ./gradlew dependencyCheckAnalyze || true
 
-      # main에서만 아티팩트 업로드
-      - name: Upload artifact (JAR)
+      - name: Upload Artifact (JAR) - main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
@@ -260,7 +329,7 @@ permissions:
   contents: read
 
 jobs:
-  build-test:
+  verify:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -270,23 +339,23 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Node (LTS)
+      - name: Setup Node (LTS)
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Install dependencies
+      - name: Install
         run: npm ci
 
       - name: Lint
         run: npm run lint
 
-      - name: Format check
+      - name: Format Check
         run: npm run format:check
 
-      - name: Dependency audit (High+)
+      - name: Dependency Audit (High+)
         run: npm audit --audit-level=high
 
       - name: Test
@@ -295,7 +364,7 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Upload artifact (build output)
+      - name: Upload Artifact - main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
@@ -310,7 +379,6 @@ jobs:
 #### 6.3.3 ai-ci.yml (FastAPI / Python, 무거운 모델 분리)
 
 ```
-
 name: ai-ci
 
 on:
@@ -329,7 +397,7 @@ permissions:
   contents: read
 
 jobs:
-  lint-test:
+  lint-test-audit:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -339,13 +407,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Set up Python
+      - name: Setup Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: "pip"
 
-      - name: Install dependencies
+      - name: Install
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
@@ -354,22 +422,22 @@ jobs:
         run: |
           ruff check . || flake8 .
 
-      - name: Dependency audit (High+)
+      - name: Dependency Audit (pip-audit)
         run: |
           pip install pip-audit
           pip-audit -l
 
-      - name: Test (pytest)
+      - name: Test
         run: pytest -q
 
       # 모델/가중치 빌드는 CI에서 제외(원칙)
-      - name: Build package (optional)
+      - name: Build Package (main only, optional)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           python -m pip install build
           python -m build
 
-      - name: Upload artifact (wheel)
+      - name: Upload Artifact (wheel) - main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
