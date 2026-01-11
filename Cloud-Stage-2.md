@@ -308,7 +308,8 @@ jobs:
 ```
 
 #### 6.3.2 frontend-ci.yml (Node / 정적 분석 확장)
-```name: frontend-ci
+```yaml
+name: frontend-ci
 
 on:
   pull_request:
@@ -374,7 +375,8 @@ jobs:
 
 #### 6.3.3 ai-ci.yml (FastAPI / Python, 무거운 모델 분리)
 
-```name: ai-ci
+```yaml
+name: ai-ci
 
 on:
   pull_request:
