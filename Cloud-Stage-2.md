@@ -161,6 +161,7 @@ GitHub Actions는 본 프로젝트의 평가 기준을 가장 균형 있게 충�
 ### 4.3 단계 요약
 1) Checkout → 2) 런타임 세팅 → 3) 의존성 설치/캐시 → 4) 빌드 → 5) 테스트 →  
 6) 정적 분석(포맷/보안/의존성 포함) → 7) (main) 아티팩트 업로드
+
 | 단계 | 목적 | 주요 작업 |
 |---|---|---|
 | Checkout | 소스 확보 | actions/checkout |
@@ -246,9 +247,7 @@ GitHub Actions는 본 프로젝트의 평가 기준을 가장 균형 있게 충�
 ### 6.3 YAML 예시
 > 아래 예시는 “구조/원칙”을 보여주기 위한 템플릿이며, 실제 경로/명령은 레포 구조에 맞게 조정한다.
 
-#### 6.3.1 backend-ci.yml (Spring Boot / **Java 21**)
-
-```#### 6.3.1 backend-ci.yml (Spring Boot / Java 21)
+#### 6.3.1 backend-ci.yml (Spring Boot / Java 21)
 
 ```yaml
 name: backend-ci
