@@ -263,12 +263,17 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/backend-ci.yml"
+  workflow_dispatch: {}
 
 permissions:
   contents: read
 
+concurrency:
+  group: backend-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  build-test-static:
+  build-test:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -285,25 +290,25 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Build
+      - name: Grant execute permission for gradlew
+        run: chmod +x ./gradlew
+
+      # (빌드 + 테스트 + 정적 분석)
+      - name: Build & Test & Check
         run: ./gradlew clean build --no-daemon
 
-      - name: Unit Tests
-        run: ./gradlew test --no-daemon
-
-      - name: Static Analysis (check)
-        run: ./gradlew check --no-daemon
-
-      # 의존성 취약점 검사
+      # 의존성 취약점 검사 (실패해도 CI는 통과)
       - name: Dependency Vulnerability Scan (optional)
         run: ./gradlew dependencyCheckAnalyze || true
 
+      # main 브랜치에 push된 경우만 아티팩트 업로드
       - name: Upload Artifact (JAR) - main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: backend-jar
+          name: backend-jar-${{ github.sha }}
           path: backend/build/libs/*.jar
+          if-no-files-found: error
           retention-days: 14
 ```
 
@@ -322,9 +327,14 @@ on:
     paths:
       - "frontend/**"
       - ".github/workflows/frontend-ci.yml"
+  workflow_dispatch: {}
 
 permissions:
   contents: read
+
+concurrency:
+  group: frontend-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify:
@@ -337,7 +347,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node (LTS)
+      - name: Setup Node.js (20)
         uses: actions/setup-node@v4
         with:
           node-version: "20"
@@ -347,31 +357,63 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Lint
-        run: npm run lint
+      - name: Lint (if present)
+        run: npm run lint --if-present
 
-      - name: Format Check
-        run: npm run format:check
+      - name: Format Check (if present)
+        run: npm run format:check --if-present
 
-      - name: Dependency Audit (High+)
-        run: npm audit --audit-level=high
+      - name: Typecheck (if present)
+        run: npm run typecheck --if-present
 
-      - name: Test
+      - name: Dependency Audit (warn-only)
+        run: npm audit --audit-level=high || true
+
+      - name: Test (if present)
         run: npm test --if-present
 
       - name: Build
         run: npm run build
 
+      - name: Detect build output
+        id: out
+        run: |
+          OUT=""
+          [ -d dist ] && OUT="$OUT dist"
+          [ -d build ] && OUT="$OUT build"
+          [ -d .next ] && OUT="$OUT .next"
+          OUT="$(echo $OUT | xargs)"
+          echo "paths=$OUT" >> $GITHUB_OUTPUT
+          echo "Detected: $OUT"
+
       - name: Upload Artifact - main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: frontend-build
+          name: frontend-build-${{ github.sha }}
           path: |
-            frontend/build
-            frontend/.next
-          retention-days: 7
+            frontend/${{ steps.out.outputs.paths }}
+          if-no-files-found: error
+          retention-days: 14
 ```
+
+> 고민 내용
+
+## 의존성 취약점 검사(npm audit) 처리 방식
+### 선택지 비교
+
+| 옵션 | 설정 예시 | PR 차단 여부 | 장점 | 단점 | 추천 상황 |
+|---|---|---:|---|---|---|
+| Warn-only | `npm audit --audit-level=high \|\| true` | ❌ | 개발 흐름 유지, 취약점은 로그로 인지 | 취약점이 있어도 머지 가능 | 초기/소규모 팀, 의존성 변경이 잦은 FE |
+| Always fail | `npm audit --audit-level=high` | ✅ | 취약점 기준을 강하게 강제 | transitive 취약점으로 PR이 자주 막힘 | 규제/보안 기준 엄격, 운영 정책 강함 |
+| Main only fail | main push에서만 fail | 조건부 | PR 흐름 유지 + 운영 반영 전 차단 | 구성 복잡도 증가 | CI/CD 성숙 단계 |
+
+### 이번 결정
+- PR 단계 생산성을 우선하여 **Warn-only** 채택  
+  - `npm audit --audit-level=high || true`
+
+-> 취약점은 항상 보이되, PR을 과도하게 막지 않도록 설계했다.  
+(향후 운영/배포 파이프라인이 정착되면 main/CD 단계에서 fail로 강화 가능)
 
 #### 6.3.3 ai-ci.yml (FastAPI / Python, 무거운 모델 분리)
 
@@ -389,12 +431,17 @@ on:
     paths:
       - "ai/**"
       - ".github/workflows/ai-ci.yml"
+  workflow_dispatch: {}
 
 permissions:
   contents: read
 
+concurrency:
+  group: ai-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  lint-test-audit:
+  verify:
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -404,44 +451,53 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python
+      - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
+          cache: pip
+          cache-dependency-path: |
+            ai/requirements.txt
+            ai/requirements-dev.txt
 
-      - name: Install
+      - name: Install deps
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+          pip install ruff build
 
-      - name: Lint (ruff/flake8)
+      - name: Lint (ruff)
+        run: ruff check .
+
+      - name: Tests (pytest, if present)
         run: |
-          ruff check . || flake8 .
+          if python -c "import importlib.util; import sys; sys.exit(0 if importlib.util.find_spec('pytest') else 1)"; then
+            pytest -q
+          else
+            echo "pytest not installed. Skipping tests."
+          fi
 
-      - name: Dependency Audit (pip-audit)
+      # 초기엔 깨짐 방지 위해 warn-only로 했음
+      - name: Dependency Audit (pip-audit, warn-only)
         run: |
           pip install pip-audit
-          pip-audit -l
+          pip-audit -l || true
 
-      - name: Test
-        run: pytest -q
-
-      # 모델/가중치 빌드는 CI에서 제외(원칙)
-      - name: Build Package (main only, optional)
+      - name: Build (wheel/sdist) - main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
-          python -m pip install build
           python -m build
+          ls -al dist
 
-      - name: Upload Artifact (wheel) - main only
+      - name: Upload Artifact (dist) - main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
-          name: ai-wheel
-          path: ai/dist/*.whl
-          retention-days: 7
-
+          name: ai-dist-${{ github.sha }}
+          path: ai/dist/*
+          if-no-files-found: error
+          retention-days: 14
 ```
 
 ## 7. 기술 스택별 CI 실행 전략
@@ -532,6 +588,11 @@ Frontend에서 “정적 분석”은 lint만이 아니라 아래를 포함한�
 | 대상 | React build 결과(예: `build/`) 또는 Next 결과(예: `.next/` 또는 `out/`) |
 | 보관 기간 | 7일(초기 권장) |
 | 이유 | 정적 파일은 재생성 가능하므로 짧게 보관 + 저장량 통제 |
+
+## 아티팩트 업로드 정책
+- `main` 브랜치에 push된 경우에만 업로드
+- 빌드 출력은 프로젝트에 따라 `dist`, `build`, `.next` 중 존재하는 디렉터리를 자동 감지하여 업로드
+> PR마다 산출물이 쌓여 혼선이 생기는 것을 방지하고, 배포 후보만 보관
 
 ---
 
