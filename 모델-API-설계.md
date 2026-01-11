@@ -539,3 +539,52 @@
   }
 }
 ```
+
+
+### 3. 에러처리 
+#### 에러코드 기본 구조
+```
+{
+   "code" : "CUSTOM_ERRORCODE",
+   "message" : "발생한 예외상황을 기술"
+   "data" : null
+}
+```
+
+#### 401 (분석 리포트 생성 오류)
+```
+{
+  "code": "INTERNAL_ERROR",
+  "message": "리포트 생성 중 오류가 발생했습니다.",
+  "data": null
+}
+```
+
+#### 424 (분석 리포트 근거 데이터 부족) 
+```
+{
+  "code": "DEPENDENCY_NOT_READY",
+  "message": "VectorDB/근거 데이터가 아직 준비되지 않았습니다.",
+  "data": null
+}
+```
+
+#### 500 (리포트 생성 중 오류)
+```
+{
+  "code": "INTERNAL_ERROR",
+  "message": "리포트 생성 중 오류가 발생했습니다.",
+  "data": null
+}
+```
+
+#### OCR 에러코드
+
+code | 의미 | message
+-- | -- | --
+`INVALID_FILE` | 파일 손상/지원하지 않는 포맷 | "올바른 이미지 파일이 아닙니다."
+`BLURRY_IMAGE` | 핀트가 나감 (Laplacian 값 낮음) | "사진이 흔들렸어요. 다시 촬영해주세요."
+`TOO_DARK` | 조명 부족 | "너무 어둡습니다. 밝은 곳에서 찍어주세요."
+`NO_TEXT` | OCR 결과 텍스트 없음 | "코드가 인식되지 않았습니다."
+`LLM_FAIL` | LLM 생성 실패 | "분석 중 오류가 발생했습니다. 잠시 후 시도해주세요."
+
