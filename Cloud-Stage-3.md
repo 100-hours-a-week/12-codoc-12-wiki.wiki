@@ -114,7 +114,7 @@ git actions, SCP/SSH + Linux User
 | Canary | 일부 트래픽 분산 | 안정성 높음 | LB 필요 | ❌ |
 | Rolling | 순차 배포 | 클러스터 환경 적합 | 단일 인스턴스 불가 | ❌ |
 
-### 3.2 Blue-Green 전략 선택 이유
+### 3.2 CD 배포 전략 Blue-Green 선택 근거와 타 전략 미 선택 이유
 
 이 서비스는 다음과 같은 환경적 제약을 가진다.
 
