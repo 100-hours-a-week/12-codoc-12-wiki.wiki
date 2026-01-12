@@ -403,43 +403,48 @@ PREVIOUS_LINK="$BASE_DIR/previous"
 NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
 NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
 
-# 0. 사전 준비
-# 릴리즈 및 임시 업로드 디렉토리 보장
-mkdir -p "$RELEASES_DIR"
-mkdir -p "$INCOMING_DIR"
+#!/bin/bash
+set -e
 
-# 1. 신규 릴리즈 디렉토리 생성
-# CI에서 전달된 빌드 산출물을 버전 단위로 보관
-mkdir -p "$NEW_REL_PATH"
+BASE_DIR="/home/ubuntu/fe"
+RELEASES_DIR="$BASE_DIR/releases"
+INCOMING_DIR="$BASE_DIR/incoming"
+CURRENT_LINK="$BASE_DIR/current"
+PREVIOUS_LINK="$BASE_DIR/previous"
 
-if [ -z "$(ls -A $INCOMING_DIR)" ]; then
-  echo "Incoming 디렉토리에 배포 파일이 없습니다."
+NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
+NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
+
+# 1. 환경 준비
+mkdir -p "$RELEASES_DIR" "$INCOMING_DIR"
+
+# 2. 파일 존재 여부 체크
+if [ ! -d "$INCOMING_DIR" ] || [ -z "$(ls -A $INCOMING_DIR)" ]; then
+  echo "Error: 배포할 파일이 Incoming 디렉토리에 없습니다."
   exit 1
 fi
 
+echo "Deploying version: $NEW_REL_NAME"
+
+# 3. 배포 버전 생성 및 파일 이동
+mkdir -p "$NEW_REL_PATH"
 mv "$INCOMING_DIR"/* "$NEW_REL_PATH/"
 
-# 2. 이전 버전 백업 (심볼릭 링크)
-# current가 가리키던 경로를 previous로 보존하여 롤백 대비
+# 4. 심볼릭 링크 교체 (Atomic Switching)
 if [ -L "$CURRENT_LINK" ]; then
-  PREV_TARGET=$(readlink -f "$CURRENT_LINK")
-  ln -sfn "$PREV_TARGET" "$PREVIOUS_LINK"
+  ln -sfn "$(readlink -f "$CURRENT_LINK")" "$PREVIOUS_LINK"
 fi
-
-# 3. 활성 버전 전환
-# Nginx document root가 참조하는 current 링크를 신규 릴리즈로 교체
 ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
 
-# 4. Nginx 설정 Reload
-# 기존 커넥션은 유지한 채, document root 변경 사항만 반영
-sudo nginx -s reload
+# 5. 권한 부여 및 Nginx 리로드
+# 권한 문제는 배포 환경에 맞춰 조정 필요 (예: www-data 등)
+sudo nginx -t && sudo nginx -s reload
 
-# 5. 이전 릴리즈 정리
-# 디스크 사용량 관리 목적, 최근 5개 릴리즈만 유지
-ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
+# 6. 이전 릴리즈 정리 (최신 5개 유지)
+(ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null) || true
 
-echo "FE 배포 완료"
-echo "current -> $NEW_REL_NAME"
+echo "FE Deploy Done: $NEW_REL_NAME"
+
 ```
 
 #### 백엔드 배포 스크립트
