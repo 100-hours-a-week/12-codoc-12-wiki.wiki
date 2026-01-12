@@ -647,6 +647,9 @@ exit 1
 
 ```
 
+<details>
+<summary>블루 그린 시 스왑관리, 현재는 BigBang/Re-Create방향으로 진행</summary>
+
 #### 스왑 관리
 
 #### 스왑 메모리 생성 스크립트
@@ -708,6 +711,8 @@ decrease_swap() {
 }
 ```
 
+</div>
+</details>
 
 ### 8.2 모듈별 시크릿 정보
 
