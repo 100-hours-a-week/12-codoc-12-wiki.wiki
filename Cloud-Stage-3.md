@@ -262,12 +262,12 @@ name: frontend-cd
 on:
   push:
     branches: [dev]
-  workflow_dispatch:
+  workflow_dispatch: # branches 속성 제거 (기본적으로 모든 브랜치에서 수동 실행 가능)
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # refs/heads/main인 경우 prod, 그 외(dev 등)는 dev 환경 사용
+    # refs/heads/main인 경우 prod, 그 외는 dev 환경의 Secrets 참조
     environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
 
     steps:
@@ -294,20 +294,22 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            # 스크립트 실행 권한 부여 및 실행
+            # 스크립트 실행 권한 보장 후 실행
             chmod +x /home/ubuntu/fe/deploy.sh
             bash /home/ubuntu/fe/deploy.sh
 
       - name: Notify Discord
         if: always()
         run: |
-          STATUS="${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}"
+          # 2026년 기준 bash 변수 처리 안전화
+          STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
           COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
-          
+          ENV_NAME="${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}"
+
           curl -X POST -H "Content-Type: application/json" \
           -d '{
             "embeds": [{
-              "title": "FE 배포 알림",
+              "title": "FE 배포 알림 ('"$ENV_NAME"')",
               "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
               "color": '"$COLOR"',
               "fields": [
@@ -317,6 +319,7 @@ jobs:
           }' \
           ${{ secrets.DISCORD_WEBHOOK }}
 ```
+
 
 #### 백엔드 CD 워크플로우 
 
