@@ -157,15 +157,6 @@ CI 산출물을 기반으로 서버에 직접 반영하는 자동 CD 구조를 �
 
 ---
 
-### 4.3 브랜치 전략 및 CD 트리거
-
-| 환경 | 트리거 조건 | 배포 방식 | 비고 |
-|---|---|---|---|
-| 개발(Dev) | `dev` 브랜치 push | 자동 배포 | 개발 인스턴스 즉시 반영 및 최신 코드 검증 |
-| 운영(Prod) | `main` 브랜치 workflow_dispatch 수행 | 수동 승인 후 배포 | 실수 방지(승인권자 최종 확인) |
-
----
-
 ## 5. In-Place 배포 방식 구조
 
 ### 5.1 기본 배포 방식
@@ -235,7 +226,7 @@ CI 산출물을 기반으로 서버에 직접 반영하는 자동 CD 구조를 �
 
 1) **이전 배포본 확보**
 - 서버에 저장된 직전 산출물(Backend JAR / FE 정적 파일 / AI 패키지)을 “이전 버전”으로 간주한다.
-- 운영 배포는 workflow_dispatch 수행 기준으로 수행하므로, 직전 태그 버전의 산출물로 되돌린다.
+- 서버 backups/에 누적된 가장 최근 백업본을 직전 버전으로 간주한다.
 
 2) **서비스별 복구 수행**
 - Frontend: 이전 정적 파일 세트로 교체 → Nginx reload
@@ -261,7 +252,7 @@ name: frontend-cd
 
 on:
   push:
-    branches: [dev]
+    branches: [develop]
   workflow_dispatch: {}
 
 permissions:
@@ -276,25 +267,22 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 아티팩트 다운로드
       - name: Download FE Artifact
         uses: actions/download-artifact@v4
         with:
           name: frontend-build
           path: ./artifact
 
-      # 서버로 전송
-      - name: Upload FE Artifact to Server
+      - name: Upload FE Build Folder to Server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.FE_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           source: "artifact/*"
-          target: "/home/ubuntu/fe/incoming"
+          target: "/home/ubuntu/fe/incoming/release"
           strip_components: 1
 
-      # 배포 스크립트 실행
       - name: Execute FE Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -305,7 +293,6 @@ jobs:
             chmod +x /home/ubuntu/fe/deploy.sh
             bash /home/ubuntu/fe/deploy.sh
 
-      # 디스코드 알림
       - name: Notify Discord
         if: always()
         run: |
@@ -484,52 +471,61 @@ set -euo pipefail
 
 BASE_DIR="/home/ubuntu/fe"
 INCOMING_DIR="$BASE_DIR/incoming"
-TMP_DIR="$BASE_DIR/tmp_deploy"
+RELEASE_DIR="$INCOMING_DIR/release" 
+DEPLOY_DIR="/var/www/html"             
 BACKUP_DIR="$BASE_DIR/backups"
 LOG_DIR="$BASE_DIR/logs"
-
-# 실제 서비스 루트 (Nginx root)
-DEPLOY_DIR="/var/www/html"
-
-# incoming에 들어오는 패키지 파일명(권장)
-PKG="$INCOMING_DIR/frontend-build.tgz"
+TMP_DIR="$BASE_DIR/tmp_deploy"
 
 TS="$(date +%Y%m%d_%H%M%S)"
 LOG_FILE="$LOG_DIR/deploy_${TS}.log"
 BACKUP_TGZ="$BACKUP_DIR/fe_${TS}.tgz"
 
-mkdir -p "$TMP_DIR" "$BACKUP_DIR" "$LOG_DIR"
-
+mkdir -p "$BACKUP_DIR" "$LOG_DIR" "$TMP_DIR"
 exec > >(tee -a "$LOG_FILE") 2>&1
 
 echo "[FE] Starting In-Place Deploy... ($TS)"
 
-# 1) 입력물 존재 확인
-if [ ! -f "$PKG" ]; then
-  echo "[FE] Error: $PKG not found."
+rollback_latest() {
+  echo "[FE] Rolling back to latest backup..."
+  LAST_BACKUP="$(ls -t "$BACKUP_DIR"/fe_*.tgz 2>/dev/null | head -n 1 || true)"
+  if [ -z "$LAST_BACKUP" ]; then
+    echo "[FE] Error: No backup found. Manual intervention required."
+    return 1
+  fi
+
+  rm -rf "$TMP_DIR"
+  mkdir -p "$TMP_DIR"
+  tar -xzf "$LAST_BACKUP" -C "$TMP_DIR"
+
+  sudo rm -rf "${DEPLOY_DIR:?}/"*
+  sudo cp -r "$TMP_DIR"/* "$DEPLOY_DIR/"
+  sudo chown -R www-data:www-data "$DEPLOY_DIR"
+
+  sudo nginx -t
+  sudo nginx -s reload
+
+  echo "[FE] Rollback completed: $LAST_BACKUP"
+  return 0
+}
+
+# 1) incoming/release 존재/비어있지 않음 확인
+if [ ! -d "$RELEASE_DIR" ]; then
+  echo "[FE] Error: release dir not found: $RELEASE_DIR"
   exit 1
 fi
 
-# 2) 임시 디렉토리 준비
-rm -rf "$TMP_DIR"
-mkdir -p "$TMP_DIR"
-
-# 3) 압축 해제
-echo "[FE] Extracting package..."
-tar -xzf "$PKG" -C "$TMP_DIR"
-
-# 4) 기본 검증 (파일 존재/비어있지 않음)
-if [ -z "$(ls -A "$TMP_DIR" 2>/dev/null)" ]; then
-  echo "[FE] Error: Extracted content is empty."
+if [ -z "$(ls -A "$RELEASE_DIR" 2>/dev/null)" ]; then
+  echo "[FE] Error: release dir is empty."
   exit 1
 fi
 
-# (선택) index.html 존재 체크 - FE가 SPA라면 매우 유용
-if [ ! -f "$TMP_DIR/index.html" ]; then
-  echo "[FE] Warn: index.html not found in extracted content. (Check build output)"
+# (선택) SPA 기준 최소 검증
+if [ ! -f "$RELEASE_DIR/index.html" ]; then
+  echo "[FE] Warn: index.html not found in release. Check build output."
 fi
 
-# 5) 현재 배포본 백업(tgz) - 실패 시 복구용
+# 2) 현재 배포본 백업
 echo "[FE] Backing up current deploy dir..."
 if [ -d "$DEPLOY_DIR" ] && [ -n "$(ls -A "$DEPLOY_DIR" 2>/dev/null)" ]; then
   sudo tar -czf "$BACKUP_TGZ" -C "$DEPLOY_DIR" .
@@ -538,25 +534,26 @@ else
   echo "[FE] No existing files to backup."
 fi
 
-# 6) 교체 (치명 방지: 바로 rm 하지 않고, tmp를 먼저 준비했으니 여기서 교체)
+# 3) 교체 (release -> deploy)
 echo "[FE] Replacing static files..."
 sudo rm -rf "${DEPLOY_DIR:?}/"*
-sudo cp -r "$TMP_DIR"/* "$DEPLOY_DIR/"
-
-# 7) 권한 보정
+sudo cp -r "$RELEASE_DIR"/* "$DEPLOY_DIR/"
 sudo chown -R www-data:www-data "$DEPLOY_DIR"
 
-# 8) Nginx 검증/리로드
+# 4) nginx 검증/리로드
 echo "[FE] Reloading nginx..."
 sudo nginx -t
 sudo nginx -s reload
 
-# 9) 정리
-rm -rf "$TMP_DIR"
-rm -f "$PKG"
+# 5) 정리 (incoming/release 비우기)
+rm -rf "$RELEASE_DIR"
+mkdir -p "$RELEASE_DIR"
 
 echo "[FE] Deploy completed successfully."
 exit 0
+
+# 혹시라도 위에서 실패하면 자동 롤백 시도
+trap 'echo "[FE] Deploy failed -> rollback"; rollback_latest || true' ERR
 ```
 
 #### 백엔드 배포 스크립트
