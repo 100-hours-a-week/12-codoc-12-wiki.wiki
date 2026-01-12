@@ -128,20 +128,38 @@ CI 산출물을 기반으로 서버에 직접 반영하는 자동 CD 구조를 �
 
 ### 4.1 CD 파이프라인 다이어그램
 
+```mermaid
+flowchart TB
+  START["Trigger<br/>main 배포(자동/수동)"] --> CD["CD (GitHub Actions)"]
 
-<img width="702" height="1091" alt="빅뱅다이어그램 drawio" src="https://github.com/user-attachments/assets/6bfca284-c6b7-44a5-9cde-c03105d2d80e" />
+  subgraph CD["CD (GitHub Actions)"]
+    FE["FE CD<br/>Artifact ↓ → SCP → SSH"]
+    BE["BE CD<br/>Artifact ↓ → SCP → SSH"]
+    AI["AI CD<br/>Artifact ↓ → SCP → SSH"]
+  end
 
+  FE --> FE_S["FE Deploy Script<br/>(In-Place)"]
+  BE --> BE_S["BE Deploy Script<br/>(In-Place)"]
+  AI --> AI_S["AI Deploy Script<br/>(In-Place)"]
 
-**색상/영역 의미**
+  FE_S --> FE_H{"FE Health"}
+  BE_S --> BE_H{"BE Health"}
+  AI_S --> AI_H{"AI Health"}
 
-| 색상/영역 | 설명(다이어그램 내 텍스트) | 관련 기술 스택/환경 |
-|---|---|---|
-| 노란색 박스 | 시작 지점(개발 진행, PR/Push) | GitHub / 개발 환경 |
-| 하늘색 박스 | 애플리케이션 서버 내부(프로세스 교체 등) | EC2(Ubuntu), Bash Script |
-| 보라색 박스 | CI/CD 플랫폼(CI 수행, 산출물 전송 등) | GitHub Actions Runner |
-| 빨간색 박스 | 실패 후처리/알람(배포 실패 알림 및 롤백) | Discord Webhook |
-| 다이아몬드 | 조건부 판단/분기(CI 성공 여부, 헬스체크) | Actions 조건문 / 서버 헬스체크 |
-| 연두색 박스 | 배포 성공/완료 | 성공 알림 및 종료 |
+  FE_H -->|Fail| FE_R["FE Rollback"]
+  BE_H -->|Fail| BE_R["BE Rollback"]
+  AI_H -->|Fail| AI_R["AI Rollback"]
+
+  FE_H -->|Pass| NOTI["Notify (Discord)"]
+  BE_H -->|Pass| NOTI
+  AI_H -->|Pass| NOTI
+
+  FE_R --> NOTI
+  BE_R --> NOTI
+  AI_R --> NOTI
+
+  NOTI --> END["Done"]
+```
 
 ---
 
