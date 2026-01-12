@@ -390,15 +390,18 @@ jobs:
 
 ```yaml
 name: ai-cd
+
 on:
   push:
     branches: [dev]
-  workflow_dispatch:
+  workflow_dispatch: # 수동 버튼으로 관리
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: ${{ contains(github.ref, 'refs/tags/v') && 'prod' || 'dev' }}
+    # 브랜치가 main이면 prod, 아니면 dev 환경의 Secrets 참조 (버저닝 제거)
+    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+
     steps:
       - name: Download AI Artifact
         uses: actions/download-artifact@v4
@@ -423,16 +426,30 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            # 모델 API 키 등 시크릿 정보를 인자(Arguments)로 전달
+            # 스크립트 권한 부여 및 실행
+            chmod +x /home/ubuntu/ai/deploy.sh
             bash /home/ubuntu/ai/deploy.sh "${{ secrets.MODEL_API_KEY }}"
 
       - name: Notify Discord
         if: always()
         run: |
-          STATUS="${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}"
+          STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
+          COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
+          ENV_NAME="${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}"
+
           curl -X POST -H "Content-Type: application/json" \
-          -d "{\"content\": \"**[AI] 배포 $STATUS**\n- 로그: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}\"}" \
+          -d '{
+            "embeds": [{
+              "title": "AI 배포 알림 ('"$ENV_NAME"')",
+              "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
+              "color": '"$COLOR"',
+              "fields": [
+                { "name": "로그 확인", "value": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
+              ]
+            }]
+          }' \
           ${{ secrets.DISCORD_WEBHOOK }}
+
 ```
 
 #### 프론트엔드 배포 스크립트
