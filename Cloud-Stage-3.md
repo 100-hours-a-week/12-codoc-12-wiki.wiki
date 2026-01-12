@@ -261,7 +261,6 @@ name: frontend-cd
 on:
   push:
     branches: [dev]
-    tags: ["v*"]
   workflow_dispatch:
 
 jobs:
@@ -315,7 +314,6 @@ name: backend-cd
 on:
   push:
     branches: [dev]
-    tags: ["v*"]
   workflow_dispatch:
 
 jobs:
@@ -365,7 +363,6 @@ name: ai-cd
 on:
   push:
     branches: [dev]
-    tags: ["v*"]
   workflow_dispatch:
 
 jobs:
@@ -780,7 +777,7 @@ decrease_swap() {
 | 2 | 통합 및 개발 배포 | 개발자 | dev |
 | 3 | 검증 | 개발자 | dev |
 | 4 | 운영 배포 승인 | 담당자 | main |
-| 5 | 운영 배포 | GitHub Actions | main + tag(v*) |
+| 5 | 운영 배포 | GitHub Actions | main |
 
 ### 11.1(상세) 운영 흐름
 
@@ -789,8 +786,8 @@ decrease_swap() {
 | 1단계 | 기능 개발 | FE/BE/AI 개발자 | 기능은 feature/*에서 독립 개발하여 병합 충돌 최소화 | feature/* |
 | 2단계 | 기능 통합 및 개발 배포 | 개발자 | dev로 PR/리뷰 후 병합, 병합 즉시 개발 서버 자동 배포 | dev |
 | 3단계 | 통합 테스트 및 검증 | 개발자 | dev 환경에서 핵심 플로우 중심으로 통합 검증 | dev |
-| 4단계 | 운영 배포 승인 | 개발자/담당자 | dev 검증 완료 후 main 병합, 릴리즈 태그(v*)로 운영 배포 승인 | main |
-| 5단계 | 운영 배포 | GitHub Actions | 태그 기반 수동 승인(workflow_dispatch)로 운영 배포 | main + v* |
+| 4단계 | 운영 배포 승인 | 개발자/담당자 | dev 검증 완료 후 main 병합으로 운영 배포 승인 | main |
+| 5단계 | 운영 배포 | GitHub Actions | 배포 단위를 정책으로 관리하고, 수동 승인(workflow_dispatch)로 운영 배포 | main + 버튼 클릭 |
 
 ---
 
