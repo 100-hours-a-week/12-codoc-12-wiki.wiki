@@ -609,7 +609,6 @@ exit 1
 ```bash
 #!/bin/bash
 set -e
-source /home/ubuntu/scripts/swap_handler.sh
 
 MODEL_API_KEY=$1
 
@@ -624,13 +623,11 @@ TARGET_PORT="8000" # 단일 포트로 고정 (빅뱅 방식)
 NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
 NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
 
-increase_swap
 
 # 1. 환경 및 파일 준비
 mkdir -p "$RELEASES_DIR" "$INCOMING_DIR"
 if [ -z "$(ls -A $INCOMING_DIR/*.whl 2>/dev/null)" ]; then
   echo "Error: incoming에 .whl 파일이 없습니다."
-  decrease_swap
   exit 1
 fi
 
@@ -688,7 +685,6 @@ for i in {1..12}; do
         # 정리 (최신 5개 유지)
         ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
         
-        decrease_swap
         echo "AI Deploy Done: $NEW_REL_NAME"
         exit 0
     fi
@@ -708,7 +704,6 @@ else
     echo "No previous version found. AI Service is DOWN."
 fi
 
-decrease_swap
 exit 1
 
 ```
