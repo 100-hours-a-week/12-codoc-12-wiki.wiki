@@ -262,22 +262,28 @@ name: frontend-cd
 on:
   push:
     branches: [dev]
-  workflow_dispatch:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: frontend-cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    # main이면 prod, 아니면 dev 환경
-    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
-
     steps:
+      # 아티팩트 다운로드
       - name: Download FE Artifact
         uses: actions/download-artifact@v4
         with:
           name: frontend-build
           path: ./artifact
 
+      # 서버로 전송
       - name: Upload FE Artifact to Server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -288,6 +294,7 @@ jobs:
           target: "/home/ubuntu/fe/incoming"
           strip_components: 1
 
+      # 배포 스크립트 실행
       - name: Execute FE Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -298,17 +305,17 @@ jobs:
             chmod +x /home/ubuntu/fe/deploy.sh
             bash /home/ubuntu/fe/deploy.sh
 
+      # 디스코드 알림
       - name: Notify Discord
         if: always()
         run: |
           STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
           COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
-          ENV_NAME="${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}"
 
           curl -X POST -H "Content-Type: application/json" \
           -d '{
             "embeds": [{
-              "title": "FE 배포 알림 ('"$ENV_NAME"')",
+              "title": "FE 배포 알림",
               "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
               "color": '"$COLOR"',
               "fields": [{
@@ -318,7 +325,6 @@ jobs:
             }]
           }' \
           ${{ secrets.DISCORD_WEBHOOK }}
-
 ```
 
 #### 백엔드 CD 워크플로우 
@@ -329,21 +335,28 @@ name: backend-cd
 on:
   push:
     branches: [dev]
-  workflow_dispatch:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
-
     steps:
+      # 아티팩트 다운로드
       - name: Download Backend Artifact
         uses: actions/download-artifact@v4
         with:
           name: backend-jar
           path: ./artifact
 
+      # 서버로 전송
       - name: Upload JAR to Server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -354,6 +367,7 @@ jobs:
           target: "/home/ubuntu/be/incoming"
           strip_components: 1
 
+      # 배포 스크립트 실행
       - name: Execute Backend Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -366,17 +380,17 @@ jobs:
               "${{ secrets.DB_PASSWORD }}" \
               "${{ secrets.JWT_SECRET }}"
 
+      # 디스코드 알림
       - name: Notify Discord
         if: always()
         run: |
           STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
           COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
-          ENV_NAME="${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}"
 
           curl -X POST -H "Content-Type: application/json" \
           -d '{
             "embeds": [{
-              "title": "BE 배포 알림 ('"$ENV_NAME"')",
+              "title": "BE 배포 알림",
               "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
               "color": '"$COLOR"',
               "fields": [{
@@ -386,32 +400,39 @@ jobs:
             }]
           }' \
           ${{ secrets.DISCORD_WEBHOOK }}
-
 ```
 
 #### AI CD 워크플로우 
 
 ```yaml
+# ai-cd.yml
 name: ai-cd
 
 on:
   push:
     branches: [dev]
-  workflow_dispatch:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-cd-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
-
     steps:
+      # 아티팩트 다운로드
       - name: Download AI Artifact
         uses: actions/download-artifact@v4
         with:
           name: ai-wheel
           path: ./artifact
 
+      # 서버로 전송
       - name: Upload AI Artifact to Server
         uses: appleboy/scp-action@v0.1.7
         with:
@@ -422,6 +443,7 @@ jobs:
           target: "/home/ubuntu/ai/incoming"
           strip_components: 1
 
+      # 배포 스크립트 실행
       - name: Execute AI Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
@@ -432,17 +454,17 @@ jobs:
             chmod +x /home/ubuntu/ai/deploy.sh
             bash /home/ubuntu/ai/deploy.sh "${{ secrets.MODEL_API_KEY }}"
 
+      # 디스코드 알림
       - name: Notify Discord
         if: always()
         run: |
           STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
           COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
-          ENV_NAME="${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}"
 
           curl -X POST -H "Content-Type: application/json" \
           -d '{
             "embeds": [{
-              "title": "AI 배포 알림 ('"$ENV_NAME"')",
+              "title": "AI 배포 알림",
               "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
               "color": '"$COLOR"',
               "fields": [{
@@ -452,118 +474,153 @@ jobs:
             }]
           }' \
           ${{ secrets.DISCORD_WEBHOOK }}
-
 ```
 
 #### 프론트엔드 배포 스크립트
 
 ```bash
 #!/bin/bash
-set -e
+set -euo pipefail
 
+# 고정 경로
 BASE_DIR="/home/ubuntu/fe"
 INCOMING_DIR="$BASE_DIR/incoming"
+PKG="$INCOMING_DIR/frontend-build.tgz"
 DEPLOY_DIR="/var/www/html"
+TMP_DIR="$BASE_DIR/tmp_deploy"
 
 echo "[FE] Starting In-Place Deploy..."
 
-# 1. 배포 파일 존재 확인
-if [ ! -d "$INCOMING_DIR" ] || [ -z "$(ls -A $INCOMING_DIR)" ]; then
-  echo "Error: 배포할 파일이 없습니다."
+# 1) 패키지 존재 확인
+if [ ! -f "$PKG" ]; then
+  echo "[FE] Error: frontend-build.tgz not found in incoming."
   exit 1
 fi
 
-# 2. 기존 파일 제거
-echo "[FE] Clearing existing static files..."
-sudo rm -rf "$DEPLOY_DIR"/*
+# 2) 경로 안전장치(오타 방지)
+if [ "$DEPLOY_DIR" != "/var/www/html" ]; then
+  echo "[FE] Error: DEPLOY_DIR is unexpected: $DEPLOY_DIR"
+  exit 1
+fi
 
-# 3. 신규 파일 복사
-echo "[FE] Copying new static files..."
-sudo cp -r "$INCOMING_DIR"/* "$DEPLOY_DIR/"
+# 3) 임시 디렉토리 준비
+rm -rf "$TMP_DIR"
+mkdir -p "$TMP_DIR"
 
-# 4. 권한 보정
+# 4) 압축 해제
+tar -xzf "$PKG" -C "$TMP_DIR"
+
+# 5) 기존 파일 교체
+echo "[FE] Replacing static files..."
+sudo rm -rf "${DEPLOY_DIR:?}/"*
+sudo cp -r "$TMP_DIR"/* "$DEPLOY_DIR/"
+
+# 6) 권한 보정
 sudo chown -R www-data:www-data "$DEPLOY_DIR"
 
-# 5. Nginx Reload
+# 7) Nginx 검증/리로드
 sudo nginx -t
 sudo nginx -s reload
 
-# 6. incoming 정리
-rm -rf "$INCOMING_DIR"/*
+# 8) 정리
+rm -rf "$TMP_DIR"
+rm -f "$PKG"
 
-echo "[FE] Deploy completed (Big-Bang)"
-
+echo "[FE] Deploy completed (In-Place)"
 ```
 
 #### 백엔드 배포 스크립트
 
 ```bash
 #!/bin/bash
-set -e
+set -euo pipefail
 
-DB_PASSWORD=$1
-JWT_SECRET=$2
+DB_PASSWORD="${1:-}"
+JWT_SECRET="${2:-}"
 
 BASE_DIR="/home/ubuntu/be"
 INCOMING_DIR="$BASE_DIR/incoming"
 APP_JAR="$BASE_DIR/app.jar"
-BACKUP_JAR="$BASE_DIR/app.jar.bak"
+BACKUP_DIR="$BASE_DIR/backups"
 PID_FILE="$BASE_DIR/app.pid"
 PORT=8080
 
+# ⚠️ 실제 헬스체크 엔드포인트로 맞춰서 사용
+HEALTH_URL="http://localhost:${PORT}/api/health"
+HEALTH_EXPECT="UP"
+
+mkdir -p "$BACKUP_DIR"
+
 echo "[BE] Starting In-Place Deploy..."
 
-# 1. 신규 JAR 확인
-NEW_JAR=$(ls $INCOMING_DIR/*.jar 2>/dev/null | head -n 1)
-if [ -z "$NEW_JAR" ]; then
-  echo "Error: 신규 JAR 없음"
+# 1) 신규 JAR 확인
+NEW_JAR=$(ls "$INCOMING_DIR"/*.jar 2>/dev/null | head -n 1 || true)
+if [ -z "${NEW_JAR}" ]; then
+  echo "[BE] Error: 신규 JAR 없음"
   exit 1
 fi
 
-# 2. 기존 프로세스 종료
+# 2) 현재 프로세스 종료(가능하면 PID 기반)
 if [ -f "$PID_FILE" ]; then
-  kill "$(cat $PID_FILE)" || true
-  sleep 5
+  OLD_PID="$(cat "$PID_FILE" || true)"
+  if [ -n "${OLD_PID}" ] && ps -p "${OLD_PID}" > /dev/null 2>&1; then
+    echo "[BE] Stopping old process PID=${OLD_PID}"
+    kill "${OLD_PID}" || true
+    sleep 5
+  fi
 fi
-fuser -k $PORT/tcp || true
 
-# 3. 기존 JAR 백업
+# 포트 점유가 남아있으면 최후 수단으로 정리
+if lsof -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+  echo "[BE] Port ${PORT} still in use, forcing release"
+  fuser -k "${PORT}/tcp" || true
+  sleep 2
+fi
+
+# 3) 기존 JAR 백업(있으면)
 if [ -f "$APP_JAR" ]; then
-  mv "$APP_JAR" "$BACKUP_JAR"
+  TS="$(date +%Y%m%d_%H%M%S)"
+  cp "$APP_JAR" "$BACKUP_DIR/app_${TS}.jar"
 fi
 
-# 4. 신규 JAR 배치
+# 4) 신규 JAR 반영
 mv "$NEW_JAR" "$APP_JAR"
 rm -rf "$INCOMING_DIR"/*
 
-# 5. 신규 앱 실행
-DB_PASSWORD=$DB_PASSWORD JWT_SECRET=$JWT_SECRET \
-nohup java -jar "$APP_JAR" --server.port=$PORT > app.log 2>&1 &
-echo $! > "$PID_FILE"
+# 5) 신규 앱 실행
+echo "[BE] Starting new process..."
+DB_PASSWORD="$DB_PASSWORD" JWT_SECRET="$JWT_SECRET" \
+nohup java -jar "$APP_JAR" --server.port="$PORT" > "$BASE_DIR/app.log" 2>&1 &
 
-# 6. 헬스체크
+NEW_PID="$!"
+echo "$NEW_PID" > "$PID_FILE"
+
+# 6) 헬스체크
+echo "[BE] Health check: ${HEALTH_URL}"
 for i in {1..12}; do
-  if curl -s http://localhost:$PORT/api/health | grep -q "UP"; then
+  if curl -s "$HEALTH_URL" | grep -q "$HEALTH_EXPECT"; then
     echo "[BE] Deploy Success"
-    rm -f "$BACKUP_JAR"
     exit 0
   fi
   sleep 5
 done
 
-# 7. 실패 시 롤백
+# 7) 실패 시 롤백(가장 최근 백업으로)
 echo "[BE] Health check failed → rollback"
-kill "$(cat $PID_FILE)" || true
-sleep 3
 
-if [ -f "$BACKUP_JAR" ]; then
-  mv "$BACKUP_JAR" "$APP_JAR"
-  nohup java -jar "$APP_JAR" --server.port=$PORT > rollback.log 2>&1 &
-  echo $! > "$PID_FILE"
+# 신규 프로세스 종료
+if ps -p "$NEW_PID" > /dev/null 2>&1; then
+  kill "$NEW_PID" || true
+  sleep 3
 fi
 
-exit 1
+LAST_BACKUP="$(ls -t "$BACKUP_DIR"/app_*.jar 2>/dev/null | head -n 1 || true)"
+if [ -z "$LAST_BACKUP" ]; then
+  echo "[BE] No backup JAR found. Manual intervention required."
+  exit 1
+fi
 
+cp "$LAST_BACK
 ```
 
 #### AI 배포 스크립트
@@ -616,8 +673,8 @@ done
 
 echo "[AI] Deploy Failed"
 exit 1
-
 ```
+
 
 ## 8.2 모듈별 시크릿 정보
 
