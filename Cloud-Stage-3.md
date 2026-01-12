@@ -754,7 +754,7 @@ else
   echo "[BE] Deploy failed -> rollback"
   if rollback_latest; then
     echo "[BE] Rollback completed successfully."
-    exit 1   # 배포는 실패(롤백 성공)로 남기는 게 운영상 더 명확함
+    exit 1
   else
     echo "[BE] Rollback failed."
     exit 1
@@ -781,7 +781,6 @@ PORT=8000
 
 # 실제 AI 헬스 엔드포인트로 맞춰서 변경
 HEALTH_URL="http://localhost:${PORT}/ai/health"
-# 예: {"status":"UP"} 또는 "OK" 같은 기대값으로 강화 권장
 HEALTH_EXPECT="OK"
 
 TS="$(date +%Y%m%d_%H%M%S)"
