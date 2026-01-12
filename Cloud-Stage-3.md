@@ -709,7 +709,7 @@ previous 릴리즈가 가리키는 아티팩트를 기준으로프로세스를 �
 
 ### 10.2 도메인 및 트래픽 처리 방식
 
-- Gabia 도메인은 항상 Nginx가 바라보는 Active(Blue 또는 Green) 인스턴스에 연결된다.
+- 도메인은 항상 Nginx가 바라보는 Active(Blue 또는 Green) 인스턴스에 연결된다.
 - 배포 시 DNS 변경은 발생하지 않으며,  
   트래픽 전환은 Nginx upstream 설정 변경 및 reload를 통해 수행된다.
 - 이로 인해 배포 중에도 사용자 접근은 끊기지 않는다.
