@@ -92,12 +92,14 @@ Argo CD | GitOps 표준, K8s 상태 동기화 및 가시성 우수 | Kubernetes 
 최종 선정 도구: SSH/SCP 및 단계적 고도화
 
 [단계적 적용 로드맵 및 선택 사유]  
-1단계 (우선 적용): SCP/SSH + IAM User  
-- 이유: 구축 속도가 가장 빠르며, 소규모 팀에서 직관적으로 배포 상황을 모니터링하기에 최적화되어 있다.  
+git actions, SCP/SSH + Linux User  
+- 이유: 
+ - 단일 배포 환경에서, 배포 대상과 지점이 명확해 파이프라인에 yaml파일을 작성할 수 있음.
+ - 관리할 환경 변수또한 많지 않아, git actions을 CICD 파이프라인으로도 쉽게 사용할 수 있음.
+ - 또한 2주 기간동안의 배포 횟수를 따졌을 때 private repositoy 기준으로도 무료 비용으로 이용할 수 있음.
+ - 다른 CI/CD 기술과 같이 별도의 인프라나 환경을 설정할 필요 없이 빠르게 선택할 수 있음
 
-2단계 (고도화 적용): Self-hosted Runner + IAM Assume Role  
-- 이유: 보안 취약점을 완전히 해소하기 위함이다. Assume Role로 자격 증명 탈취 위험을 제거하고, Self-hosted Runner로 네트워크 침입 경로를 차단한다.  
-- 결론: 현재는 1단계(SCP/SSH)로 신속하게 구축하되, 운영 안정화 시점에 보안 표준인 Assume Role(OIDC)과 Self-hosted Runner를 결합하여 보안과 리소스 관리 효율을 극대화할 계획임.  
+이러한 이유로 빠르게 구축, 수정, 관리할 수 있어서 MVP환경에 가장 적합하다 판단하여 Git Action을 채택함.
 
 ---
 
@@ -686,14 +688,14 @@ Secrets 관리: SSH Private Key, 데이터베이스 비밀번호, JWT Secret 런
 
 수동 롤백은 이전 릴리즈 아티팩트를 사용하여 프로세스를 재기동하는 방식으로 수행된다.  
 
-##### Frontend
+- Frontend
 previous 릴리즈를 가리키도록 current 심볼릭 링크를 되돌린 후 Nginx reload 수행 
   
-##### Backend  
+- Backend  
 previous 릴리즈가 가리키는 아티팩트를 기준으로프로세스를 재기동하고 트래픽 경로를 복구한다.  
 
 
-##### AI
+- AI
 previous 릴리즈가 가리키는 아티팩트를 기준으로프로세스를 재기동하고 트래픽 경로를 복구한다.  
 
 
