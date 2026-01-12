@@ -855,7 +855,7 @@ flowchart TB
     TRIGGER["[ Trigger ]<br/>Pull Request / Push<br/>- feature/* → develop<br/>- hotfix/* → main<br/>- develop → main<br/><br/>✔ paths 기반 트리거 → 변경된 서비스 워크플로우만 실행<br/>✔ Required Checks 실패 시 병합 불가"]
 
     %% PR Stage
-    PR_STAGE["[ PR 단계 : 품질 게이트 (Fail Fast / 병합 차단) ]<br/>목적: 빠른 실패 + 품질 기준 강제"]
+    PR_STAGE["PR 단계"]
 
     subgraph PR_VERIFY["PR 검증 (서비스별 병렬 실행)"]
         BE_PR["Backend (Java21)<br/>- Build<br/>- Unit Test<br/>- Static Check"]
@@ -863,8 +863,8 @@ flowchart TB
         AI_PR["AI (Python)<br/>- pip install<br/>- ruff check<br/>- ruff format<br/>- Dependency Audit<br/>- Test<br/>- Import Check"]
     end
 
-    FAIL["❌ CI 실패<br/>→ 병합 차단"]
-    PASS["✅ CI 성공<br/>→ 병합 가능"]
+    FAIL_PR["❌ CI 실패(PR)<br/>→ 병합 차단"]
+    PASS_PR["✅ CI 성공(PR)<br/>→ 병합 가능"]
 
     %% Develop Stage
     DEV_MERGE["PR Merge → develop<br/><br/>※ 기본 정책: PR 단계 검증을 신뢰<br/>※ 필요 시에만 develop push 트리거 활성화"]
@@ -881,18 +881,26 @@ flowchart TB
         AI_MAIN["AI<br/>- Lint/Format<br/>- Audit/Test<br/>- Package (선택)<br/>- Artifact<br/>(7일 보관)"]
     end
 
+    FAIL_MAIN["❌ CI 실패(main)<br/>→ 릴리즈 중단"]
+    PASS_MAIN["✅ CI 성공(main)<br/>→ 배포 준비 완료"]
+
     AI_NOTE["※ AI 모델/가중치/GPU 작업은 CI에서 제외<br/>→ 외부 스토리지 / 별도 파이프라인으로 분리"]
 
     FINAL["배포 준비 완료<br/>- main 기준 artifact 확보<br/>- 장애 시: 직전 artifact로 즉시 롤백 가능"]
+
+    %% Notifications (Optional)
+    NOTI_NOTE["[ 알림 채널 ]<br/>- GitHub 기본 알림(메일/앱)<br/>- Discord 연동"]
+    NOTI_FAIL["🔔 실패 알림<br/>PR 작성자/팀 채널로 통지"]
+    NOTI_OK["🔔 성공 알림<br/>릴리즈/검증 성공 통지"]
 
     %% Flow
     TRIGGER --> PR_STAGE
     PR_STAGE --> PR_VERIFY
 
-    PR_VERIFY --> FAIL
-    PR_VERIFY --> PASS
+    PR_VERIFY --> FAIL_PR
+    PR_VERIFY --> PASS_PR
 
-    PASS --> DEV_MERGE
+    PASS_PR --> DEV_MERGE
     DEV_MERGE --> DEV_STAGE
     DEV_STAGE --> DEV_OK
 
@@ -900,6 +908,14 @@ flowchart TB
     MAIN_MERGE --> MAIN_STAGE
     MAIN_STAGE --> MAIN_VERIFY
 
-    MAIN_VERIFY --> AI_NOTE
+    MAIN_VERIFY --> FAIL_MAIN
+    MAIN_VERIFY --> PASS_MAIN
+
+    PASS_MAIN --> AI_NOTE
     AI_NOTE --> FINAL
+
+    %% Optional notification wiring
+    FAIL_PR --> NOTI_NOTE --> NOTI_FAIL
+    FAIL_MAIN --> NOTI_NOTE
+    FINAL --> NOTI_NOTE --> NOTI_OK
 ```
