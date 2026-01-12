@@ -127,7 +127,8 @@ CI 산출물을 기반으로 서버에 직접 반영하는 자동 CD 구조를 �
 ## 4. CD 파이프라인 설계 및 명세
 
 ### 4.1 CD 파이프라인 다이어그램
-<img width="761" height="1091" alt="최종본 drawio" src="[https://github.com/user-attachments/assets/b4c52969-4630-4a29-b097-22ae4da9917e](https://github.com/user-attachments/assets/b4c52969-4630-4a29-b097-22ae4da9917e)" />
+<img width="761" height="1091" alt="최종본 drawio" src="https://github.com/user-attachments/assets/b4c52969-4630-4a29-b097-22ae4da9917e" />
+
 
 **색상/영역 의미**
 
