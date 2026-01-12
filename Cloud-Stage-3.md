@@ -262,12 +262,13 @@ name: frontend-cd
 on:
   push:
     branches: [dev]
-  workflow_dispatch: # branches 속성 제거 (기본적으로 모든 브랜치에서 수동 실행 가능)
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # refs/heads/main인 경우 prod, 그 외는 dev 환경의 Secrets 참조
+
+    # main이면 prod, 아니면 dev 환경
     environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
 
     steps:
@@ -277,7 +278,7 @@ jobs:
           name: frontend-build
           path: ./artifact
 
-      - name: Upload FE Artifact
+      - name: Upload FE Artifact to Server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.FE_HOST }}
@@ -294,14 +295,12 @@ jobs:
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            # 스크립트 실행 권한 보장 후 실행
             chmod +x /home/ubuntu/fe/deploy.sh
             bash /home/ubuntu/fe/deploy.sh
 
       - name: Notify Discord
         if: always()
         run: |
-          # 2026년 기준 bash 변수 처리 안전화
           STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
           COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
           ENV_NAME="${{ github.ref_name == 'main' && 'PROD' || 'DEV' }}"
@@ -312,14 +311,15 @@ jobs:
               "title": "FE 배포 알림 ('"$ENV_NAME"')",
               "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
               "color": '"$COLOR"',
-              "fields": [
-                { "name": "로그 확인", "value": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
-              ]
+              "fields": [{
+                "name": "로그 확인",
+                "value": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              }]
             }]
           }' \
           ${{ secrets.DISCORD_WEBHOOK }}
-```
 
+```
 
 #### 백엔드 CD 워크플로우 
 
@@ -334,17 +334,17 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # 브랜치가 main이면 prod, 아니면 dev 환경의 Secrets 참조
+
     environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
 
     steps:
-      - name: Download Artifact
+      - name: Download Backend Artifact
         uses: actions/download-artifact@v4
         with:
           name: backend-jar
           path: ./artifact
 
-      - name: Upload to Server
+      - name: Upload JAR to Server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.BE_HOST }}
@@ -354,16 +354,17 @@ jobs:
           target: "/home/ubuntu/be/incoming"
           strip_components: 1
 
-      - name: Execute Deploy Script with Secrets
+      - name: Execute Backend Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.BE_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            # 스크립트 권한 부여 및 실행
             chmod +x /home/ubuntu/be/deploy.sh
-            bash /home/ubuntu/be/deploy.sh "${{ secrets.DB_PASSWORD }}" "${{ secrets.JWT_SECRET }}"
+            bash /home/ubuntu/be/deploy.sh \
+              "${{ secrets.DB_PASSWORD }}" \
+              "${{ secrets.JWT_SECRET }}"
 
       - name: Notify Discord
         if: always()
@@ -378,12 +379,14 @@ jobs:
               "title": "BE 배포 알림 ('"$ENV_NAME"')",
               "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
               "color": '"$COLOR"',
-              "fields": [
-                { "name": "로그 확인", "value": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
-              ]
+              "fields": [{
+                "name": "로그 확인",
+                "value": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              }]
             }]
           }' \
           ${{ secrets.DISCORD_WEBHOOK }}
+
 ```
 
 #### AI CD 워크플로우 
@@ -394,12 +397,12 @@ name: ai-cd
 on:
   push:
     branches: [dev]
-  workflow_dispatch: # 수동 버튼으로 관리
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    # 브랜치가 main이면 prod, 아니면 dev 환경의 Secrets 참조 (버저닝 제거)
+
     environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
 
     steps:
@@ -409,7 +412,7 @@ jobs:
           name: ai-wheel
           path: ./artifact
 
-      - name: Upload to Server
+      - name: Upload AI Artifact to Server
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.AI_HOST }}
@@ -419,14 +422,13 @@ jobs:
           target: "/home/ubuntu/ai/incoming"
           strip_components: 1
 
-      - name: Execute AI Deploy Script with Secrets
+      - name: Execute AI Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.AI_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            # 스크립트 권한 부여 및 실행
             chmod +x /home/ubuntu/ai/deploy.sh
             bash /home/ubuntu/ai/deploy.sh "${{ secrets.MODEL_API_KEY }}"
 
@@ -443,9 +445,10 @@ jobs:
               "title": "AI 배포 알림 ('"$ENV_NAME"')",
               "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
               "color": '"$COLOR"',
-              "fields": [
-                { "name": "로그 확인", "value": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
-              ]
+              "fields": [{
+                "name": "로그 확인",
+                "value": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+              }]
             }]
           }' \
           ${{ secrets.DISCORD_WEBHOOK }}
@@ -458,58 +461,37 @@ jobs:
 #!/bin/bash
 set -e
 
-# ===== 기본 설정 =====
 BASE_DIR="/home/ubuntu/fe"
-RELEASES_DIR="$BASE_DIR/releases"
 INCOMING_DIR="$BASE_DIR/incoming"
+DEPLOY_DIR="/var/www/html"
 
-CURRENT_LINK="$BASE_DIR/current"
-PREVIOUS_LINK="$BASE_DIR/previous"
+echo "[FE] Starting In-Place Deploy..."
 
-NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
-NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
-
-#!/bin/bash
-set -e
-
-BASE_DIR="/home/ubuntu/fe"
-RELEASES_DIR="$BASE_DIR/releases"
-INCOMING_DIR="$BASE_DIR/incoming"
-CURRENT_LINK="$BASE_DIR/current"
-PREVIOUS_LINK="$BASE_DIR/previous"
-
-NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
-NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
-
-# 1. 환경 준비
-mkdir -p "$RELEASES_DIR" "$INCOMING_DIR"
-
-# 2. 파일 존재 여부 체크
+# 1. 배포 파일 존재 확인
 if [ ! -d "$INCOMING_DIR" ] || [ -z "$(ls -A $INCOMING_DIR)" ]; then
-  echo "Error: 배포할 파일이 Incoming 디렉토리에 없습니다."
+  echo "Error: 배포할 파일이 없습니다."
   exit 1
 fi
 
-echo "Deploying version: $NEW_REL_NAME"
+# 2. 기존 파일 제거
+echo "[FE] Clearing existing static files..."
+sudo rm -rf "$DEPLOY_DIR"/*
 
-# 3. 배포 버전 생성 및 파일 이동
-mkdir -p "$NEW_REL_PATH"
-mv "$INCOMING_DIR"/* "$NEW_REL_PATH/"
+# 3. 신규 파일 복사
+echo "[FE] Copying new static files..."
+sudo cp -r "$INCOMING_DIR"/* "$DEPLOY_DIR/"
 
-# 4. 심볼릭 링크 교체 (Atomic Switching)
-if [ -L "$CURRENT_LINK" ]; then
-  ln -sfn "$(readlink -f "$CURRENT_LINK")" "$PREVIOUS_LINK"
-fi
-ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
+# 4. 권한 보정
+sudo chown -R www-data:www-data "$DEPLOY_DIR"
 
-# 5. 권한 부여 및 Nginx 리로드
-# 권한 문제는 배포 환경에 맞춰 조정 필요 (예: www-data 등)
-sudo nginx -t && sudo nginx -s reload
+# 5. Nginx Reload
+sudo nginx -t
+sudo nginx -s reload
 
-# 6. 이전 릴리즈 정리 (최신 5개 유지)
-(ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null) || true
+# 6. incoming 정리
+rm -rf "$INCOMING_DIR"/*
 
-echo "FE Deploy Done: $NEW_REL_NAME"
+echo "[FE] Deploy completed (Big-Bang)"
 
 ```
 
@@ -523,81 +505,61 @@ DB_PASSWORD=$1
 JWT_SECRET=$2
 
 BASE_DIR="/home/ubuntu/be"
-RELEASES_DIR="$BASE_DIR/releases"
 INCOMING_DIR="$BASE_DIR/incoming"
-CURRENT_LINK="$BASE_DIR/current"
-PREVIOUS_LINK="$BASE_DIR/previous"
+APP_JAR="$BASE_DIR/app.jar"
+BACKUP_JAR="$BASE_DIR/app.jar.bak"
 PID_FILE="$BASE_DIR/app.pid"
-TARGET_PORT="8080"
+PORT=8080
 
-NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
-NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
+echo "[BE] Starting In-Place Deploy..."
 
-# 1. 환경 및 파일 준비
-mkdir -p "$RELEASES_DIR" "$INCOMING_DIR"
-if [ -z "$(ls -A $INCOMING_DIR/*.jar 2>/dev/null)" ]; then
-  echo "Error: incoming에 JAR 파일이 없습니다."
+# 1. 신규 JAR 확인
+NEW_JAR=$(ls $INCOMING_DIR/*.jar 2>/dev/null | head -n 1)
+if [ -z "$NEW_JAR" ]; then
+  echo "Error: 신규 JAR 없음"
   exit 1
 fi
 
-mkdir -p "$NEW_REL_PATH"
-mv "$INCOMING_DIR"/*.jar "$NEW_REL_PATH/app.jar"
+# 2. 기존 프로세스 종료
+if [ -f "$PID_FILE" ]; then
+  kill "$(cat $PID_FILE)" || true
+  sleep 5
+fi
+fuser -k $PORT/tcp || true
 
-# 함수: 기존 프로세스 종료
-stop_existing() {
-    if [ -f "$PID_FILE" ]; then
-        OLD_PID=$(cat "$PID_FILE")
-        echo "Stopping PID: $OLD_PID"
-        kill "$OLD_PID" 2>/dev/null || true
-        sleep 5
-    fi
-    fuser -k $TARGET_PORT/tcp || true
-    rm -f "$PID_FILE"
-}
+# 3. 기존 JAR 백업
+if [ -f "$APP_JAR" ]; then
+  mv "$APP_JAR" "$BACKUP_JAR"
+fi
 
-# 함수: 앱 기동 및 PID 기록
-start_app() {
-    local jar=$1
-    local log=$2
-    DB_PASSWORD=$DB_PASSWORD JWT_SECRET=$JWT_SECRET \
-    nohup java -jar "$jar" --server.port=$TARGET_PORT > "$log" 2>&1 &
-    echo $! > "$PID_FILE"
-}
+# 4. 신규 JAR 배치
+mv "$NEW_JAR" "$APP_JAR"
+rm -rf "$INCOMING_DIR"/*
 
-# 2. 기존 앱 종료 및 신규 앱 기동
-stop_existing
-start_app "$NEW_REL_PATH/app.jar" "$NEW_REL_PATH/app.log"
-echo "New App Started (PID: $(cat $PID_FILE))"
+# 5. 신규 앱 실행
+DB_PASSWORD=$DB_PASSWORD JWT_SECRET=$JWT_SECRET \
+nohup java -jar "$APP_JAR" --server.port=$PORT > app.log 2>&1 &
+echo $! > "$PID_FILE"
 
-# 3. Health Check
-echo "Checking Health..."
+# 6. 헬스체크
 for i in {1..12}; do
-    if curl -s "http://localhost:$TARGET_PORT/api/health" | grep -q "UP"; then
-        echo "Health Check Passed!"
-        
-        # 성공 시 링크 교체
-        if [ -L "$CURRENT_LINK" ]; then
-            ln -sfn "$(readlink -f "$CURRENT_LINK")" "$PREVIOUS_LINK"
-        fi
-        ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
-
-        # 릴리즈 정리 (최신 5개 유지)
-        ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
-        exit 0
-    fi
-    sleep 5
+  if curl -s http://localhost:$PORT/api/health | grep -q "UP"; then
+    echo "[BE] Deploy Success"
+    rm -f "$BACKUP_JAR"
+    exit 0
+  fi
+  sleep 5
 done
 
-# 4. 실패 시 자동 롤백
-echo "Health Check Failed. Rolling back..."
-stop_existing
+# 7. 실패 시 롤백
+echo "[BE] Health check failed → rollback"
+kill "$(cat $PID_FILE)" || true
+sleep 3
 
-if [ -L "$PREVIOUS_LINK" ]; then
-    PREV_PATH=$(readlink -f "$PREVIOUS_LINK")
-    start_app "$PREV_PATH/app.jar" "$PREV_PATH/app_rollback.log"
-    echo "Rollback to $PREV_PATH completed."
-else
-    echo "No previous version to rollback. Service is DOWN."
+if [ -f "$BACKUP_JAR" ]; then
+  mv "$BACKUP_JAR" "$APP_JAR"
+  nohup java -jar "$APP_JAR" --server.port=$PORT > rollback.log 2>&1 &
+  echo $! > "$PID_FILE"
 fi
 
 exit 1
@@ -613,168 +575,49 @@ set -e
 MODEL_API_KEY=$1
 
 BASE_DIR="/home/ubuntu/ai"
-RELEASES_DIR="$BASE_DIR/releases"
 INCOMING_DIR="$BASE_DIR/incoming"
-CURRENT_LINK="$BASE_DIR/current"
-PREVIOUS_LINK="$BASE_DIR/previous"
 PID_FILE="$BASE_DIR/app.pid"
-TARGET_PORT="8000" # 단일 포트로 고정 (빅뱅 방식)
+PORT=8000
 
-NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
-NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
+echo "[AI] Starting In-Place Deploy..."
 
-
-# 1. 환경 및 파일 준비
-mkdir -p "$RELEASES_DIR" "$INCOMING_DIR"
-if [ -z "$(ls -A $INCOMING_DIR/*.whl 2>/dev/null)" ]; then
-  echo "Error: incoming에 .whl 파일이 없습니다."
+# 1. 신규 wheel 확인
+WHEEL=$(ls $INCOMING_DIR/*.whl 2>/dev/null | head -n 1)
+if [ -z "$WHEEL" ]; then
+  echo "Error: .whl 없음"
   exit 1
 fi
 
-mkdir -p "$NEW_REL_PATH"
-mv "$INCOMING_DIR"/*.whl "$NEW_REL_PATH/"
+# 2. 기존 프로세스 종료
+if [ -f "$PID_FILE" ]; then
+  kill "$(cat $PID_FILE)" || true
+  sleep 5
+fi
+fuser -k $PORT/tcp || true
 
-# 2. 패키지 설치 (가상환경)
+# 3. 패키지 재설치
 source "$BASE_DIR/venv/bin/activate"
-pip install "$NEW_REL_PATH"/*.whl --force-reinstall
+pip install "$WHEEL" --force-reinstall
+rm -rf "$INCOMING_DIR"/*
 
-# 함수: 기존 프로세스 종료
-stop_existing() {
-    if [ -f "$PID_FILE" ]; then
-        OLD_PID=$(cat "$PID_FILE")
-        echo "Stopping AI process (PID: $OLD_PID)..."
-        kill "$OLD_PID" 2>/dev/null || true
-        sleep 5
-    fi
-    fuser -k $TARGET_PORT/tcp || true
-    rm -f "$PID_FILE"
-}
+# 4. 신규 실행
+MODEL_API_KEY=$MODEL_API_KEY \
+nohup uvicorn main:app --host 0.0.0.0 --port $PORT > app.log 2>&1 &
+echo $! > "$PID_FILE"
 
-# 함수: 앱 기동 및 PID 기록
-start_app() {
-    local rel_path=$1
-    local log_path=$2
-    echo "Starting AI App at $rel_path"
-    
-    cd "$rel_path"
-    MODEL_API_KEY=$MODEL_API_KEY \
-    nohup uvicorn main:app --host 0.0.0.0 --port $TARGET_PORT > "$log_path" 2>&1 &
-    
-    local new_pid=$!
-    echo $new_pid > "$PID_FILE"
-    echo "AI App started with PID: $new_pid"
-}
-
-# 3. 기존 버전 종료 및 신규 버전 기동
-stop_existing
-start_app "$NEW_REL_PATH" "$NEW_REL_PATH/app.log"
-
-# 4. Health Check
-echo "Waiting for AI health check..."
+# 5. 헬스체크
 for i in {1..12}; do
-    # API 경로에 맞춰 /ai/health 또는 /health 확인
-    if curl -s "http://localhost:$TARGET_PORT/ai/health" | grep -q "UP" || curl -s "http://localhost:$TARGET_PORT/ai/health"; then
-        echo "Health check passed!"
-        
-        # 성공 시 링크 교체
-        if [ -L "$CURRENT_LINK" ]; then
-            ln -sfn "$(readlink -f "$CURRENT_LINK")" "$PREVIOUS_LINK"
-        fi
-        ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
-
-        # 정리 (최신 5개 유지)
-        ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
-        
-        echo "AI Deploy Done: $NEW_REL_NAME"
-        exit 0
-    fi
-    echo "Retry health check ($i/12)..."
-    sleep 5
+  if curl -s http://localhost:$PORT/ai/health; then
+    echo "[AI] Deploy Success"
+    exit 0
+  fi
+  sleep 5
 done
 
-# 5. 실패 시 자동 롤백
-echo "!!!! Health check FAILED. Starting Rollback !!!!"
-stop_existing
-
-if [ -L "$PREVIOUS_LINK" ]; then
-    PREV_PATH=$(readlink -f "$PREVIOUS_LINK")
-    echo "Rolling back to: $PREV_PATH"
-    start_app "$PREV_PATH" "$PREV_PATH/app_rollback.log"
-else
-    echo "No previous version found. AI Service is DOWN."
-fi
-
+echo "[AI] Deploy Failed"
 exit 1
 
 ```
-
-<details>
-<summary>블루 그린 시 스왑관리, 현재는 BigBang/Re-Create방향으로 진행</summary>
-
-#### 스왑 관리
-
-#### 스왑 메모리 생성 스크립트
-
-```bash
-# 1. 4GB 크기의 스왑 파일 생성
-sudo fallocate -l 4G /swapfile
-sudo chmod 600 /swapfile
-sudo mkswap /swapfile
-
-# 2. 스왑 활성화
-sudo swapon /swapfile
-
-# 3. 부팅 시 자동 적용
-echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
-```
-
-#### 배포상태에 따른 스왑 관리 함수화
-
-```bash
-#!/bin/bash
-COUNT_FILE="/tmp/deploy_count"
-LOCK_FILE="/tmp/deploy_swap.lock" # 락 파일 추가
-
-increase_swap() {
-    # 200번 파일 디스크립터로 락을 잡음 (Lock 획득 대기)
-    exec 200>$LOCK_FILE
-    flock -x 200
-
-    local current_count=$(cat $COUNT_FILE 2>/dev/null || echo 0)
-    
-    if [ "$current_count" -eq 0 ]; then
-        sudo sysctl vm.swappiness=60
-        echo "[SWAP] First job: Swappiness set to 60"
-    fi
-    
-    echo $((current_count + 1)) > $COUNT_FILE
-    
-    # Lock 해제
-    flock -u 200
-}
-
-decrease_swap() {
-    exec 200>$LOCK_FILE
-    flock -x 200
-
-    local current_count=$(cat $COUNT_FILE 2>/dev/null || echo 0)
-    local new_count=$((current_count - 1))
-    [ $new_count -lt 0 ] && new_count=0
-    
-    echo $new_count > $COUNT_FILE
-
-    if [ "$new_count" -eq 0 ]; then
-        sudo sysctl vm.swappiness=1
-        echo "[SWAP] All jobs done: Swappiness set to 1"
-    fi
-    
-    flock -u 200
-}
-```
-
-</div>
-</details>
-
 
 ## 8.2 모듈별 시크릿 정보
 
