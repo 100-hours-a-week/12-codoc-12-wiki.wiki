@@ -91,7 +91,7 @@ Argo CD | GitOps 표준, K8s 상태 동기화 및 가시성 우수 | Kubernetes 
 
 최종 선정 도구: SSH/SCP 및 단계적 고도화
 
-[단계적 적용 로드맵 및 선택 사유]  
+[git actions 선택 사유]  
 git actions, SCP/SSH + Linux User  
 - 이유: 
  - 단일 배포 환경에서, 배포 대상과 지점이 명확해 파이프라인에 yaml파일을 작성할 수 있음.
