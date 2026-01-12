@@ -629,6 +629,9 @@ JWT_SECRET | Backend 인증용 JWT 서명 키 | BE 런타임 주입
 VITE_API_URL | Frontend가 참조할 API 서버 주소 | FE CI 빌드 시 주입
 MODEL_API_KEY | AI 모델 외부 API 연동을 위한 인증 키 | AI 런타임 주입
 
+#### 저장 방법
+Secrets 관리: SSH Private Key, 데이터베이스 비밀번호, JWT Secret 런타임 및 컨테이너 업 시점에 들어가는 민감한 정보는 git Secrets을 통해 암호화 해서 저장합니다. 
+
 ---
 
 ## 9. 롤백 전략
