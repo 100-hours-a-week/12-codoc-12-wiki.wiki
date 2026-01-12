@@ -482,51 +482,81 @@ jobs:
 #!/bin/bash
 set -euo pipefail
 
-# 고정 경로
 BASE_DIR="/home/ubuntu/fe"
 INCOMING_DIR="$BASE_DIR/incoming"
-PKG="$INCOMING_DIR/frontend-build.tgz"
-DEPLOY_DIR="/var/www/html"
 TMP_DIR="$BASE_DIR/tmp_deploy"
+BACKUP_DIR="$BASE_DIR/backups"
+LOG_DIR="$BASE_DIR/logs"
 
-echo "[FE] Starting In-Place Deploy..."
+# 실제 서비스 루트 (Nginx root)
+DEPLOY_DIR="/var/www/html"
 
-# 1) 패키지 존재 확인
+# incoming에 들어오는 패키지 파일명(권장)
+PKG="$INCOMING_DIR/frontend-build.tgz"
+
+TS="$(date +%Y%m%d_%H%M%S)"
+LOG_FILE="$LOG_DIR/deploy_${TS}.log"
+BACKUP_TGZ="$BACKUP_DIR/fe_${TS}.tgz"
+
+mkdir -p "$TMP_DIR" "$BACKUP_DIR" "$LOG_DIR"
+
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+echo "[FE] Starting In-Place Deploy... ($TS)"
+
+# 1) 입력물 존재 확인
 if [ ! -f "$PKG" ]; then
-  echo "[FE] Error: frontend-build.tgz not found in incoming."
+  echo "[FE] Error: $PKG not found."
   exit 1
 fi
 
-# 2) 경로 안전장치(오타 방지)
-if [ "$DEPLOY_DIR" != "/var/www/html" ]; then
-  echo "[FE] Error: DEPLOY_DIR is unexpected: $DEPLOY_DIR"
-  exit 1
-fi
-
-# 3) 임시 디렉토리 준비
+# 2) 임시 디렉토리 준비
 rm -rf "$TMP_DIR"
 mkdir -p "$TMP_DIR"
 
-# 4) 압축 해제
+# 3) 압축 해제
+echo "[FE] Extracting package..."
 tar -xzf "$PKG" -C "$TMP_DIR"
 
-# 5) 기존 파일 교체
+# 4) 기본 검증 (파일 존재/비어있지 않음)
+if [ -z "$(ls -A "$TMP_DIR" 2>/dev/null)" ]; then
+  echo "[FE] Error: Extracted content is empty."
+  exit 1
+fi
+
+# (선택) index.html 존재 체크 - FE가 SPA라면 매우 유용
+if [ ! -f "$TMP_DIR/index.html" ]; then
+  echo "[FE] Warn: index.html not found in extracted content. (Check build output)"
+fi
+
+# 5) 현재 배포본 백업(tgz) - 실패 시 복구용
+echo "[FE] Backing up current deploy dir..."
+if [ -d "$DEPLOY_DIR" ] && [ -n "$(ls -A "$DEPLOY_DIR" 2>/dev/null)" ]; then
+  sudo tar -czf "$BACKUP_TGZ" -C "$DEPLOY_DIR" .
+  echo "[FE] Backup created: $BACKUP_TGZ"
+else
+  echo "[FE] No existing files to backup."
+fi
+
+# 6) 교체 (치명 방지: 바로 rm 하지 않고, tmp를 먼저 준비했으니 여기서 교체)
 echo "[FE] Replacing static files..."
 sudo rm -rf "${DEPLOY_DIR:?}/"*
 sudo cp -r "$TMP_DIR"/* "$DEPLOY_DIR/"
 
-# 6) 권한 보정
+# 7) 권한 보정
 sudo chown -R www-data:www-data "$DEPLOY_DIR"
 
-# 7) Nginx 검증/리로드
+# 8) Nginx 검증/리로드
+echo "[FE] Reloading nginx..."
 sudo nginx -t
 sudo nginx -s reload
 
-# 8) 정리
+# 9) 정리
 rm -rf "$TMP_DIR"
 rm -f "$PKG"
 
-echo "[FE] Deploy completed (In-Place)"
+echo "[FE] Deploy completed successfully."
+exit 0
 ```
 
 #### 백엔드 배포 스크립트
@@ -542,137 +572,293 @@ BASE_DIR="/home/ubuntu/be"
 INCOMING_DIR="$BASE_DIR/incoming"
 APP_JAR="$BASE_DIR/app.jar"
 BACKUP_DIR="$BASE_DIR/backups"
+LOG_DIR="$BASE_DIR/logs"
 PID_FILE="$BASE_DIR/app.pid"
-PORT=8080
 
-# ⚠️ 실제 헬스체크 엔드포인트로 맞춰서 사용
+PORT=8080
 HEALTH_URL="http://localhost:${PORT}/api/health"
 HEALTH_EXPECT="UP"
 
-mkdir -p "$BACKUP_DIR"
+TS="$(date +%Y%m%d_%H%M%S)"
+LOG_FILE="$LOG_DIR/deploy_${TS}.log"
 
-echo "[BE] Starting In-Place Deploy..."
+mkdir -p "$BACKUP_DIR" "$LOG_DIR"
+
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+echo "[BE] Starting In-Place Deploy... ($TS)"
 
 # 1) 신규 JAR 확인
-NEW_JAR=$(ls "$INCOMING_DIR"/*.jar 2>/dev/null | head -n 1 || true)
-if [ -z "${NEW_JAR}" ]; then
-  echo "[BE] Error: 신규 JAR 없음"
+NEW_JAR="$(ls "$INCOMING_DIR"/*.jar 2>/dev/null | head -n 1 || true)"
+if [ -z "$NEW_JAR" ]; then
+  echo "[BE] Error: new jar not found in $INCOMING_DIR"
   exit 1
 fi
 
-# 2) 현재 프로세스 종료(가능하면 PID 기반)
-if [ -f "$PID_FILE" ]; then
-  OLD_PID="$(cat "$PID_FILE" || true)"
-  if [ -n "${OLD_PID}" ] && ps -p "${OLD_PID}" > /dev/null 2>&1; then
-    echo "[BE] Stopping old process PID=${OLD_PID}"
-    kill "${OLD_PID}" || true
+# 2) 기존 프로세스 종료 (PID 우선)
+stop_old() {
+  if [ -f "$PID_FILE" ]; then
+    OLD_PID="$(cat "$PID_FILE" || true)"
+    if [ -n "$OLD_PID" ] && ps -p "$OLD_PID" >/dev/null 2>&1; then
+      echo "[BE] Stopping old process PID=$OLD_PID"
+      kill "$OLD_PID" || true
+      sleep 5
+    fi
+  fi
+
+  # 포트 점유 정리 (최후 수단)
+  if lsof -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+    echo "[BE] Port $PORT still in use -> forcing release"
+    fuser -k "${PORT}/tcp" || true
+    sleep 2
+  fi
+}
+
+# 3) 헬스체크 함수
+health_check() {
+  echo "[BE] Health check: $HEALTH_URL (expect contains '$HEALTH_EXPECT')"
+  for i in {1..12}; do
+    if curl -s "$HEALTH_URL" | grep -q "$HEALTH_EXPECT"; then
+      echo "[BE] Health check OK"
+      return 0
+    fi
     sleep 5
+  done
+  echo "[BE] Health check FAILED"
+  return 1
+}
+
+# 4) 백업 (기존 app.jar 있으면 누적 저장)
+backup_current() {
+  if [ -f "$APP_JAR" ]; then
+    local BK="$BACKUP_DIR/app_${TS}.jar"
+    cp "$APP_JAR" "$BK"
+    echo "[BE] Backup saved: $BK"
+  else
+    echo "[BE] No existing app.jar to backup."
+  fi
+}
+
+# 5) 신규 반영 + 실행
+start_new() {
+  echo "[BE] Applying new jar..."
+  mv "$NEW_JAR" "$APP_JAR"
+  rm -rf "$INCOMING_DIR"/*
+
+  echo "[BE] Starting new process..."
+  DB_PASSWORD="$DB_PASSWORD" JWT_SECRET="$JWT_SECRET" \
+  nohup java -jar "$APP_JAR" --server.port="$PORT" > "$BASE_DIR/app.log" 2>&1 &
+
+  NEW_PID="$!"
+  echo "$NEW_PID" > "$PID_FILE"
+  echo "[BE] New PID=$NEW_PID"
+}
+
+# 6) 롤백 (가장 최근 백업 1개)
+rollback_latest() {
+  echo "[BE] Rolling back to latest backup..."
+
+  # 신규 프로세스 종료
+  if [ -f "$PID_FILE" ]; then
+    PID="$(cat "$PID_FILE" || true)"
+    if [ -n "$PID" ] && ps -p "$PID" >/dev/null 2>&1; then
+      echo "[BE] Killing failed new PID=$PID"
+      kill "$PID" || true
+      sleep 3
+    fi
+  fi
+
+  LAST_BACKUP="$(ls -t "$BACKUP_DIR"/app_*.jar 2>/dev/null | head -n 1 || true)"
+  if [ -z "$LAST_BACKUP" ]; then
+    echo "[BE] Error: No backup jar found. Manual intervention required."
+    return 1
+  fi
+
+  cp "$LAST_BACKUP" "$APP_JAR"
+  echo "[BE] Restored: $LAST_BACKUP -> $APP_JAR"
+
+  echo "[BE] Restarting with restored jar..."
+  DB_PASSWORD="$DB_PASSWORD" JWT_SECRET="$JWT_SECRET" \
+  nohup java -jar "$APP_JAR" --server.port="$PORT" > "$BASE_DIR/rollback.log" 2>&1 &
+
+  ROLLBACK_PID="$!"
+  echo "$ROLLBACK_PID" > "$PID_FILE"
+  echo "[BE] Rollback PID=$ROLLBACK_PID"
+
+  health_check
+}
+
+# === 실행 플로우 ===
+stop_old
+backup_current
+start_new
+
+if health_check; then
+  echo "[BE] Deploy completed successfully."
+  exit 0
+else
+  echo "[BE] Deploy failed -> rollback"
+  if rollback_latest; then
+    echo "[BE] Rollback completed successfully."
+    exit 1   # 배포는 실패(롤백 성공)로 남기는 게 운영상 더 명확함
+  else
+    echo "[BE] Rollback failed."
+    exit 1
   fi
 fi
-
-# 포트 점유가 남아있으면 최후 수단으로 정리
-if lsof -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
-  echo "[BE] Port ${PORT} still in use, forcing release"
-  fuser -k "${PORT}/tcp" || true
-  sleep 2
-fi
-
-# 3) 기존 JAR 백업(있으면)
-if [ -f "$APP_JAR" ]; then
-  TS="$(date +%Y%m%d_%H%M%S)"
-  cp "$APP_JAR" "$BACKUP_DIR/app_${TS}.jar"
-fi
-
-# 4) 신규 JAR 반영
-mv "$NEW_JAR" "$APP_JAR"
-rm -rf "$INCOMING_DIR"/*
-
-# 5) 신규 앱 실행
-echo "[BE] Starting new process..."
-DB_PASSWORD="$DB_PASSWORD" JWT_SECRET="$JWT_SECRET" \
-nohup java -jar "$APP_JAR" --server.port="$PORT" > "$BASE_DIR/app.log" 2>&1 &
-
-NEW_PID="$!"
-echo "$NEW_PID" > "$PID_FILE"
-
-# 6) 헬스체크
-echo "[BE] Health check: ${HEALTH_URL}"
-for i in {1..12}; do
-  if curl -s "$HEALTH_URL" | grep -q "$HEALTH_EXPECT"; then
-    echo "[BE] Deploy Success"
-    exit 0
-  fi
-  sleep 5
-done
-
-# 7) 실패 시 롤백(가장 최근 백업으로)
-echo "[BE] Health check failed → rollback"
-
-# 신규 프로세스 종료
-if ps -p "$NEW_PID" > /dev/null 2>&1; then
-  kill "$NEW_PID" || true
-  sleep 3
-fi
-
-LAST_BACKUP="$(ls -t "$BACKUP_DIR"/app_*.jar 2>/dev/null | head -n 1 || true)"
-if [ -z "$LAST_BACKUP" ]; then
-  echo "[BE] No backup JAR found. Manual intervention required."
-  exit 1
-fi
-
-cp "$LAST_BACK
 ```
 
 #### AI 배포 스크립트
 
 ```bash
 #!/bin/bash
-set -e
+set -euo pipefail
 
-MODEL_API_KEY=$1
+MODEL_API_KEY="${1:-}"
 
 BASE_DIR="/home/ubuntu/ai"
 INCOMING_DIR="$BASE_DIR/incoming"
+BACKUP_DIR="$BASE_DIR/backups"
+LOG_DIR="$BASE_DIR/logs"
 PID_FILE="$BASE_DIR/app.pid"
+
+VENV_DIR="$BASE_DIR/venv"
 PORT=8000
 
-echo "[AI] Starting In-Place Deploy..."
+# 실제 AI 헬스 엔드포인트로 맞춰서 변경
+HEALTH_URL="http://localhost:${PORT}/ai/health"
+# 예: {"status":"UP"} 또는 "OK" 같은 기대값으로 강화 권장
+HEALTH_EXPECT="OK"
 
-# 1. 신규 wheel 확인
-WHEEL=$(ls $INCOMING_DIR/*.whl 2>/dev/null | head -n 1)
-if [ -z "$WHEEL" ]; then
-  echo "Error: .whl 없음"
+TS="$(date +%Y%m%d_%H%M%S)"
+LOG_FILE="$LOG_DIR/deploy_${TS}.log"
+
+mkdir -p "$BACKUP_DIR" "$LOG_DIR"
+
+exec > >(tee -a "$LOG_FILE") 2>&1
+
+echo "[AI] Starting In-Place Deploy... ($TS)"
+
+# 1) 신규 wheel 확인
+NEW_WHEEL="$(ls "$INCOMING_DIR"/*.whl 2>/dev/null | head -n 1 || true)"
+if [ -z "$NEW_WHEEL" ]; then
+  echo "[AI] Error: new wheel not found in $INCOMING_DIR"
   exit 1
 fi
 
-# 2. 기존 프로세스 종료
-if [ -f "$PID_FILE" ]; then
-  kill "$(cat $PID_FILE)" || true
-  sleep 5
-fi
-fuser -k $PORT/tcp || true
+# 2) 공통 함수
+stop_old() {
+  if [ -f "$PID_FILE" ]; then
+    OLD_PID="$(cat "$PID_FILE" || true)"
+    if [ -n "$OLD_PID" ] && ps -p "$OLD_PID" >/dev/null 2>&1; then
+      echo "[AI] Stopping old process PID=$OLD_PID"
+      kill "$OLD_PID" || true
+      sleep 5
+    fi
+  fi
 
-# 3. 패키지 재설치
-source "$BASE_DIR/venv/bin/activate"
-pip install "$WHEEL" --force-reinstall
+  if lsof -iTCP:"$PORT" -sTCP:LISTEN >/dev/null 2>&1; then
+    echo "[AI] Port $PORT still in use -> forcing release"
+    fuser -k "${PORT}/tcp" || true
+    sleep 2
+  fi
+}
+
+health_check() {
+  echo "[AI] Health check: $HEALTH_URL (expect contains '$HEALTH_EXPECT')"
+  for i in {1..12}; do
+    if curl -s "$HEALTH_URL" | grep -q "$HEALTH_EXPECT"; then
+      echo "[AI] Health check OK"
+      return 0
+    fi
+    sleep 5
+  done
+  echo "[AI] Health check FAILED"
+  return 1
+}
+
+activate_venv() {
+  if [ ! -d "$VENV_DIR" ]; then
+    echo "[AI] Error: venv not found: $VENV_DIR"
+    exit 1
+  fi
+  # shellcheck disable=SC1091
+  source "$VENV_DIR/bin/activate"
+}
+
+backup_new_wheel() {
+  BK="$BACKUP_DIR/ai_${TS}.whl"
+  cp "$NEW_WHEEL" "$BK"
+  echo "[AI] Backup wheel saved: $BK"
+}
+
+install_wheel() {
+  local WHEEL_PATH="$1"
+  echo "[AI] Installing wheel: $WHEEL_PATH"
+  activate_venv
+  python -m pip install --upgrade pip
+  pip install "$WHEEL_PATH" --force-reinstall
+}
+
+start_new() {
+  echo "[AI] Starting uvicorn..."
+  MODEL_API_KEY="$MODEL_API_KEY" \
+  nohup uvicorn main:app --host 0.0.0.0 --port "$PORT" > "$BASE_DIR/app.log" 2>&1 &
+  NEW_PID="$!"
+  echo "$NEW_PID" > "$PID_FILE"
+  echo "[AI] New PID=$NEW_PID"
+}
+
+rollback_latest() {
+  echo "[AI] Rolling back to latest backup wheel..."
+
+  # 신규 프로세스 종료
+  if [ -f "$PID_FILE" ]; then
+    PID="$(cat "$PID_FILE" || true)"
+    if [ -n "$PID" ] && ps -p "$PID" >/dev/null 2>&1; then
+      echo "[AI] Killing failed new PID=$PID"
+      kill "$PID" || true
+      sleep 3
+    fi
+  fi
+
+  LAST_BACKUP="$(ls -t "$BACKUP_DIR"/ai_*.whl 2>/dev/null | head -n 1 || true)"
+  if [ -z "$LAST_BACKUP" ]; then
+    echo "[AI] Error: No backup wheel found. Manual intervention required."
+    return 1
+  fi
+
+  install_wheel "$LAST_BACKUP"
+  start_new
+  health_check
+}
+
+# === 실행 플로우 ===
+stop_old
+backup_new_wheel
+
+# 신규 wheel 설치
+install_wheel "$NEW_WHEEL"
+
+# incoming 정리
 rm -rf "$INCOMING_DIR"/*
 
-# 4. 신규 실행
-MODEL_API_KEY=$MODEL_API_KEY \
-nohup uvicorn main:app --host 0.0.0.0 --port $PORT > app.log 2>&1 &
-echo $! > "$PID_FILE"
+# 기동 + 헬스체크
+start_new
 
-# 5. 헬스체크
-for i in {1..12}; do
-  if curl -s http://localhost:$PORT/ai/health; then
-    echo "[AI] Deploy Success"
-    exit 0
+if health_check; then
+  echo "[AI] Deploy completed successfully."
+  exit 0
+else
+  echo "[AI] Deploy failed -> rollback"
+  if rollback_latest; then
+    echo "[AI] Rollback completed successfully."
+    exit 1
+  else
+    echo "[AI] Rollback failed."
+    exit 1
   fi
-  sleep 5
-done
-
-echo "[AI] Deploy Failed"
-exit 1
+fi
 ```
 
 
