@@ -295,7 +295,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: backend-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: backend-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -303,9 +303,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 체크아웃
       - name: Checkout
         uses: actions/checkout@v4
 
+      # 자바 설정
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
@@ -313,17 +315,20 @@ jobs:
           java-version: "21"
           cache: gradle
 
-      - name: Grant execute permission for gradlew
+      # 실행 권한
+      - name: Grant execute permission
         run: chmod +x ./gradlew
 
+      # 빌드/테스트/정적검사
       - name: Build & Test & Check
         run: ./gradlew clean build --no-daemon
 
-      # 의존성 취약점 검사 (초기: warn-only)
-      - name: Dependency Vulnerability Scan (optional)
+      # 의존성 취약점 검사 (warn-only)
+      - name: Dependency Audit
         run: ./gradlew dependencyCheckAnalyze || true
 
-      - name: Upload Artifact (JAR) - main only
+      # 아티팩트 업로드 (main만)
+      - name: Upload Artifact (JAR)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
@@ -331,6 +336,22 @@ jobs:
           path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
+
+      # 실패 알림 (Discord)
+      - name: Notify Failure
+        if: failure()
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+          -d "{\"content\":\"❌ **Backend CI 실패**\\nRepo: ${{ github.repository }}\\nRef: ${{ github.ref }}\\nActor: ${{ github.actor }}\\nRun: ${{ github.run_id }}\"}" \
+          ${{ secrets.DISCORD_WEBHOOK }}
+
+      # 성공 알림 (Discord)
+      - name: Notify Success
+        if: success()
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+          -d "{\"content\":\"✅ **Backend CI 성공**\\nRepo: ${{ github.repository }}\\nRef: ${{ github.ref }}\\nActor: ${{ github.actor }}\\nRun: ${{ github.run_id }}\"}" \
+          ${{ secrets.DISCORD_WEBHOOK }}
 ```
 
 #### 6.3.2 12-codoc-12-fe / ci.yml (Node)
@@ -348,7 +369,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: frontend-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: frontend-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -356,9 +377,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 체크아웃
       - name: Checkout
         uses: actions/checkout@v4
 
+      # 노드 설정
       - name: Setup Node.js (20)
         uses: actions/setup-node@v4
         with:
@@ -366,28 +389,35 @@ jobs:
           cache: "npm"
           cache-dependency-path: package-lock.json
 
+      # 의존성 설치
       - name: Install
         run: npm ci
 
-      - name: Lint (if present)
+      # 린트
+      - name: Lint
         run: npm run lint --if-present
 
-      - name: Format Check (if present)
+      # 포맷 체크
+      - name: Format Check
         run: npm run format:check --if-present
 
-      - name: Typecheck (if present)
+      # 타입 체크
+      - name: Typecheck
         run: npm run typecheck --if-present
 
-      # 초기엔 개발 흐름을 막지 않기 위해 warn-only
-      - name: Dependency Audit (warn-only)
+      # 의존성 감사(warn-only)
+      - name: Dependency Audit
         run: npm audit --audit-level=high || true
 
-      - name: Test (if present)
+      # 테스트
+      - name: Test
         run: npm test --if-present
 
+      # 빌드
       - name: Build
         run: npm run build
 
+      # 빌드 결과 감지
       - name: Detect build output
         id: out
         run: |
@@ -399,7 +429,8 @@ jobs:
           echo "paths=$OUT" >> $GITHUB_OUTPUT
           echo "Detected: $OUT"
 
-      - name: Upload Artifact - main only
+      # 아티팩트 업로드(main만)
+      - name: Upload Artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
@@ -407,6 +438,22 @@ jobs:
           path: ${{ steps.out.outputs.paths }}
           if-no-files-found: error
           retention-days: 7
+
+      # 실패 알림(Discord)
+      - name: Notify Failure
+        if: failure()
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+          -d "{\"content\":\"❌ **Frontend CI 실패**\\nRepo: ${{ github.repository }}\\nRef: ${{ github.ref }}\\nActor: ${{ github.actor }}\\nRun: ${{ github.run_id }}\"}" \
+          ${{ secrets.DISCORD_WEBHOOK }}
+
+      # 성공 알림(Discord)
+      - name: Notify Success
+        if: success()
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+          -d "{\"content\":\"✅ **Frontend CI 성공**\\nRepo: ${{ github.repository }}\\nRef: ${{ github.ref }}\\nActor: ${{ github.actor }}\\nRun: ${{ github.run_id }}\"}" \
+          ${{ secrets.DISCORD_WEBHOOK }}
 ```
 
 > 고민 내용
@@ -443,7 +490,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ai-ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  group: ai-ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -451,9 +498,11 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 체크아웃
       - name: Checkout
         uses: actions/checkout@v4
 
+      # 파이썬 설정
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
         with:
@@ -463,6 +512,7 @@ jobs:
             requirements.txt
             requirements-dev.txt
 
+      # 의존성 설치
       - name: Install deps
         run: |
           python -m pip install --upgrade pip
@@ -470,13 +520,16 @@ jobs:
           if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
           pip install ruff build
 
-      - name: Lint (ruff)
+      # 린트
+      - name: Lint
         run: ruff check .
 
-      - name: Format Check (ruff)
+      # 포맷 체크
+      - name: Format Check
         run: ruff format --check .
 
-      - name: Tests (pytest, if present)
+      # 테스트
+      - name: Tests
         run: |
           if python -c "import importlib.util; import sys; sys.exit(0 if importlib.util.find_spec('pytest') else 1)"; then
             pytest -q
@@ -484,19 +537,21 @@ jobs:
             echo "pytest not installed. Skipping tests."
           fi
 
-      # 초기엔 깨짐 방지 위해 warn-only
-      - name: Dependency Audit (pip-audit, warn-only)
+      # 의존성 감사(warn-only)
+      - name: Dependency Audit
         run: |
           pip install pip-audit
           pip-audit -l || true
 
-      - name: Build (wheel/sdist) - main only
+      # 패키징(main만)
+      - name: Build
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           python -m build
           ls -al dist
 
-      - name: Upload Artifact (dist) - main only
+      # 아티팩트 업로드(main만)
+      - name: Upload Artifact
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
@@ -504,6 +559,22 @@ jobs:
           path: dist/*
           if-no-files-found: error
           retention-days: 7
+
+      # 실패 알림(Discord)
+      - name: Notify Failure
+        if: failure()
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+          -d "{\"content\":\"❌ **AI CI 실패**\\nRepo: ${{ github.repository }}\\nRef: ${{ github.ref }}\\nActor: ${{ github.actor }}\\nRun: ${{ github.run_id }}\"}" \
+          ${{ secrets.DISCORD_WEBHOOK }}
+
+      # 성공 알림(Discord)
+      - name: Notify Success
+        if: success()
+        run: |
+          curl -X POST -H "Content-Type: application/json" \
+          -d "{\"content\":\"✅ **AI CI 성공**\\nRepo: ${{ github.repository }}\\nRef: ${{ github.ref }}\\nActor: ${{ github.actor }}\\nRun: ${{ github.run_id }}\"}" \
+          ${{ secrets.DISCORD_WEBHOOK }}
 ```
 
 ## 7. 기술 스택별 CI 실행 전략
