@@ -131,7 +131,23 @@ GitHub Actions는 프로젝트의 평가 기준을 가장 균형 있게 충족�
 
 ## 4. CI 파이프라인 전체 설계 개요
 
+### 4.0 레포 구조(멀티레포 채택)
+본 프로젝트는 **서비스별 빌드/의존성/검증 비용이 상이**하므로,  
+CI 비용 통제와 책임 범위 명확화를 위해 **서비스 단위 멀티레포 구조**를 채택한다.
+
+- `12-codoc-12-be` (Backend)
+- `12-codoc-12-fe` (Frontend)
+- `12-codoc-12-ai` (AI Service)
+- `12-codoc-12-cloud` (Infra/Cloud 문서·스크립트·IaC 등, 선택)
+
+> 멀티레포에서는 “한 레포에서 paths로 분기”하지 않아도  
+> **변경된 서비스 레포에서만 CI가 실행되는 효과**를 자연스럽게 얻는다.
+
+---
+
 ### 4.1 브랜치 전략 연계
+각 서비스 레포(12-codoc-12-be/fe/ai)는 아래 브랜치 전략을 동일하게 적용한다.
+
 | 브랜치 | 역할 | 생성/병합 흐름 |
 |---|---|---|
 | feature/* | 기능 개발 단위 | feature/* → PR → develop |
@@ -146,13 +162,11 @@ GitHub Actions는 프로젝트의 평가 기준을 가장 균형 있게 충족�
 - `refactor:` 리팩토링(동작 변경 없음 또는 최소화)
 
 #### 실무적 브랜치 흐름(Git-flow 기반)
-
 - **Main**: 실제 사용자에게 제공되는 운영 코드(가장 엄격히 관리)
 - **Develop**: 다음 버전 통합 공간(테스트 서버 배포용)
 - **Feature**: 개별 기능 개발 후 develop으로 병합
 
 #### 보안 관점에서의 Develop 브랜치(간략)
-
 - **위험 관리**: develop은 변경이 잦아 사고 가능성이 상대적으로 높음  
 - **격리 전략**: develop(테스트 서버)과 main(운영 서버)을 물리적으로 분리  
 - **권장 설정**: Branch Protection Rules 적용 — develop이라도 **리뷰 승인(Approve) 없이는 병합 불가**  
@@ -160,19 +174,23 @@ GitHub Actions는 프로젝트의 평가 기준을 가장 균형 있게 충족�
 > 요약: **develop은 운영에 직접 영향 없이 실험·통합하는 “공용 작업실”**이며,  
 > 충분히 검증된 코드만 **main으로 이동해 운영 서버에 반영**한다.
 
+---
 
 ### 4.2 트리거 전략
+각 서비스 레포에서 동일하게 적용한다.
+
 | 트리거 | 대상 브랜치 | 목적 |
 |---|---|---|
 | pull_request | to develop / main | 병합 전 사전 검증(품질 게이트) |
 | push | main | 릴리즈 기준 산출물 생성 + 이력 보관 |
 
-
 본 프로젝트는 pull_request 기반 CI를 기본 전략으로 채택한다.  
-이는 코드가 실제 브랜치에 반영되기 전에 품질 검증을 강제하고, 병합 시점을 명확한 의사결정 지점으로 만들기 위함이다.  
+이는 코드가 실제 브랜치에 반영되기 전에 품질 검증을 강제하고, 병합 시점을 명확한 의사결정 지점으로 만들기 위함이다.
 
-> **운영 서버에서 빌드하지 않는다.** 검증은 Runner에서 수행한다
+> **운영 서버에서 빌드하지 않는다.** 검증은 Runner에서 수행한다  
 > (빌드/테스트는 Runner에서, 서비스는 운영 서버에서)
+
+---
 
 ### 4.3 단계 요약
 1) Checkout → 2) 런타임 세팅 → 3) 의존성 설치/캐시 → 4) 빌드 → 5) 테스트 →  
@@ -190,6 +208,7 @@ GitHub Actions는 프로젝트의 평가 기준을 가장 균형 있게 충족�
 
 ---
 
+
 ## 5. 브랜치별 CI 파이프라인 설계
 
 > 모든 브랜치 동일 CI를 피하고 **역할별 차등 검증**으로 속도/품질 균형을 맞춘다.
@@ -201,7 +220,7 @@ GitHub Actions는 프로젝트의 평가 기준을 가장 균형 있게 충족�
 
 | 검증 범주 | 수행 내용 | 실패 시 처리 |
 |---|---|---|
-| Build | FE/BE/AI 해당 영역 빌드 확인 | PR merge 차단 |
+| Build | 해당 서비스 빌드 확인 | PR merge 차단 |
 | Test | 단위 테스트(가능한 범위) | PR merge 차단 |
 | Static | lint/format, dependency audit(High+) | PR merge 차단 |
 
@@ -213,8 +232,11 @@ GitHub Actions는 프로젝트의 평가 기준을 가장 균형 있게 충족�
 | 검증 범주 | 수행 내용 | 비고 |
 |---|---|---|
 | Build/Test | 서비스별 빌드 + 단위 테스트 | 기본 필수 |
-| Static | 린트/포맷/의존성 취약점 검사 | High 이상 실패 |
+| Static | 린트/포맷/의존성 취약점 검사 | High 이상 실패(정책에 따라 조정) |
 | 선택(추후) | SonarCloud/커버리지 | 파이프라인 안정화 후 도입 |
+
+> 멀티레포에서는 develop이 “레포 내부 통합”이므로,  
+> 서비스 간 통합 검증(E2E/연동)은 **CD 단계(개발 서버 배포 후)** 또는 별도 테스트로 확장한다.
 
 ### 5.3 Hotfix 브랜치
 - 트리거: `pull_request`(to `main`)
@@ -236,48 +258,46 @@ GitHub Actions는 프로젝트의 평가 기준을 가장 균형 있게 충족�
 |---|---|---|
 | backend JAR | main push | 롤백/이력 |
 | frontend build 결과 | main push | 배포 패키지/검증 |
+| ai wheel | main push | 최소 보관(모델 제외 전제) |
 
 ---
 
 ## 6. CI 파이프라인 YAML 구조 설계 및 구현
 
-### 6.1 실행 전략
+### 6.1 실행 전략 (멀티레포 기준)
 - PR에서만 검증 강제(`develop/main`)
-- `paths`로 변경 서비스만 실행
-- `main`에서만 산출물 업로드
+- 각 서비스는 **레포 단위로 CI가 분리**되어, 변경이 발생한 서비스 레포에서만 CI가 실행된다
+- `main`에서만 산출물 업로드(아티팩트 보관)
 
 ### 6.2 설계 원칙
 | 원칙 | 적용 이유 |
 |---|---|
-| 워크플로우 분리(서비스 단위) | 변경된 영역만 실행하여 시간/비용 절감 |
+| 레포 단위 분리(서비스 단위) | 변경된 서비스만 CI 실행 → 시간/비용 통제 |
 | 명시성 우선(초기 단계) | 유지보수/온보딩 비용 감소 |
 | 캐시 적극 활용 | 의존성 설치가 병목이므로 최우선 최적화 |
 | 보안/의존성 검증 포함 | 단순 lint를 넘어 품질 기준을 팀 규칙으로 고정 |
 
-워크플로우 파일 구조
-- `.github/workflows/backend-ci.yml`
-- `.github/workflows/frontend-ci.yml`
-- `.github/workflows/ai-ci.yml`
+워크플로우 파일 구조(권장)
+- 각 레포에 `.github/workflows/ci.yml` 1개(또는 필요 시 분리)
+  - `12-codoc-12-be/.github/workflows/ci.yml`
+  - `12-codoc-12-fe/.github/workflows/ci.yml`
+  - `12-codoc-12-ai/.github/workflows/ci.yml`
+
+> 아래 예시는 “구조/원칙”을 보여주기 위한 템플릿이며, 실제 명령은 레포 구조에 맞게 조정한다.
+
+---
 
 ### 6.3 YAML 예시
-> 아래 예시는 “구조/원칙”을 보여주기 위한 템플릿이며, 실제 경로/명령은 레포 구조에 맞게 조정한다.
 
-#### 6.3.1 backend-ci.yml (Spring Boot / Java 21)
-
+#### 6.3.1 12-codoc-12-be / ci.yml (Spring Boot / Java 21)
 ```yaml
 name: backend-ci
 
 on:
   pull_request:
     branches: [develop, main]
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend-ci.yml"
   push:
     branches: [main]
-    paths:
-      - "backend/**"
-      - ".github/workflows/backend-ci.yml"
   workflow_dispatch: {}
 
 permissions:
@@ -290,9 +310,6 @@ concurrency:
 jobs:
   build-test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: backend
 
     steps:
       - name: Checkout
@@ -308,40 +325,32 @@ jobs:
       - name: Grant execute permission for gradlew
         run: chmod +x ./gradlew
 
-      # (빌드 + 테스트 + 정적 분석)
       - name: Build & Test & Check
         run: ./gradlew clean build --no-daemon
 
-      # 의존성 취약점 검사 (실패해도 CI는 통과)
+      # 의존성 취약점 검사 (초기: warn-only)
       - name: Dependency Vulnerability Scan (optional)
         run: ./gradlew dependencyCheckAnalyze || true
 
-      # main 브랜치에 push된 경우만 아티팩트 업로드
       - name: Upload Artifact (JAR) - main only
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: backend-jar-${{ github.sha }}
-          path: backend/build/libs/*.jar
+          path: build/libs/*.jar
           if-no-files-found: error
           retention-days: 14
 ```
 
-#### 6.3.2 frontend-ci.yml (Node / 정적 분석 확장)
+#### 6.3.2 12-codoc-12-fe / ci.yml (Node)
 ```yaml
 name: frontend-ci
 
 on:
   pull_request:
     branches: [develop, main]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/frontend-ci.yml"
   push:
     branches: [main]
-    paths:
-      - "frontend/**"
-      - ".github/workflows/frontend-ci.yml"
   workflow_dispatch: {}
 
 permissions:
@@ -354,9 +363,6 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
 
     steps:
       - name: Checkout
@@ -367,7 +373,7 @@ jobs:
         with:
           node-version: "20"
           cache: "npm"
-          cache-dependency-path: frontend/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install
         run: npm ci
@@ -381,6 +387,7 @@ jobs:
       - name: Typecheck (if present)
         run: npm run typecheck --if-present
 
+      # 초기엔 개발 흐름을 막지 않기 위해 warn-only
       - name: Dependency Audit (warn-only)
         run: npm audit --audit-level=high || true
 
@@ -406,10 +413,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: frontend-build-${{ github.sha }}
-          path: |
-            frontend/${{ steps.out.outputs.paths }}
+          path: ${{ steps.out.outputs.paths }}
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
 ```
 
 > 고민 내용
@@ -430,7 +436,7 @@ jobs:
 -> 취약점은 항상 보이되, PR을 과도하게 막지 않도록 설계했다.  
 (향후 운영/배포 파이프라인이 정착되면 main/CD 단계에서 fail로 강화 가능)
 
-#### 6.3.3 ai-ci.yml (FastAPI / Python, 무거운 모델 분리)
+#### 6.3.3 12-codoc-12-ai / ci.yml (FastAPI / Python, 무거운 모델 분리)
 
 ```yaml
 name: ai-ci
@@ -438,14 +444,8 @@ name: ai-ci
 on:
   pull_request:
     branches: [develop, main]
-    paths:
-      - "ai/**"
-      - ".github/workflows/ai-ci.yml"
   push:
     branches: [main]
-    paths:
-      - "ai/**"
-      - ".github/workflows/ai-ci.yml"
   workflow_dispatch: {}
 
 permissions:
@@ -458,9 +458,6 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ai
 
     steps:
       - name: Checkout
@@ -472,8 +469,8 @@ jobs:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: |
-            ai/requirements.txt
-            ai/requirements-dev.txt
+            requirements.txt
+            requirements-dev.txt
 
       - name: Install deps
         run: |
@@ -485,6 +482,9 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
 
+      - name: Format Check (ruff)
+        run: ruff format --check .
+
       - name: Tests (pytest, if present)
         run: |
           if python -c "import importlib.util; import sys; sys.exit(0 if importlib.util.find_spec('pytest') else 1)"; then
@@ -493,7 +493,7 @@ jobs:
             echo "pytest not installed. Skipping tests."
           fi
 
-      # 초기엔 깨짐 방지 위해 warn-only로 했음
+      # 초기엔 깨짐 방지 위해 warn-only
       - name: Dependency Audit (pip-audit, warn-only)
         run: |
           pip install pip-audit
@@ -510,15 +510,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ai-dist-${{ github.sha }}
-          path: ai/dist/*
+          path: dist/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 7
 ```
 
 ## 7. 기술 스택별 CI 실행 전략
-
-codoc 프로젝트는 **Frontend(SPA) + Backend(JVM) + AI(Python)** 로 구성된 다중 스택 구조를 가진다.  
-각 스택의 빌드 비용·의존성 특성·검증 목적이 다르기 때문에, **단일 파이프라인이 아닌 스택별 분리 전략**을 채택한다.
 
 > 공통 원칙  
 > - PR 단계: **빠른 실패(Fail Fast)** + **병합 차단(Required Checks)**  
@@ -551,18 +548,17 @@ codoc 프로젝트는 **Frontend(SPA) + Backend(JVM) + AI(Python)** 로 구성�
 - **초기(필수)**: `check`(Checkstyle/SpotBugs 포함)
 - **확장**: OWASP Dependency-Check, SonarCloud(품질 게이트/커버리지)
 
-> 실패 기준(초기 권장)  
-> - 코드 규칙 위반: 실패  
-> - 취약점 스캔: **High/Critical 위주 차단**, Medium/Low는 백로그 관리
+> 실패 기준 
+> - Build/Test/Check 실패: **PR 병합 차단**
+> - 취약점 스캔: 초기에는 **High/Critical 중심**, Medium/Low는 백로그로 관리(점진 강화)
 
 #### 7.1.4 산출물(artifact) 정책
-
 | 항목 | 정책 |
 |---|---|
 | 업로드 브랜치 | `main`에서만 |
 | 대상 파일 | `build/libs/*.jar` |
 | 보관 기간 | 14일 |
-| 이유 | PR 아티팩트 난립 방지 + 롤백 최소 보관 |
+| 이유 | 장애 시 롤백 가치가 가장 큼 + 2주 스프린트 커버 |
 
 ---
 
@@ -592,19 +588,18 @@ codoc 프로젝트는 **Frontend(SPA) + Backend(JVM) + AI(Python)** 로 구성�
 | 의존성/보안 | npm audit | 취약점(High+) 유입 차단 |
 | 타입(선택) | TypeScript typecheck | 런타임 오류 예방 |
 
-> 실패 기준 권장  
+> 실패 기준
 > - Format/Lint: 실패 시 PR 차단  
 > - Audit: High 이상 실패(초기 기준)  
 > - 타입체크: 초기에는 완화 가능, 점진 강화
 
 #### 7.2.4 산출물(artifact) 정책
-
 | 항목 | 정책 |
 |---|---|
 | 업로드 브랜치 | `main`에서만 |
-| 대상 | `build/`, `dist/`, `.next/` 등 |
+| 대상 | `dist/`, `build/`, `.next/` 등 |
 | 보관 기간 | 7일 |
-| 이유 | 재생성 용이 + 저장량 통제 |
+| 이유 | 빌드 재생성이 비교적 쉬움 + 저장량/업로드 시간 통제 |
 
 ---
 
@@ -635,13 +630,12 @@ codoc 프로젝트는 **Frontend(SPA) + Backend(JVM) + AI(Python)** 로 구성�
    - 예: `python -c "from app.main import app"` 로 기본 기동 여부 확인.
 
 #### 7.3.4 산출물(artifact) 정책
-
 | 항목 | 정책 |
 |---|---|
 | 업로드 브랜치 | `main`에서만 |
-| 대상 | `dist/*.whl` |
+| 대상 | `dist/*.whl`(또는 배포 패키지) |
 | 보관 기간 | 7일 |
-| 이유 | 모델 제외 전제 하 최소 보관 |
+| 이유 | 모델 제외 전제 하 재생성 가능 + 저장/시간 누수 최소화 |
 
 ---
 
@@ -673,28 +667,27 @@ codoc 프로젝트는 **Frontend(SPA) + Backend(JVM) + AI(Python)** 로 구성�
 | 실패 기준 | 초기에는 Critical/High 중심 |
 | Medium/Low | 백로그 관리 |
 | 예외 처리 | 근거 남기고 Allowlist |
-| 규칙 변경 | 이슈/PR 기록 후 적용 |
 
 ---
 
-## 9. 빌드 성능 최적화 전략
+## 9. 빌드 성능 최적화 전략(멀티레포 기준)
 
 ### 9.1 병렬 실행 구조
-- 서비스 단위 워크플로우 분리(FE/BE/AI)
-- `paths`로 변경 영역만 실행
+- **레포 단위 병렬화**: FE/BE/AI 레포가 독립 실행되므로, 자연스러운 병렬 처리
+- 모노레포 대비 장점: 한 서비스의 CI 실패가 **다른 서비스 CI에 영향 없음**
 
 ### 9.2 의존성 캐싱 전략
 
 | 스택 | 캐시 대상 | 방식 | 효과 |
 |---|---|---|---|
-| BE | `~/.gradle` | setup-java/gradle cache | 빌드 단축 |
-| FE | `~/.npm` | setup-node cache | 설치 단축 |
-| AI | `~/.cache/pip` | setup-python cache | 설치 단축 |
+| BE | `~/.gradle` | setup-java/gradle cache | 빌드 시간 단축 |
+| FE | `~/.npm` | setup-node cache | 설치 시간 단축 |
+| AI | `~/.cache/pip` | setup-python cache | 설치 시간 단축 |
 
 ### 9.3 실행 시간 개선 우선순위
-1) `paths` 필터  
-2) PR/MAIN 차등 검증  
-3) AI 무거운 작업 분리
+1) 레포 단위 분리(불필요한 CI 실행 제거)  
+2) PR / main 차등 검증(아티팩트는 main만)  
+3) AI 무거운 작업(모델/가중치) CI 제외 
 
 ---
 
@@ -746,22 +739,22 @@ GitHub Actions에서는 아티팩트가 저장 용량을 차지하고,
 
 ---
 
-### 보관 정책
+#### 보관 정책
 
-| 대상 | 브랜치 | 기간 | 이유 |
-|---|---|---:|---|
-| Backend JAR | main | 14일 | 롤백 대비 |
-| Frontend 빌드 | main | 7일 | 재생성 용이 |
-| AI wheel | main | 7일 | 최소 보관(모델 제외 전제) |
-| 테스트/리포트 | 실패 시 | 3일 | 디버깅 목적 |
+| 대상 | 레포 | 브랜치 | 기간 | 이유 |
+|---|---|---|---:|---|
+| Backend JAR | `12-codoc-12-be` | main | 14일 | 장애 시 롤백 가치 최대 |
+| Frontend 빌드 | `12-codoc-12-fe` | main | 7일 | 재생성 용이 |
+| AI 패키지 | `12-codoc-12-ai` | main | 7일 | 모델 제외 전제, 최소 보관 |
+| 테스트/리포트 | 각 레포 | 실패 시 | 3일 | 디버깅 목적 |
 
 
-### 왜 스택별(Backend/Frontend/AI) 보관 기간이 다른가?
+#### 왜 스택별(Backend/Frontend/AI) 보관 기간이 다른가?
 
 - **Backend**: 운영 장애 시 즉시 롤백 가치가 가장 커서 더 길게 보관  
 - **Frontend/AI**: 외부 의존이 거의 없고 재생성이 비교적 쉬워 짧게 보관하여 저장/시간 누수를 최소화
 
-### 왜 하필 14일인가?
+#### 왜 하필 14일인가?
 
 - **개발 사이클이 2주(V1)**이므로, **한 스프린트 전체를 커버하는 최소 롤백 기간**으로 14일을 선택했다.
 
@@ -780,7 +773,7 @@ GitHub Actions에서는 아티팩트가 저장 용량을 차지하고,
 ## 11. CI 결과 활용 및 운영 자동화
 
 ### 11.1 시각화
-- `main` CI Badge 노출
+- 각 레포에 `main` CI Badge 노출
 
 ### 11.2 실패 알림
 - PR 작성자 1차 책임
@@ -789,87 +782,55 @@ GitHub Actions에서는 아티팩트가 저장 용량을 차지하고,
 
 ### 11.3 PR 코멘트 자동화
 - 초기: 로그 확인
-- 추후: 실패 요약 자동화
+- 추후: 실패 요약 자동 코멘트
 
 ---
 
-## 12. GitHub Actions 운영 이슈 및 대응
+## 12. CI 파이프라인 전체 흐름
 
-### 12.1 퍼블릭/프라이빗 고려
-- 현재 퍼블릭 기준
-- 프라이빗 전환 대비: `paths/캐시/분리`로 비용 통제
-
-### 12.2 장시간 실행 우회
-- 캐시
-- 워크플로우 분리
-- AI 무거운 작업 분리
-- 필요 시 self-hosted runner
-
----
-
-## 13. GitHub 설정 및 운영 가이드
-
-### 13.1 Branch Protection
-- `develop`, `main` 보호
-- 직접 push 금지, PR 기반 병합
-
-### 13.2 Required Checks
-- `backend-ci`
-- `frontend-ci`
-- `ai-ci`
-
-### 13.3 운영 유의사항
-- CI 실패 상태 병합 금지
-- 보안/정적 분석 임계값 변경 시 근거 기록
-- 런타임/락파일 버전 통일
-
----
-
-## 14. CI 파이프라인 전체 흐름
-
-1) `feature/*` 개발  
-2) `develop` 대상 PR  
-3) CI 자동 실행(`paths` 기반)  
+1) 각 레포에서 `feature/*` 개발  
+2) `develop` 또는 `main` 대상 PR 생성  
+3) 해당 레포 CI 자동 실행  
 4) 실패 시 병합 차단  
-5) 성공 시 `develop` 병합  
-6) `develop → main` PR  
-7) `main` 병합 시 릴리즈 검증 + 아티팩트 업로드  
-8) (향후) CD 연계
+5) 성공 시 병합  
+6) `main` 병합 시 레포별 릴리즈 검증 + 아티팩트 업로드 
+7) (향후) CD 연계
 
 ---
 
-## 15. CI 파이프라인 전체 흐름도
+## 13. CI 파이프라인 전체 흐름도
 ```mermaid
+
 flowchart TB
-    %% Trigger (Event-based)
-    TRIGGER["[ Trigger (Event) ]<br/>✔ pull_request → (to develop / main)<br/>✔ push → (main only)<br/><br/>✔ paths 기반 실행 → 변경된 서비스만 CI 실행<br/>✔ Required Checks 실패 시 병합 불가"]
+    %% Trigger (Repo-based)
+    TRIGGER["[ Trigger ]<br/>✔ pull_request → (to develop / main)<br/>✔ push → (main only)<br/>"]
 
     %% PR Stage
-    PR_STAGE["[ PR 단계 : 사전 검증(품질 게이트) ]<br/>목적: Fail Fast + 병합 차단"]
+    PR_STAGE["PR 단계"]
 
-    subgraph PR_VERIFY["PR 검증 (서비스별 병렬 실행)"]
-        BE_PR["Backend (Java21)<br/>- Build<br/>- Unit Test<br/>- Static Check"]
-        FE_PR["Frontend (Node)<br/>- npm ci<br/>- Lint<br/>- Format Check<br/>- Audit (High+)<br/>- Test (Optional)<br/>- Build"]
-        AI_PR["AI (Python)<br/>- pip install<br/>- ruff check<br/>- ruff format<br/>- Dependency Audit<br/>- Test<br/>- Import Check"]
+    subgraph PR_VERIFY["PR 검증 (레포별 CI)"]
+        BE_PR["Backend Repo<br/>- Build<br/>- Unit Test<br/>- Static Check"]
+        FE_PR["Frontend Repo<br/>- npm ci<br/>- Lint<br/>- Format Check<br/>- Audit (High+)<br/>- Test(Optional)<br/>- Build"]
+        AI_PR["AI Repo<br/>- pip install<br/>- ruff check/format<br/>- Dependency Audit<br/>- Test<br/>- Import Check"]
     end
 
     FAIL_PR["❌ CI 실패(PR)<br/>→ 병합 차단"]
     PASS_PR["✅ CI 성공(PR)<br/>→ 병합 가능"]
 
-    %% Develop Stage (merge target)
+    %% Develop Stage
     DEV_MERGE["PR Merge → develop<br/>(통합 브랜치)"]
-    DEV_STAGE["[ develop 단계 : 통합 안정화 ]<br/>- 통합 테스트(필요 시)<br/>- 보안 스캔 확장(선택)<br/>- 성능/리그레션 검증(선택)"]
+    DEV_STAGE["[ develop 단계 : 통합 안정화 ]<br/>"]
     DEV_OK["develop 기준 안정화 완료<br/>→ main 릴리즈 PR 생성"]
 
     %% Main Stage
     MAIN_PR["PR → main<br/>(릴리즈 승인 지점)"]
-    MAIN_PUSH["Merge 완료 → main push 발생<br/>(릴리즈 기준 산출물 생성)"]
+    MAIN_PUSH["Merge 완료 → main push 발생<br/>(레포별 릴리즈 산출물 생성)"]
     MAIN_STAGE["[ main 단계 : 릴리즈 기준 검증 + 아티팩트 ]"]
 
-    subgraph MAIN_VERIFY["릴리즈 검증 (main)"]
-        BE_MAIN["Backend<br/>- Build/Test<br/>- Static Check<br/>- Artifact (JAR)<br/>(14일 보관)"]
-        FE_MAIN["Frontend<br/>- Lint/Format<br/>- Audit/Test<br/>- Build<br/>- Artifact<br/>(7일 보관)"]
-        AI_MAIN["AI<br/>- Lint/Format<br/>- Audit/Test<br/>- Package (선택)<br/>- Artifact<br/>(7일 보관)"]
+    subgraph MAIN_VERIFY["릴리즈 검증 (레포별 main)"]
+        BE_MAIN["Backend Repo<br/>- Build/Test<br/>- Static Check<br/>- Artifact(JAR, 14일)"]
+        FE_MAIN["Frontend Repo<br/>- Lint/Format<br/>- Audit/Test<br/>- Build<br/>- Artifact(7일)"]
+        AI_MAIN["AI Repo<br/>- Lint/Format<br/>- Audit/Test<br/>- Package(선택)<br/>- Artifact(7일)"]
     end
 
     FAIL_MAIN["❌ CI 실패(main)<br/>→ 릴리즈 중단"]
@@ -877,7 +838,7 @@ flowchart TB
 
     AI_NOTE["※ AI 모델/가중치/GPU 작업은 CI에서 제외<br/>→ 외부 스토리지 / 별도 파이프라인로 분리"]
 
-    FINAL["배포 준비 완료<br/>- main 기준 artifact 확보<br/>- 장애 시: 직전 artifact로 롤백 가능"]
+    FINAL["배포 준비 완료<br/>- 레포별 artifact 확보<br/>- 장애 시: 직전 artifact로 롤백 가능"]
 
     %% Notifications (Optional)
     NOTI_NOTE["[ 알림(선택) ]<br/>- GitHub 기본 알림(메일/앱)<br/>- Discord/Slack 연동"]
@@ -910,11 +871,12 @@ flowchart TB
     FAIL_PR --> NOTI_NOTE --> NOTI_FAIL
     FAIL_MAIN --> NOTI_NOTE --> NOTI_FAIL
     FINAL --> NOTI_NOTE --> NOTI_OK
+
 ```
 
-## 16. CI의 한계와 향후 확장 계획
+## 14. CI의 한계와 향후 확장 계획
 
-### 16.1 현황 및 문제 정의
+### 14.1 현황 및 문제 정의
 
 현재 프로젝트는 CI(빌드/테스트) 자동화는 완료되었으나,
 
@@ -936,7 +898,7 @@ flowchart TB
   팀원들의 작업 시간대가 다른 상황에서 특정 인원이 배포를 전담하거나 수동으로 관리해야 하는 구조는  
   업무 공백과 배포 누락 가능성을 증가시킨다.
 
-### 16.2 CI의 구조적 한계
+### 14.2 CI의 구조적 한계
 
 1. **배포 자동화 부재**  
    - CI는 검증과 아티팩트 생성까지 담당하지만,  
@@ -952,7 +914,7 @@ flowchart TB
 
 ---
 
-## 16.2 향후 확장 계획
+## 14.2 향후 확장 계획
 
 ### CD(지속적 배포) 구축
 
