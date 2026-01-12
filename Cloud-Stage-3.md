@@ -452,56 +452,90 @@ echo "FE Deploy Done: $NEW_REL_NAME"
 ```bash
 #!/bin/bash
 set -e
-source /home/ubuntu/scripts/swap_handler.sh
 
 DB_PASSWORD=$1
 JWT_SECRET=$2
 
 BASE_DIR="/home/ubuntu/be"
 RELEASES_DIR="$BASE_DIR/releases"
+INCOMING_DIR="$BASE_DIR/incoming"
 CURRENT_LINK="$BASE_DIR/current"
 PREVIOUS_LINK="$BASE_DIR/previous"
+PID_FILE="$BASE_DIR/app.pid"
+TARGET_PORT="8080"
+
 NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
 NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
 
-increase_swap
+# 1. 환경 및 파일 준비
+mkdir -p "$RELEASES_DIR" "$INCOMING_DIR"
+if [ -z "$(ls -A $INCOMING_DIR/*.jar 2>/dev/null)" ]; then
+  echo "Error: incoming에 JAR 파일이 없습니다."
+  exit 1
+fi
 
-# 1. 포트 결정
-CURRENT_PORT=$(curl -s http://localhost/api/health/port || echo "8081")
-TARGET_PORT=$([ "$CURRENT_PORT" == "8081" ] && echo "8082" || echo "8081")
-
-# 2. 신규 릴리즈 준비
 mkdir -p "$NEW_REL_PATH"
-mv $BASE_DIR/incoming/*.jar "$NEW_REL_PATH/app.jar"
+mv "$INCOMING_DIR"/*.jar "$NEW_REL_PATH/app.jar"
 
-# 3. 신규 버전 기동
-DB_PASSWORD=$DB_PASSWORD JWT_SECRET=$JWT_SECRET \
-nohup java -jar "$NEW_REL_PATH/app.jar" --server.port=$TARGET_PORT > /dev/null 2>&1 &
+# 함수: 기존 프로세스 종료
+stop_existing() {
+    if [ -f "$PID_FILE" ]; then
+        OLD_PID=$(cat "$PID_FILE")
+        echo "Stopping PID: $OLD_PID"
+        kill "$OLD_PID" 2>/dev/null || true
+        sleep 5
+    fi
+    fuser -k $TARGET_PORT/tcp || true
+    rm -f "$PID_FILE"
+}
 
-# 4. Health Check 및 링크 교체
+# 함수: 앱 기동 및 PID 기록
+start_app() {
+    local jar=$1
+    local log=$2
+    DB_PASSWORD=$DB_PASSWORD JWT_SECRET=$JWT_SECRET \
+    nohup java -jar "$jar" --server.port=$TARGET_PORT > "$log" 2>&1 &
+    echo $! > "$PID_FILE"
+}
+
+# 2. 기존 앱 종료 및 신규 앱 기동
+stop_existing
+start_app "$NEW_REL_PATH/app.jar" "$NEW_REL_PATH/app.log"
+echo "New App Started (PID: $(cat $PID_FILE))"
+
+# 3. Health Check
+echo "Checking Health..."
 for i in {1..12}; do
-    if curl -s http://localhost:$TARGET_PORT/api/health | grep -q "UP"; then
+    if curl -s "http://localhost:$TARGET_PORT/api/health" | grep -q "UP"; then
+        echo "Health Check Passed!"
+        
         # 성공 시 링크 교체
         if [ -L "$CURRENT_LINK" ]; then
-            TEMP_TARGET=$(readlink -f "$CURRENT_LINK")
-            ln -sfn "$TEMP_TARGET" "$PREVIOUS_LINK"
+            ln -sfn "$(readlink -f "$CURRENT_LINK")" "$PREVIOUS_LINK"
         fi
         ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
 
-        # Nginx 전환
-        sudo sed -i "s/$CURRENT_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
-        sudo nginx -s reload
-        
-        # 사후 처리
-        (sleep 600 && fuser -k $CURRENT_PORT/tcp && decrease_swap) &
-        ls -dt $RELEASES_DIR/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
+        # 릴리즈 정리 (최신 5개 유지)
+        ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
         exit 0
     fi
     sleep 5
 done
 
-decrease_swap
+# 4. 실패 시 자동 롤백
+echo "Health Check Failed. Rolling back..."
+stop_existing
+
+if [ -L "$PREVIOUS_LINK" ]; then
+    PREV_PATH=$(readlink -f "$PREVIOUS_LINK")
+    start_app "$PREV_PATH/app.jar" "$PREV_PATH/app_rollback.log"
+    echo "Rollback to $PREV_PATH completed."
+else
+    echo "No previous version to rollback. Service is DOWN."
+fi
+
 exit 1
+
 ```
 
 #### AI 배포 스크립트
@@ -515,50 +549,102 @@ MODEL_API_KEY=$1
 
 BASE_DIR="/home/ubuntu/ai"
 RELEASES_DIR="$BASE_DIR/releases"
+INCOMING_DIR="$BASE_DIR/incoming"
 CURRENT_LINK="$BASE_DIR/current"
 PREVIOUS_LINK="$BASE_DIR/previous"
+PID_FILE="$BASE_DIR/app.pid"
+TARGET_PORT="8000" # 단일 포트로 고정 (빅뱅 방식)
+
 NEW_REL_NAME=$(date +%Y%m%d_%H%M%S)
 NEW_REL_PATH="$RELEASES_DIR/$NEW_REL_NAME"
 
 increase_swap
 
-# 1. 포트 결정
-CURRENT_PORT=$(curl -s http://localhost/ai/health/port || echo "8001")
-TARGET_PORT=$([ "$CURRENT_PORT" == "8001" ] && echo "8002" || echo "8001")
+# 1. 환경 및 파일 준비
+mkdir -p "$RELEASES_DIR" "$INCOMING_DIR"
+if [ -z "$(ls -A $INCOMING_DIR/*.whl 2>/dev/null)" ]; then
+  echo "Error: incoming에 .whl 파일이 없습니다."
+  decrease_swap
+  exit 1
+fi
 
-# 2. 신규 릴리즈 준비 및 패키지 설치
 mkdir -p "$NEW_REL_PATH"
-mv $BASE_DIR/incoming/*.whl "$NEW_REL_PATH/"
-source $BASE_DIR/venv/bin/activate
+mv "$INCOMING_DIR"/*.whl "$NEW_REL_PATH/"
+
+# 2. 패키지 설치 (가상환경)
+source "$BASE_DIR/venv/bin/activate"
 pip install "$NEW_REL_PATH"/*.whl --force-reinstall
 
-# 3. 신규 버전 기동
-# (주의: 소스 코드가 포함된 폴더로 이동하여 실행하거나 PYTHONPATH 설정 필요)
-cd "$NEW_REL_PATH"
-MODEL_API_KEY=$MODEL_API_KEY \
-nohup uvicorn main:app --host 0.0.0.0 --port $TARGET_PORT > /dev/null 2>&1 &
+# 함수: 기존 프로세스 종료
+stop_existing() {
+    if [ -f "$PID_FILE" ]; then
+        OLD_PID=$(cat "$PID_FILE")
+        echo "Stopping AI process (PID: $OLD_PID)..."
+        kill "$OLD_PID" 2>/dev/null || true
+        sleep 5
+    fi
+    fuser -k $TARGET_PORT/tcp || true
+    rm -f "$PID_FILE"
+}
 
-# 4. Health Check 및 링크 교체
+# 함수: 앱 기동 및 PID 기록
+start_app() {
+    local rel_path=$1
+    local log_path=$2
+    echo "Starting AI App at $rel_path"
+    
+    cd "$rel_path"
+    MODEL_API_KEY=$MODEL_API_KEY \
+    nohup uvicorn main:app --host 0.0.0.0 --port $TARGET_PORT > "$log_path" 2>&1 &
+    
+    local new_pid=$!
+    echo $new_pid > "$PID_FILE"
+    echo "AI App started with PID: $new_pid"
+}
+
+# 3. 기존 버전 종료 및 신규 버전 기동
+stop_existing
+start_app "$NEW_REL_PATH" "$NEW_REL_PATH/app.log"
+
+# 4. Health Check
+echo "Waiting for AI health check..."
 for i in {1..12}; do
-    if curl -s http://localhost:$TARGET_PORT/ai/health; then
+    # API 경로에 맞춰 /ai/health 또는 /health 확인
+    if curl -s "http://localhost:$TARGET_PORT/ai/health" | grep -q "UP" || curl -s "http://localhost:$TARGET_PORT/ai/health"; then
+        echo "Health check passed!"
+        
+        # 성공 시 링크 교체
         if [ -L "$CURRENT_LINK" ]; then
-            TEMP_TARGET=$(readlink -f "$CURRENT_LINK")
-            ln -sfn "$TEMP_TARGET" "$PREVIOUS_LINK"
+            ln -sfn "$(readlink -f "$CURRENT_LINK")" "$PREVIOUS_LINK"
         fi
         ln -sfn "$NEW_REL_PATH" "$CURRENT_LINK"
 
-        sudo sed -i "s/$CURRENT_PORT/$TARGET_PORT/g" /etc/nginx/conf.d/service.conf
-        sudo nginx -s reload
+        # 정리 (최신 5개 유지)
+        ls -dt "$RELEASES_DIR"/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
         
-        (sleep 600 && fuser -k $CURRENT_PORT/tcp && decrease_swap) &
-        ls -dt $RELEASES_DIR/* | tail -n +6 | xargs rm -rf 2>/dev/null || true
+        decrease_swap
+        echo "AI Deploy Done: $NEW_REL_NAME"
         exit 0
     fi
+    echo "Retry health check ($i/12)..."
     sleep 5
 done
 
+# 5. 실패 시 자동 롤백
+echo "!!!! Health check FAILED. Starting Rollback !!!!"
+stop_existing
+
+if [ -L "$PREVIOUS_LINK" ]; then
+    PREV_PATH=$(readlink -f "$PREVIOUS_LINK")
+    echo "Rolling back to: $PREV_PATH"
+    start_app "$PREV_PATH" "$PREV_PATH/app_rollback.log"
+else
+    echo "No previous version found. AI Service is DOWN."
+fi
+
 decrease_swap
 exit 1
+
 ```
 
 #### 스왑 관리
