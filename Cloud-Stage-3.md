@@ -258,6 +258,7 @@ CI 산출물을 기반으로 서버에 직접 반영하는 자동 CD 구조를 �
 #### 프론트엔드 CD 워크플로우
 ```yaml
 name: frontend-cd
+
 on:
   push:
     branches: [dev]
@@ -266,7 +267,9 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: ${{ contains(github.ref, 'refs/tags/v') && 'prod' || 'dev' }}
+    # refs/heads/main인 경우 prod, 그 외(dev 등)는 dev 환경 사용
+    environment: ${{ github.ref_name == 'main' && 'prod' || 'dev' }}
+
     steps:
       - name: Download FE Artifact
         uses: actions/download-artifact@v4
@@ -274,7 +277,7 @@ jobs:
           name: frontend-build
           path: ./artifact
 
-      - name: Upload to Server
+      - name: Upload FE Artifact
         uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ secrets.FE_HOST }}
@@ -290,21 +293,29 @@ jobs:
           host: ${{ secrets.FE_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: bash /home/ubuntu/fe/deploy.sh
+          script: |
+            # 스크립트 실행 권한 부여 및 실행
+            chmod +x /home/ubuntu/fe/deploy.sh
+            bash /home/ubuntu/fe/deploy.sh
 
       - name: Notify Discord
         if: always()
         run: |
-          COLOR=${{ job.status == 'success' && '65280' || '16711680' }}
-          STATUS=${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}
+          STATUS="${{ job.status == 'success' && '✅ 성공' || '❌ 실패' }}"
+          COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
+          
           curl -X POST -H "Content-Type: application/json" \
           -d '{
             "embeds": [{
-              "title": "FRONTEND 배포 알림",
-              "description": "상태: '"$STATUS"'\n브랜치: `${{ github.ref_name }}`\n[로그 확인](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})",
-              "color": '"$COLOR"'
+              "title": "FE 배포 알림",
+              "description": "**상태**: '"$STATUS"'\n**브랜치**: ${{ github.ref_name }}\n**담당자**: ${{ github.actor }}",
+              "color": '"$COLOR"',
+              "fields": [
+                { "name": "로그 확인", "value": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" }
+              ]
             }]
-          }' ${{ secrets.DISCORD_WEBHOOK }}
+          }' \
+          ${{ secrets.DISCORD_WEBHOOK }}
 ```
 
 #### 백엔드 CD 워크플로우 
