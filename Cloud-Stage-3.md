@@ -272,14 +272,14 @@ name: frontend-cd
 
 on:
   push:
-    branches: [develop]
-  workflow_dispatch: {}
+    branches: [develop]   # develop 브랜치 푸시 시 자동 배포
+  workflow_dispatch: {}  # 수동 실행 허용
 
 permissions:
-  contents: read
+  contents: read         # 레포 콘텐츠 읽기 권한
 
 concurrency:
-  group: frontend-cd-${{ github.workflow }}-${{ github.ref }}
+  group: frontend-cd-${{ github.workflow }}-${{ github.ref }}  # 동일 브랜치 중복 배포 방지
   cancel-in-progress: true
 
 jobs:
@@ -290,31 +290,31 @@ jobs:
       - name: Download FE Artifact
         uses: actions/download-artifact@v4
         with:
-          name: frontend-build
-          path: ./artifact
+          name: frontend-build     # CI에서 생성한 FE 빌드 산출물
+          path: ./artifact         # 로컬 임시 디렉터리에 저장
 
       - name: Upload FE Build Folder to Server
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.FE_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "artifact/*"
-          target: "/home/ubuntu/fe/incoming/release"
-          strip_components: 1
+          host: ${{ secrets.FE_HOST }}          # FE 서버 주소
+          username: ${{ secrets.DEPLOY_USER }} # 배포 계정
+          key: ${{ secrets.SSH_PRIVATE_KEY }}  # SSH 키
+          source: "artifact/*"                 # 업로드 대상
+          target: "/home/ubuntu/fe/incoming/release" # 서버 수신 경로
+          strip_components: 1                  # 상위 디렉터리 제거
 
       - name: Execute FE Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.FE_HOST }}
+          host: ${{ secrets.FE_HOST }}          # FE 서버 접속
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            chmod +x /home/ubuntu/fe/deploy.sh
-            bash /home/ubuntu/fe/deploy.sh
+            chmod +x /home/ubuntu/fe/deploy.sh  # 배포 스크립트 실행 권한 부여
+            bash /home/ubuntu/fe/deploy.sh      # 배포 스크립트 실행
 
       - name: Notify Discord
-        if: always()
+        if: always()                            # 성공/실패 무관 알림
         run: |
           STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
           COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
@@ -331,7 +331,7 @@ jobs:
               }]
             }]
           }' \
-          ${{ secrets.DISCORD_WEBHOOK }}
+          ${{ secrets.DISCORD_WEBHOOK }}         # 디스코드 웹훅 전송
 ```
 
 #### 백엔드 CD 워크플로우 
@@ -341,14 +341,14 @@ name: backend-cd
 
 on:
   push:
-    branches: [dev]
-  workflow_dispatch: {}
+    branches: [dev]        # dev 브랜치 푸시 시 자동 배포
+  workflow_dispatch: {}   # 수동 실행 허용
 
 permissions:
-  contents: read
+  contents: read          # 레포 읽기 권한
 
 concurrency:
-  group: backend-cd-${{ github.workflow }}-${{ github.ref }}
+  group: backend-cd-${{ github.workflow }}-${{ github.ref }}  # 중복 배포 방지
   cancel-in-progress: true
 
 jobs:
@@ -356,40 +356,36 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 아티팩트 다운로드
       - name: Download Backend Artifact
         uses: actions/download-artifact@v4
         with:
-          name: backend-jar
-          path: ./artifact
+          name: backend-jar        # CI에서 생성한 JAR
+          path: ./artifact         # 임시 저장 위치
 
-      # 서버로 전송
       - name: Upload JAR to Server
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.BE_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "artifact/*.jar"
-          target: "/home/ubuntu/be/incoming"
+          host: ${{ secrets.BE_HOST }}           # BE 서버 주소
+          username: ${{ secrets.DEPLOY_USER }}  # 배포 계정
+          key: ${{ secrets.SSH_PRIVATE_KEY }}   # SSH 키
+          source: "artifact/*.jar"              # 전송 대상 JAR
+          target: "/home/ubuntu/be/incoming"    # 서버 수신 디렉터리
           strip_components: 1
 
-      # 배포 스크립트 실행
       - name: Execute Backend Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.BE_HOST }}
+          host: ${{ secrets.BE_HOST }}           # BE 서버 접속
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            chmod +x /home/ubuntu/be/deploy.sh
-            bash /home/ubuntu/be/deploy.sh \
-              "${{ secrets.DB_PASSWORD }}" \
-              "${{ secrets.JWT_SECRET }}"
+            chmod +x /home/ubuntu/be/deploy.sh   # 실행 권한 부여
+            bash /home/ubuntu/be/deploy.sh \     # 배포 스크립트 실행
+              "${{ secrets.DB_PASSWORD }}" \     # DB 비밀번호 전달
+              "${{ secrets.JWT_SECRET }}"        # JWT 시크릿 전달
 
-      # 디스코드 알림
       - name: Notify Discord
-        if: always()
+        if: always()                             # 항상 알림
         run: |
           STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
           COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
@@ -406,25 +402,24 @@ jobs:
               }]
             }]
           }' \
-          ${{ secrets.DISCORD_WEBHOOK }}
+          ${{ secrets.DISCORD_WEBHOOK }}          # 디스코드 알림 전송
 ```
 
 #### AI CD 워크플로우 
 
 ```yaml
-# ai-cd.yml
 name: ai-cd
 
 on:
   push:
-    branches: [dev]
-  workflow_dispatch: {}
+    branches: [dev]        # dev 브랜치 푸시 시 자동 배포
+  workflow_dispatch: {}   # 수동 실행 허용
 
 permissions:
-  contents: read
+  contents: read          # 레포 읽기 권한
 
 concurrency:
-  group: ai-cd-${{ github.workflow }}-${{ github.ref }}
+  group: ai-cd-${{ github.workflow }}-${{ github.ref }}  # 중복 배포 방지
   cancel-in-progress: true
 
 jobs:
@@ -432,38 +427,34 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 아티팩트 다운로드
       - name: Download AI Artifact
         uses: actions/download-artifact@v4
         with:
-          name: ai-wheel
-          path: ./artifact
+          name: ai-wheel          # CI에서 생성한 wheel
+          path: ./artifact       # 임시 저장
 
-      # 서버로 전송
       - name: Upload AI Artifact to Server
         uses: appleboy/scp-action@v0.1.7
         with:
-          host: ${{ secrets.AI_HOST }}
-          username: ${{ secrets.DEPLOY_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          source: "artifact/*.whl"
-          target: "/home/ubuntu/ai/incoming"
+          host: ${{ secrets.AI_HOST }}          # AI 서버 주소
+          username: ${{ secrets.DEPLOY_USER }} # 배포 계정
+          key: ${{ secrets.SSH_PRIVATE_KEY }}  # SSH 키
+          source: "artifact/*.whl"             # 전송 대상 wheel
+          target: "/home/ubuntu/ai/incoming"   # 서버 수신 디렉터리
           strip_components: 1
 
-      # 배포 스크립트 실행
       - name: Execute AI Deploy Script
         uses: appleboy/ssh-action@v1.0.3
         with:
-          host: ${{ secrets.AI_HOST }}
+          host: ${{ secrets.AI_HOST }}          # AI 서버 접속
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           script: |
-            chmod +x /home/ubuntu/ai/deploy.sh
-            bash /home/ubuntu/ai/deploy.sh "${{ secrets.MODEL_API_KEY }}"
+            chmod +x /home/ubuntu/ai/deploy.sh # 실행 권한 부여
+            bash /home/ubuntu/ai/deploy.sh "${{ secrets.MODEL_API_KEY }}" # 배포 실행
 
-      # 디스코드 알림
       - name: Notify Discord
-        if: always()
+        if: always()                            # 항상 알림
         run: |
           STATUS="${{ job.status == 'success' && '성공' || '실패' }}"
           COLOR="${{ job.status == 'success' && '65280' || '16711680' }}"
@@ -480,58 +471,58 @@ jobs:
               }]
             }]
           }' \
-          ${{ secrets.DISCORD_WEBHOOK }}
+          ${{ secrets.DISCORD_WEBHOOK }}         # 디스코드 알림 전송
 ```
 
 #### 프론트엔드 배포 스크립트
 
 ```bash
 #!/bin/bash
-set -euo pipefail
+set -euo pipefail   # 오류 발생 시 즉시 종료
 
 BASE_DIR="/home/ubuntu/fe"
-INCOMING_DIR="$BASE_DIR/incoming"
-RELEASE_DIR="$INCOMING_DIR/release" 
-DEPLOY_DIR="/var/www/html"             
-BACKUP_DIR="$BASE_DIR/backups"
-LOG_DIR="$BASE_DIR/logs"
-TMP_DIR="$BASE_DIR/tmp_deploy"
+INCOMING_DIR="$BASE_DIR/incoming"          # 업로드 수신 경로
+RELEASE_DIR="$INCOMING_DIR/release"        # 배포 대상 디렉터리
+DEPLOY_DIR="/var/www/html"                 # 실제 서비스 경로
+BACKUP_DIR="$BASE_DIR/backups"             # 백업 저장소
+LOG_DIR="$BASE_DIR/logs"                   # 로그 저장소
+TMP_DIR="$BASE_DIR/tmp_deploy"             # 임시 작업 디렉터리
 
-TS="$(date +%Y%m%d_%H%M%S)"
-LOG_FILE="$LOG_DIR/deploy_${TS}.log"
-BACKUP_TGZ="$BACKUP_DIR/fe_${TS}.tgz"
+TS="$(date +%Y%m%d_%H%M%S)"                 # 배포 타임스탬프
+LOG_FILE="$LOG_DIR/deploy_${TS}.log"       # 배포 로그 파일
+BACKUP_TGZ="$BACKUP_DIR/fe_${TS}.tgz"      # 백업 파일명
 
-mkdir -p "$BACKUP_DIR" "$LOG_DIR" "$TMP_DIR"
-exec > >(tee -a "$LOG_FILE") 2>&1
+mkdir -p "$BACKUP_DIR" "$LOG_DIR" "$TMP_DIR"  # 디렉터리 생성
+exec > >(tee -a "$LOG_FILE") 2>&1             # 로그 파일로 출력 리다이렉트
 
 echo "[FE] Starting In-Place Deploy... ($TS)"
 
-rollback_latest() {
+rollback_latest() {                          # 최근 백업으로 복구
   echo "[FE] Rolling back to latest backup..."
   LAST_BACKUP="$(ls -t "$BACKUP_DIR"/fe_*.tgz 2>/dev/null | head -n 1 || true)"
   if [ -z "$LAST_BACKUP" ]; then
-    echo "[FE] Error: No backup found. Manual intervention required."
+    echo "[FE] Error: No backup found."
     return 1
   fi
 
   rm -rf "$TMP_DIR"
   mkdir -p "$TMP_DIR"
-  tar -xzf "$LAST_BACKUP" -C "$TMP_DIR"
+  tar -xzf "$LAST_BACKUP" -C "$TMP_DIR"     # 백업 압축 해제
 
-  sudo rm -rf "${DEPLOY_DIR:?}/"*
-  sudo cp -r "$TMP_DIR"/* "$DEPLOY_DIR/"
-  sudo chown -R www-data:www-data "$DEPLOY_DIR"
+  sudo rm -rf "${DEPLOY_DIR:?}/"*           # 기존 파일 제거
+  sudo cp -r "$TMP_DIR"/* "$DEPLOY_DIR/"    # 백업 파일 복원
+  sudo chown -R www-data:www-data "$DEPLOY_DIR" # 소유권 설정
 
-  sudo nginx -t
-  sudo nginx -s reload
+  sudo nginx -t                             # 설정 검증
+  sudo nginx -s reload                      # nginx 재시작
 
   echo "[FE] Rollback completed: $LAST_BACKUP"
   return 0
 }
 
-# 1) incoming/release 존재/비어있지 않음 확인
+# 1) 배포 파일 존재 확인
 if [ ! -d "$RELEASE_DIR" ]; then
-  echo "[FE] Error: release dir not found: $RELEASE_DIR"
+  echo "[FE] Error: release dir not found"
   exit 1
 fi
 
@@ -540,12 +531,7 @@ if [ -z "$(ls -A "$RELEASE_DIR" 2>/dev/null)" ]; then
   exit 1
 fi
 
-# (선택) SPA 기준 최소 검증
-if [ ! -f "$RELEASE_DIR/index.html" ]; then
-  echo "[FE] Warn: index.html not found in release. Check build output."
-fi
-
-# 2) 현재 배포본 백업
+# 2) 기존 배포본 백업
 echo "[FE] Backing up current deploy dir..."
 if [ -d "$DEPLOY_DIR" ] && [ -n "$(ls -A "$DEPLOY_DIR" 2>/dev/null)" ]; then
   sudo tar -czf "$BACKUP_TGZ" -C "$DEPLOY_DIR" .
@@ -554,25 +540,25 @@ else
   echo "[FE] No existing files to backup."
 fi
 
-# 3) 교체 (release -> deploy)
+# 3) 정적 파일 교체
 echo "[FE] Replacing static files..."
 sudo rm -rf "${DEPLOY_DIR:?}/"*
 sudo cp -r "$RELEASE_DIR"/* "$DEPLOY_DIR/"
 sudo chown -R www-data:www-data "$DEPLOY_DIR"
 
-# 4) nginx 검증/리로드
+# 4) nginx 검증 및 재시작
 echo "[FE] Reloading nginx..."
 sudo nginx -t
 sudo nginx -s reload
 
-# 5) 정리 (incoming/release 비우기)
+# 5) 업로드 디렉터리 정리
 rm -rf "$RELEASE_DIR"
 mkdir -p "$RELEASE_DIR"
 
 echo "[FE] Deploy completed successfully."
 exit 0
 
-# 혹시라도 위에서 실패하면 자동 롤백 시도
+# 오류 발생 시 롤백 수행
 trap 'echo "[FE] Deploy failed -> rollback"; rollback_latest || true' ERR
 ```
 
