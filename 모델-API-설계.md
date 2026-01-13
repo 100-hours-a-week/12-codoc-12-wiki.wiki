@@ -781,3 +781,20 @@ code | 의미 | message
 `NO_TEXT` | OCR 결과 텍스트 없음 | "코드가 인식되지 않았습니다."
 `LLM_FAIL` | LLM 생성 실패 | "분석 중 오류가 발생했습니다. 잠시 후 시도해주세요."
 
+***
+
+## 4. 응답통일
+#### 1. ✅ 성공
+필드명 | 타입 | 설명
+-- | -- | --
+`code` | String | 해당 요청의 성공 여부 판단, 성공이면 “SUCCESS”
+`message` | String | 실패면 “에러코드”, 성공이면 “OK”
+`data` | String | API 요청에 대해 성공하면 객체 받아옴
+
+#### 2. ❌ 실패
+필드명 | 타입 | 설명
+-- | -- | --
+`code` | String | CUSTOM_ERRORCODE
+`message` | String | 발생한 예외상황을 기술
+`data` | String | null
+
