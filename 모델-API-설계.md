@@ -7,12 +7,15 @@
 1. [API 엔드포인트 목록](#1-api-엔드포인트-목록)
 2. [상세 기능별 DTO 및 로직](#2-상세-기능별-dto-및-로직)
     - [2-1. 사용자 메시지 전송 API (Chat)](#2-1-사용자-메시지-전송-api)
-    - [2-2. 대화 세션 만료 알림 API](#2-2-대화-세션-만료-알림-api)
-    - [2-3. AI 분석 리포트 API (Batch)](#2-3-ai-분석-리포트-api--배치-방식)
-    - [2-4. AI 추천 문제 생성 API](#2-4-ai-추천-문제-생성-api)
-    - [2-5. 이미지 업로드 및 검증 API (OCR)](#2-5-이미지-업로드-및-검증-api)
-    - [2-6. 요약카드/퀴즈 생성 API](#2-6-요약카드퀴즈-생성-api)
+    - [2-2. AI 메시지 스트리밍 API (SSE)](#2-2-AI-메시지-스트리밍-api)
+    - [2-3. 사용자 대화 중단 API](#2-3-사용자-대화-중단-api)
+    - [2-4. 대화 세션 만료 알림 API](#2-2-대화-세션-만료-알림-api)
+    - [2-5. AI 분석 리포트 API (Batch)](#2-3-ai-분석-리포트-api--배치-방식)
+    - [2-6. AI 추천 문제 생성 API](#2-4-ai-추천-문제-생성-api)
+    - [2-7. 이미지 업로드 및 검증 API (OCR)](#2-5-이미지-업로드-및-검증-api)
+    - [2-8. 요약카드/퀴즈 생성 API](#2-6-요약카드퀴즈-생성-api)
 3. [에러 처리 (Error Handling)](#3-에러처리)
+4. [응답 통일 (ApiResonse)](#4-응답통일)
 
 ---
 
@@ -21,9 +24,11 @@
 | HTTP Method | 엔드포인트 | 기능 | 기능 설명 |
 | :--- | :--- | :--- | :--- |
 | **POST** | `/api/v3/chatbot` | 챗봇 | 사용자 메시지 전송 API |
+| **GET** | `/api/v3/chatbot/{run-id}/stream` | 챗봇 | AI 메시지 스트리밍 API |
 | **POST** | `/api/v2/chatbot/session` | 챗봇 | 대화 세션 만료 알림 API |
+| **DELETE** | `/api/v2/chatbot/{run-id}` | 챗봇 | 사용자 대화 중단 API |
 | **POST** | `/api/v2/reports` | AI 분석 리포트 | 리포트 생성 배치 API |
-| **POST** | `/api/v2/recommendation` | AI 추천 문제 | 추천 문제 생성 API |
+| **POST** | `/api/v2/picks` | AI 추천 문제 | 추천 문제 생성 API |
 | **POST** | `/api/v2/ocr` | 나만의 문제 만들기 | 이미지 업로드 및 검증 API |
 | **POST** | `/api/v2/orc/problem-drafts` | 나만의 문제 만들기 | 요약카드/퀴즈 생성 API |
 
@@ -34,24 +39,25 @@
 ### 2-1. 사용자 메시지 전송 API
 `POST /api/v3/chatbot`
 
-#### **기술 설명**
-- **Redis + VectorDB + LangChain**
 - 사용자가 정답을 바로 얻는 것이 아니라 챗봇의 가이드를 통해 스스로 문제를 분석하도록 유도
+
+#### **기술 설명**
+- **Redis + VectorDB + LangGraph + LangChain**
+- Redis의 최근 대화목록 + VectorDB의 사용자별 과거 학습/실수 패턴을 기반으로 대화맥락과 사용자별 문제풀이 가이드 제공
+- LangGraph 각 노드를 통해 체계적인 해당 문제에 대한 정답 가이드 제공
 
 #### 데이터 흐름
 ```
-유저 메세지 → Reids 저장(맥락 반영) → VectorDB 저장 → LLM 응답 추출 → ai_message, error_summary 생성  
+신규 유저 : 유저 메세지(run_id,user_id 전달) → Redis 저장(맥락 반영) → RAG(VectorDB + Redis) → LangGraph 워크플로우 작업 예약 → Response 반환
+기존 유저 : 유저 메세지(run_id,user_id 전달) → Redis 저장(맥락 반영) → (RAG 검색결과가 null 일 경우) LangGraph 워크플로우 작업 예약 → Response 반환
 ```
 1. **메시지 수신**: 유저 메시지 수신 시 **Redis**에 저장하여 대화 맥락(Context)을 유지
-2. **답변 생성**: LLM이 Redis의 최근 대화 맥락과 **VectorDB**의 문제 데이터를 결합하여 답변을 생성
-3. **세션 관리**: 세션 만료 시 Spring이 신호를 주면, Redis의 전체 대화 로그(10~20턴)를 분석
-4. **취약점 요약**: 분석된 사용자의 최종 취약점을 **error_summary**로 요약
-5. **장기 기억**: 최적화된 요약본을 **VectorDB**에 저장하여 추후 리포트에 활용
+2. **RAG**: 기존 유저일 경우, LLM이 Redis의 최근 대화 맥락과 **VectorDB**의 문제 데이터를 결합하여 답변을 생성
+3. **세션 관리**: 세션 만료 시 Spring이 신호를 주면, LLM이 Redis의 전체 대화 로그(10~20턴)를 요약 및 분석
+4. **LangGraph(백그라운드)**: 신규 유저일 경우, 기존 유저와 다른 특정 노드로 보냄.
+5. **Response 반환**: AI의 작업 상태(enum type)와 run_id 반환
   
-  
-
-
-#### 📥 [Spring → FastAPI] 요청
+#### 📥 [Spring → FastAPI] 요청 바디
 
 | 필드명 | 설명 | 타입 |
 | :--- | :--- | :--- |
@@ -93,17 +99,24 @@
 }
 ```
 
-#### 📤 [FastAPI → Spring] 응답
+#### 📤 [FastAPI → Spring] 응답 바디
 
-필드명 | 설명 | 타입
--- | -- | --
-`code` | 해당 요청 성공이면 200, 실패면 에러코드 | String
-`message` | 성공이면 OK, 실패면 “에러 코드” | String
-`ai_message` | 챗봇의 응답 | String
-`current_node` | AI가 판단한 현재 노드 | Enum
-`is_correct` | 사용자가 해당 노드 단계에서 정답을 맞췄는지에 대한 여부 | Boolean
-`current_answer` | 정답일 경우 요약 카드의 해당 문단 빈칸에 기입할 정답 | String
+| 필드명 | 설명 | 타입 | Required |
+| :--- | :--- | :--- | :--- |
+| `code` | 해당 요청 성공이면 200, 실패면 에러코드 | String | Required |
+| `message` | 성공이면 OK, 실패면 “에러 코드” | String | Required |
+| `run_id` | 각 답변-질문 쌍마다 고유한 아이디 | Long | Required |
+| `status` | AI 작업 상태 변화 | Enum(String) | Optional |
 
+<br>
+
+| status 종류 | 설명 |
+| :--- | :--- |
+| `ACCEPTED` | 접수 완료, 작업 큐에 들어간 상태 |
+| `PROCESSING` | 처리 중, 토큰 단위로 사용자 화면에 나타나고 있는 상태 |
+| `COMPLETED` | 성공/완료, 완성된 답변을 볼 수 있는 상태 |
+| `FAILED` | LLM API 서버가 터졌거나, 네트워크 오류 난 상태 |
+| `CANCELED` | 유저가 ‘중단’ 버튼을 눌렀을 때, LangGraph 워크플로우 강제로 종료시킴 |
 
 
 ```json
@@ -111,17 +124,182 @@
    "code" : "SUCCESS",
    "message" : "OK"
    "data" : {
-    "ai_message": "정확해요! 이 문제의 핵심 제약사항인 'N은 10 이하'라는 점을 잘 캐치하셨네요. 이제 퀴즈 단계로 넘어가 볼까요?",
-    "current_node": "CONSTRAINT",
-    "is_correct": true,
-    "current_answer": "최대 10개"
+    "run_id" : 1025,
+    "status" : "ACCEPTED"
   }
+}
 ```
 
 ***
 
+### 2-2. AI 메시지 스트리밍 API
+`GET /api/v3/chatbot/{run-id}/stream`
 
-### 2-2. 대화 세션 만료 알림 API
+- AI 응답 토큰 및 상태를 SSE 스트리밍을 통해 ai_message를 응답으로 반환한다.
+
+#### **기술 설명**
+- **SSE(Server-Sent Events) + LangChain Stream**
+- 실시간 스트리밍 (SSE): text/event-stream 방식을 사용하여 AI 답변을 토큰 단위로 끊김 없이 전송.
+- 단계별 이벤트 알림: status(진행 단계), token(글자 조각), final(최종 결과)로 구분하여 사용자에게 실시간 피드백 제공.
+- 온디바이스 컨텍스트 결합: Redis의 **단기 기억(최근 대화)**과 VectorDB의 **장기 기억(실수 패턴)**을 즉시 조합하여 맞춤형 가이드 생성.
+
+#### 데이터 흐름
+```
+SSE 연결 → AI 실시간 상태 및 스트리밍 → 최종 결과 반환
+```
+1. **SSE 연결**: 헤더에 Accept: text/event-stream와 함께 요청
+2. **실시간 상태 및 스트리밍**: 백그라운드 작업의 현재 상태 알림(event:status)와 토큰 전송(event:token)
+3. **최종 결과 반환**: ai_message, is_correct, current_node 포함한 JSON 객체 전송 + status 업데이트
+
+#### 📥 [Spring → FastAPI] 요청 헤더
+| 이름 | 타입 | 설명 | Required |
+| :--- | :--- | :--- | :--- |
+| `Accept` | String | text/event-stream(SSE 연결을 통해 서버로부터 실시간 스트리밍 데이터를 받기위한 표준설정) | Required |
+
+#### 📥 [Spring → FastAPI] 응답 바디(상태알림)
+
+| 필드명 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `event` | status | 현재 로직 진행 상태 |
+| `data` | - | Json 구조 |
+| `code` | String | 해당 요청의 성공 여부 판단, 성공이면 “SUCCESS” |
+| `message` | String | 실패면 “에러코드”, 성공이면 “OK” |
+| `result` | - | Json |
+| `status` | AI 작업 상태 | String |
+| `comment` | AI 작업 상태에 대한 상세 기술 | String |
+
+
+```json
+event: status
+data: {
+    "code": "SUCCESS",
+    "message": "OK",
+    "result": { 
+	    "status": "PROCESSING",
+	    "message" : "과거 기록 조회중..."
+	   }
+}
+```
+#### 📥 [Spring → FastAPI] 응답 바디(답변 토큰)
+
+| 필드명 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `event` | token | AI가 생성 중인 실시간 단어 조각 |
+| `data` | - | Json 구조 |
+| `code` | String | 해당 요청의 성공 여부 판단, 성공이면 “SUCCESS” |
+| `message` | String | 실패면 “에러코드”, 성공이면 “OK” |
+| `result` | - | Json |
+| `text` | String | ai 답변 중 토큰 단위(시간 간격으로 뱐복적으로 보내짐) |
+
+
+```json
+event: token
+data: {
+    "code": "SUCCESS",
+    "message": "OK",
+    "result": { 
+	    "text" : "정확해요"
+	   }
+}
+
+event: token
+data: {
+    "code": "SUCCESS",
+    "message": "OK",
+    "result": { 
+	    "text" : "!"
+	   }
+}
+
+event: token
+data: {
+    "code": "SUCCESS",
+    "message": "OK",
+    "result": { 
+	    "text" : "이"
+	   }
+}
+```
+
+#### 📥 [Spring → FastAPI] 응답 바디(최종 결과)
+
+| 필드명 | 타입 | 설명 |
+| :--- | :--- | :--- |
+| `event` | final | 현재 로직 진행 상태 | 최종 답변 및 답변 여부 포함 |
+| `data` | - | Json 구조 |
+| `code` | String | 해당 요청의 성공 여부 판단, 성공이면 “SUCCESS” |
+| `message` | String | 실패면 “에러코드”, 성공이면 “OK” |
+| `result` | - | Json |
+| `status` | String | ai 작업 상태 |
+| `ai_message` | String | ai 응답 |
+| `current_node` | String | AI가 판단한 현재 노드(정답일 경우, 다음 노드 아니면 현재 노드 다시) |
+| `is_correct` | String | 사용자가 해당 노드 단계에서 정답을 맞췄는지에 대한 여부 |
+| `current_answer` | String | 정답일 경우 요약 카드의 해당 문단 빈칸에 기입할 정답 |
+
+```json
+event: fianl
+data: {
+    "code": "SUCCESS",
+    "message": "OK",
+    "result": { 
+	    "status": "COMPLETED",
+	    "ai_message": "정확해요! 이 문제의 핵심 제약사항인 'N은 10 이하'라는 점을 잘 캐치하셨네요. 이제 퀴즈 단계로 넘어가 볼까요?",
+	    "current_node": "CONSTRAINT",
+	    "is_correct": true,
+	    "current_answer": "최대 10개"
+	  }
+}
+```
+
+***
+
+### 2-3. 사용자 대화 중단 API
+`DELETE /api/v3/chatbot/{run-id}`
+
+- 답변 생성 중, 유저가 정지 버튼을 눌러 답변생성을 중지한다.
+
+#### **기술 설명**
+- **전송 취소 요청 + 리소스 정리**
+- 즉각적인 연결 해제: SSE 연결 차단
+- 서버 루프 강제 종료: FastAPI 내부에서 runId를 식별 후 실행 중인 LangGraph 루프에 중단 신호를 보냄.
+- 인프라 자원 최적화: LLM API 호출 취소, 사용 중인 서버 메모리 반환
+- 상태 무결성 보장: 해당 작업의 상태를 CANCELED로 최종 기록
+
+#### 데이터 흐름
+```
+SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스 정리 → status 업데이트
+```
+1. **SSE 연결 중단**: 클라이언트의 요청 시 즉시 SSE 연결을 차단하여 사용자 화면의 답변 출력을 중지
+2. **대화 쌍 식별 및 루프 중단**: FastAPI 내부에서 runId를 식별하고, 실행 중인 LangGraph 루프에 중단 신호를 보내 함수를 즉시 종료(Return/Raise)
+3. **세션 관리**: 세션 만료 시 Spring이 신호를 주면, LLM이 Redis의 전체 대화 로그(10~20턴)를 요약 및 분석
+4. **리소스 정리**: LLM API 호출을 즉시 취소하여 불필요한 토큰 비용을 절감하고, 사용 중인 서버 메모리(RAM)를 즉각 반환
+5. **status 업데이트**: Redis 내 해당 작업의 상태를 CANCELED로 최종 기록하여 데이터의 일관성 유지
+
+#### 📤 [FastAPI → Spring] 응답 바디
+
+| 필드명 | 설명 | 타입 | Required |
+| :--- | :--- | :--- | :--- |
+| `code` | 해당 요청 성공이면 200, 실패면 에러코드 | String | Required |
+| `message` | 성공이면 OK, 실패면 “에러 코드” | String | Required |
+| `run_id` | 각 답변-질문 쌍마다 고유한 아이디 | Long | Required |
+| `status` | AI 작업 상태 변화 | Enum(String) | Required |
+| `comment` | 현재 취소된 상태 설명하는 텍스트 | String | Required |
+
+
+```json
+{
+  "code": "SUCCESS",
+  "message": "OK",
+  "result": {
+    "runId": "1025",
+    "status": "CANCELED",
+    "message": "사용자에 의해 답변 생성이 중단되었습니다."
+  }
+}
+```
+***
+
+### 2-4. 대화 세션 만료 알림 API
 `POST - /api/v3/chatbot/session`
 
 #### **기술 설명**
@@ -176,7 +354,7 @@
 ***
 
 
-### 2-3. AI 분석 리포트 API : 배치 방식
+### 2-5. AI 분석 리포트 API : 배치 방식
 `POST - /api/v3/reports`
 
 #### **기술 설명**
@@ -304,7 +482,7 @@
 
 ***
 
-### 2-4. AI 추천 문제 생성 API 
+### 2-6. AI 추천 문제 생성 API 
 `POST - /api/v3/recommendations`
 
 #### **기술 설명**
@@ -380,7 +558,7 @@
 
 ***
 
-### 2-5. 이미지 업로드 및 검증 API 
+### 2-7. 이미지 업로드 및 검증 API 
 `POST - /api/v3/ocr`
 
 #### **기술 설명**
@@ -430,7 +608,7 @@
 
 ***
 
-### 2-6. 요약카드/퀴즈 생성 API 
+### 2-8. 요약카드/퀴즈 생성 API 
 `POST - /api/v3/ocr`
 
 #### **기술 설명**
