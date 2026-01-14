@@ -22,21 +22,16 @@
 
 | 이름        | 타입        | 제약조건 | 기본값            | 설명                                                                                                                                                                       |
 | ----------- | ----------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| id          | BIGINT      | NOT NULL |                   | PK, 유저 식별 번호                                                                                                                                                         |
-| nickname    | VARCHAR(15) | NOT NULL |                   | 닉네임                                                                                                                                                                     |
-| exp         | BIGINT      | NOT NULL | 0                 | 누적 획득 경험치                                                                                                                                                           |
-| league_id   | BIGINT      | NOT NULL |                   | FK(league) 소속 리그                                                                                                                                                       |
-| streak      | INT         | NOT NULL | 0                 | 연속 문제 해결 일 수                                                                                                                                                       |
-| solved_cnt  | INT         | NOT NULL | 0                 | 누적 해결 문제 수                                                                                                                                                          |
-| solving_cnt | INT         | NOT NULL | 0                 | 도전 중인 문제 수                                                                                                                                                          |
+| id          | BIGINT      | NOT NULL |                   | PK, 유저 식별 번호           |                                                                                                                                        
+| nickname    | VARCHAR(15) | NOT NULL |                   | 닉네임                     |                                                                                                                                          |
+| league_id   | BIGINT      | NOT NULL |                   | FK(league) 소속 리그                                                                                                                                                                                                                                                                                                 |
 | avatar_id   | BIGINT      | NULL     |                   | FK(avatar) 사용중인 프로필 아바타                                                                                                                                          |
 | daily_goal  | VARCHAR(20) | NOT NULL |                   | 일일 문제 해결 목표. ENUM('1','3','5')                                                                                                                                     |
-| init_level  | VARCHAR(20) | NOT NULL |                   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM('newbie','pupil','specialist','expert','master') |
 | is_deleted  | BOOLEAN     | NOT NULL | FALSE             | soft delete                                                                                                                                                                |
+| last_access | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간                                                                                                                                                             |
 | created_at  | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                                                                                                                                                                  |
 | updated_at  | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 최근갱신 시간                                                                                                                                                              |
 | deleted_at  | TIMESTAMP   | NULL     |                   | 탈퇴 일시                                                                                                                                                                  |
-| last_access | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 최종 접속 시간                                                                                                                                                             |
 
 ### solved_cnt, solving_cnt, league_id 반정규화
 
@@ -51,6 +46,23 @@
    - `acitivate_threshold` 는 1MONTH 로 설정하고 추후 조절 예정
    - 퀘스트 발급, AI 추천 문제 발급, 리더보드 그룹 배정 등 주기적 이벤트에 활용.
    - leauge_id 의 경우 정렬 조건이 아닌 리더보드 그룹 배정 시 커버링 인덱스로 사용하기 위해 붙임.
+
+<h2>user_stats 테이블</h2>
+
+<p>사용자 통계 저장 테이블</p>
+
+| 이름        | 타입        | 제약조건 | 기본값            | 설명                                                                                                                                                                       |
+| ----------- | ----------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| id          | BIGINT      | NOT NULL |                   | PK, FK, 유저 식별 번호   |
+| exp         | BIGINT      | NOT NULL | 0                 | 누적 획득 경험치        |
+| solved_cnt  | INT         | NOT NULL | 0                 | 누적 해결 문제 수      |                                                                                                                                                  
+| solving_cnt | INT         | NOT NULL | 0                 | 도전 중인 문제 수      |                                                                                                                                                    
+| streak      | INT         | NOT NULL | 0                 | 연속 문제 해결 일 수    |
+| init_level  | VARCHAR(20) | NOT NULL |                   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM('newbie','pupil','specialist','expert','master') |
+| created_at  | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                                                                                                                                                                  |
+| updated_at  | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 최근갱신 시간                                                                                                                                                              |
+| deleted_at  | TIMESTAMP   | NULL     |                   | 탈퇴 일시                                                                                                                                                                  |            
+
 
 <h2>social_login 테이블</h2>
 
