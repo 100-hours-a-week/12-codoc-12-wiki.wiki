@@ -1,5 +1,5 @@
 # 프로젝트 이름 Backend Wiki
-a
+
 ### [서비스 바로가기](여기에_서비스_URL_삽입)
 [Backend Repository](여기에_백엔드_레포_URL_삽입)
 
@@ -123,9 +123,7 @@ deploy |
 <br />
 
 ## API
-1. [API 인증 흐름](API 인증 흐름 링크)
-2. [API 응답 규격](응답 규격 링크)
-3. [에러 메세지 목록](에러 목록 링크)
+[API 명세서 Google Sheet](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009)
 
 <br />
 
