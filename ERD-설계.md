@@ -106,6 +106,9 @@
 | ---- | ----------- | -------- | ------ | ---- |
 | id   | BIGINT      | NOT NULL |        | PK   |
 | name | VARCHAR(10) | NOT NULL |        |      |
+| image_url | VARCHAR(10) | NOT NULL | | |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 **아바타 이미지 파일 또는 파일 url 이 테이블에 없음**
 
