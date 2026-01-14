@@ -309,3 +309,290 @@
 ---
 
 ## 1.4.4 레지스트리 사용 방안 (회의중)
+
+---
+
+# 📄 2. 시스템 구성도 및 기술 명세
+
+## 2.1 전체 시스템 구조 개요
+
+- **AWS 메인 서비스 인프라**
+  - 운영 환경(Prod)과 개발 환경(Dev)을 분리하여 구성한다.
+  - 운영 환경은 다중 인스턴스 기반 구조로 확장성과 장애 대응을 고려하며,  
+    가용 영역(AZ) 이중화는 비용 대비 효과를 검토 후 단계적으로 도입한다.
+  - 관리 효율과 운영 안정성을 위해 **Managed 서비스**를 적극 활용한다.
+    - **RDS(MySQL)**: 핵심 트랜잭션 데이터 저장
+    - **SQS**: OCR, 요약/퀴즈 생성, 임베딩, 분석 리포트, 이벤트 처리 등 비동기 작업 큐
+  → 직접 인프라를 운영하는 방식 대비 **운영 공수 감소 + 안정적인 확장성 확보**를 목표로 한다.
+
+- **AI 전용 인프라 분리 구조**
+  - V2 이후 AI 기능 고도화를 고려하여, AI 서버는 메인 서비스와 분리된 별도 인프라에서 운영한다.
+  - GPU 연산에 최적화된 클라우드 플랫폼을 활용하여 비용 대비 성능을 확보한다.
+  - **RunPod / GCP**를 후보로 선정하였다.
+    - **비용 측면**: GPU 연산 대비 상대적으로 저렴한 단가 및 크레딧 활용 가능
+    - **확장성**: 필요 시 인스턴스 증설이 용이
+    - **가용성**: 단일 서비스 장애가 전체 시스템에 영향을 주지 않도록 분리 구조 채택
+
+### 2.1.1 AWS 메인 서비스 인프라
+
+- **운영 환경과 개발 환경 분리**
+  - Dev: 단일 EC2 + Docker Compose 기반으로 통합 테스트 및 기능 검증
+  - Prod: ALB + Auto Scaling Group(ASG) 기반 구조로 실제 사용자 트래픽 처리
+  - 개발 편의성과 운영 안정성을 동시에 확보하는 구조
+
+- **고가용성 및 확장성 고려**
+  - Application Load Balancer(ALB)를 진입점으로 사용하여 HTTP/WSS 트래픽 분산
+  - WEB(Frontend), WAS(Backend), WS(WebSocket), Worker(비동기 처리)를 역할별 ASG로 분리
+  - 서비스 성장 시 인스턴스 수 자동 확장 가능
+
+- **관리 효율 중심의 Managed Service 활용**
+  - **RDS(MySQL)**: 사용자, 문제, 퀴즈, 랭킹, 이벤트 상태 등 핵심 트랜잭션 데이터
+  - **ElastiCache(Redis)**: 세션, 캐시, 랭킹, 채팅 Presence, AI 결과 캐시
+  - **SQS**: OCR, 요약/퀴즈 생성, 임베딩, 분석 리포트, 이벤트 처리 등 비동기 작업 큐
+  → 직접 메시지 브로커를 운영하는 방식 대비 **운영 공수 감소 + 안정성 확보**
+
+- **보안 중심 네트워크 구성**
+  - Public Subnet: ALB, NAT Gateway(또는 NAT Instance)
+  - Private Subnet(애플리케이션): WEB/WAS/WS/Worker
+  - Private Subnet(데이터): RDS/Redis/SQS 접근 전용, 외부 통신 차단
+  - 외부 통신은 NAT을 통한 **Outbound 443(HTTPS)만 허용**
+
+---
+
+### 2.1.2 AI 전용 인프라 분리 구조
+
+- **AI 서버 분리 운영**
+  - Codoc의 핵심 기능(문제 요약, 퀴즈 생성, 추천, 분석 리포트, OCR/VLM 처리)은
+    메인 서비스 서버와 분리된 외부 AI 인프라에서 수행
+  - GPU 연산에 최적화된 **GCP 또는 RunPod** 기반 AI 서버 채택
+
+- **AI 구성 요소**
+  - **LLM**: GPT-4o (문제 해석 튜터 ‘코독이’, 요약/퀴즈/피드백/리포트 생성)
+  - **Embedding**: text-embedding-3-small
+  - **Vector DB**: Pinecone
+  - **VLM**: GPT-4o with Vision
+  - **OCR**: Upstage Document AI
+
+- **연결 방식**
+  - Backend → AI API(HTTPS)
+  - 비동기 파이프라인: Backend → SQS → Worker → AI 호출 → 결과 저장
+
+- **AI 인프라 선택 근거**
+  - GPU 특화 클라우드로 연산 비용 대비 성능 우수
+  - AI 모델 교체 및 확장 시 메인 서비스 영향 최소화
+  - GCP는 신규 계정 기준 약 **$300 크레딧 제공** → 초기 실험에 활용  
+    다만, V2/V3 단계의 연산량을 고려하면 크레딧만으로는 부족할 가능성이 있어
+    **RunPod 또는 복수 계정 활용 방안**을 검토 중
+
+---
+
+## 2.2 컨테이너 아키텍처 구성도
+
+- 모든 애플리케이션은 Docker 컨테이너 단위로 배포
+- 구성 요소
+  - FE(Next.js)
+  - BE(Spring Boot)
+  - WS(WebSocket Chat Gateway)
+  - Worker(비동기 처리)
+  - AI(FastAPI, 외부 GPU 서버)
+- 컨테이너 간 통신은 VPC 내부 네트워크로 제한하고, 외부 접근은 ALB만 허용
+
+```mermaid
+flowchart TB
+
+%% ======================
+%% CI/CD & Image Registry
+%% ======================
+CI["CI/CD Pipeline"] --> DH["Docker Hub / Image Registry"]
+
+DH --> DEV_EC2["Dev EC2 (single)"]
+DH --> PROD["Prod Server"]
+
+%% ======================
+%% Dev Environment (Single EC2 + Docker Compose)
+%% ======================
+subgraph DEV["Dev Environment"]
+  direction TB
+
+  subgraph DEV_HOST["EC2 (single)"]
+    direction TB
+
+    subgraph DEV_DC["Docker Compose"]
+      direction TB
+      DEV_FE["FE"]
+      DEV_BE["BE (Spring Boot API)"]
+      DEV_WS["Chat Gateway (WebSocket)"]
+      DEV_MYSQL[(MySQL)]
+      DEV_REDIS[(Redis)]
+      DEV_MONGO[(MongoDB)]
+    end
+  end
+end
+
+%% dev internal wiring
+DEV_FE --> DEV_BE
+DEV_WS --> DEV_BE
+DEV_BE --> DEV_MYSQL
+DEV_BE --> DEV_REDIS
+DEV_BE --> DEV_MONGO
+
+%% ======================
+%% DNS / Edge Layer (Prod)
+%% ======================
+PROD --> R53["Route 53"]
+R53 --> WAF["AWS WAF"]
+WAF --> ALB["Public ALB/NAT instance"]
+
+R53 --> CF["CloudFront"]
+CF --> S3["S3 Static Frontend"]
+
+%% ======================
+%% Prod VPC
+%% ======================
+subgraph VPC["Prod VPC"]
+  direction TB
+
+  subgraph PUBLIC["Public Subnet"]
+    ALB
+  end
+
+  subgraph PRIVATE_APP["Private Subnet - Application"]
+    WEB["Web Server"]
+    WAS["WAS / API (Backend)"]
+    WS_APP["Chat Gateway (WebSocket)"]
+    MQ["Message Queue"]
+  end
+
+  subgraph PRIVATE_DATA["Private Subnet - Data"]
+    RDS[(RDS / DB)]
+    REDIS[(Redis / Cache)]
+    MONGO[(MongoDB)]
+  end
+end
+
+%% ======================
+%% External AI (Outside Prod VPC)
+%% ======================
+AI_EXT["AI Server"]
+
+%% ======================
+%% Prod Traffic Flow
+%% ======================
+ALB --> WEB
+ALB --> WAS
+ALB --> WS_APP
+
+WAS --> RDS
+WAS --> REDIS
+WAS --> MONGO
+
+WS_APP --> MQ
+WAS --> MQ
+
+WAS --> AI_EXT
+AI_EXT --> MQ
+```
+
+---
+
+## 2.3 이미지 빌드 및 배포 흐름
+
+- CI는 **GitHub Actions**에서 수행되며, 별도의 오케스트레이션 도구 없이 GitHub Actions 기반으로 자동화한다.
+- 애플리케이션 코드는 다음 흐름으로 배포된다.
+  - 코드 Push → GitHub Actions 실행
+  - 빌드 / 테스트 / 린트 수행
+  - Docker 이미지 생성
+- 빌드된 이미지는 **Docker Hub(ECR 대안 검토 중)** 에 저장하며,  
+  운영 서버에서는 해당 이미지를 pull하여 컨테이너를 기동하는 방식으로 배포를 수행한다.
+## 2.4
+
+## 2.5 데이터 볼륨 및 영속성 전략
+
+본 서비스는 컨테이너 무상태(Stateless) 원칙을 적용하고, 모든 영속 데이터는 외부 스토리지 및 관리형 서비스를 사용한다.
+
+- 애플리케이션 컨테이너는 **무상태(Stateless)** 를 원칙으로 하며, 데이터는 외부 스토리지에 저장한다.
+- 데이터 영속성 및 운영 목적에 따라 다음과 같이 분리한다.
+  - **RDB(RDS)**: 사용자, 문제, 퀴즈, 랭킹 등 핵심 비즈니스 데이터 영속화
+  - **Redis(자체 운영 시)**: 캐시 및 세션 데이터, 스냅샷을 통한 장애 복구 대비
+  - **메시지 큐(자체 운영 시)**: 큐 상태 백업 및 복구를 위한 스냅샷 용도
+- 컨테이너 내부 스토리지는 데이터 저장 용도로 사용하지 않으며,  
+  로그 및 리소스 사용량(CPU, Memory 등)은 외부 모니터링 시스템(CloudWatch)을 통해 수집한다.
+
+### 2.5.1 영속 데이터 저장소
+- **RDS(MySQL)**  
+  - 사용자, 인증, 문제, 퀴즈, 북마크, 랭킹, 이벤트 상태 등 핵심 트랜잭션 데이터
+- **Redis(ElastiCache)**  
+  - 세션, 토큰 캐시, 레이트 리밋, 랭킹 캐시, 채팅 Presence, AI 결과 캐시
+- **S3**  
+  - 문제 이미지 원본, OCR 결과, 리포트 산출물, 프로필 이미지, 정적 자산
+
+### 2.5.2 컨테이너 데이터 관리 원칙
+- 컨테이너 내부 디스크에 데이터 저장 금지
+- 재기동/스케일링 시 데이터 손실이 없도록 모든 데이터는 외부 서비스에 저장
+- 로그는 표준 출력으로 내보내고 CloudWatch에서 수집
+
+---
+
+### **2.6 Dockerfile 예시 및 설계 방향**
+
+- **이미지 레이어 및 베이스 이미지 선택 기준**
+  - 공식 이미지 사용을 원칙으로 하여 보안성과 유지보수성을 확보
+  - 멀티 스테이지 빌드를 적용하여 이미지 크기 최소화
+  - 빌드 단계와 실행 단계를 분리하여 배포 속도 및 안정성 향상
+
+- **Frontend (React)**
+  - Node 기반 이미지 사용
+  - 빌드 결과물만 런타임 이미지에 포함
+
+- **Backend (Spring Boot)**
+  - Gradle 기반 이미지로 빌드
+  - 빌드 산출물(JAR)만 런타임 이미지에 포함하여 테스트 및 배포
+
+- **AI 서버 (FastAPI)**
+  - Python 기반 경량 이미지 사용
+  - 모델 파일은 이미지에 포함하지 않고 외부 스토리지 또는 외부 AI API 활용
+
+- **모니터링**
+  - 기본적으로 **CloudWatch**를 활용하여 로그 및 리소스 모니터링
+  - 필요 시 Prometheus 연계 가능
+
+- **네트워크 및 서브넷 구성 원칙**
+  - Public Subnet: ALB, NAT
+  - Private Subnet(애플리케이션): WEB / WAS / WS / Worker
+  - Private Subnet(데이터): RDS, Redis, MQ 등 외부 통신 차단  
+  → 보안성과 네트워크 분리를 통한 운영 안정성 확보
+
+---
+
+### **2.7 컨테이너 서비스 구성 명세**
+
+- **베이스 이미지 및 버전**
+  - Frontend: Node 기반 이미지
+  - Backend: Java(JRE) 기반 이미지
+  - AI 서버: Python 기반 이미지
+- **컨테이너 인스턴스 수 및 역할**
+  - WEB: 프론트엔드 서비스
+  - WAS: 백엔드 API
+  - WS: 실시간 채팅 서버
+  - Worker: 비동기 작업(OCR, 요약, 임베딩, 리포트, 이벤트 처리)
+
+---
+
+### **2.8 전체 환경 변수 목록**
+
+- DB: `DB_HOST`, `DB_USER`, `DB_PASSWORD`
+- 인증: `JWT_SECRET`, `KAKAO_CLIENT_ID`
+- Redis: `REDIS_HOST`, `REDIS_PASSWORD`
+- AI 연동: `OPENAI_API_KEY`, `UPSTAGE_API_KEY`, `PINECONE_API_KEY`
+- 환경 구분: `APP_ENV (dev/prod)`
+
+---
+
+### **2.9 포트 및 보안 그룹 설정**
+
+- 외부 공개 포트: **443 (HTTPS / WSS)**
+- 내부 통신 포트:
+  - WAS ↔ DB: 3306
+  - WAS ↔ Redis: 6379
+  - WAS ↔ 외부 AI API: 443
+- 데이터 레이어(RDS, Redis, MQ)는 외부 접근을 차단하고 VPC 내부 통신만 허용한다.
