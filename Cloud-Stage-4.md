@@ -240,7 +240,7 @@
 
 #### 백엔드 계층
 
-- **Frontend(Nginx + React 정적 파일)**: 컨테이너화  
+- **Frontend(Nginx + React 정적 파일)**: 컨테이너화 or S3 정적 호스팅 or CloudFront 사용
   → 정적 서빙 + Reverse Proxy 설정을 이미지로 고정하여 배포 단위를 표준화
 - **Backend(Spring Boot)**: 컨테이너화  
   → JVM/라이브러리 고정, 독립 배포
