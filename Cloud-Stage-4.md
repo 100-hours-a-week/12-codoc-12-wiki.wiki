@@ -240,8 +240,8 @@
 
 #### 백엔드 계층
 
-- **Frontend(Nginx + React 정적 파일)**: 컨테이너화 or S3 정적 호스팅 or CloudFront 사용
-  → 정적 서빙 + Reverse Proxy 설정을 이미지로 고정하여 배포 단위를 표준화
+- **Frontend(Nginx + React 정적 파일)**: 컨테이너화 or S3 정적 호스팅 or CloudFront 사용, 정적 서빙 + Reverse Proxy 설정을 이미지로 고정하여 배포 단위를 표준화, 사이에서 고민중
+  - 현재 프론트는 SPA 기준으로 설계되고 있어, 운영에 대한 전체 비용을 고려하여 완전 관리형 방향으로 고민 
 - **Backend(Spring Boot)**: 컨테이너화  
   → JVM/라이브러리 고정, 독립 배포
 - **WebSocket 서버**: 컨테이너화  
@@ -263,7 +263,7 @@
 #### AI 계층
 
 - **AI 서버(FastAPI)**: 컨테이너화  
-  → OCR/VLM/LLM/RAG 호출을 위한 추론 API 게이트웨이(환경 고정)
+  → OCR/VLM/LLM/RAG 호출을 위한 추론 연계 서버
 - **챗봇/추론(LLM, VLM)**: **외부 모델 API(Managed/SaaS)** 사용  
   → GPT-4o / GPT-4o with Vision
 - **OCR**: **Upstage Document AI(Managed/SaaS)** 사용  
@@ -280,7 +280,7 @@
   → OCR 이미지, 프로필 이미지, 문제 지문 및 파일 저장
 
 #### 운영 필수 공통 요소
-- **Secrets 관리**: AWS Secrets Manager 또는 SSM Parameter Store(Managed)  
+- **Secrets 관리**: git actions, AWS Secrets Manager 또는 SSM Parameter Store(Managed)  
   → DB 비밀번호, JWT Secret, 외부 API Key 안전 관리
 - **로그/모니터링**: CloudWatch(Managed) 또는 컨테이너 기반 스택  
   → 장애 탐지/알람/추적을 위한 관측성 확보
