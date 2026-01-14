@@ -578,7 +578,7 @@
 
 <h2>problem_solving_status 테이블</h2>
 
-<p>맞틀</p>
+<p>유저의 해결한 문제와 도전중인 문제를 기록</p>
 
 | 이름       | 타입    | 제약조건 | 기본값 | 설명              |
 | ---------- | ------- | -------- | ------ | ----------------- |
@@ -586,6 +586,8 @@
 | user_id    | BIGINT  | NOT NULL |        | FK(user), 회원 ID |
 | problem_id | BIGINT  | NOT NULL |        | FK, 문제 ID       |
 | is_solved  | BOOLEAN | NOT NULL |        | 해결 여부         |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 - UNIQUE(user_id, problem_id)
 
