@@ -534,13 +534,13 @@
 | id         | BIGINT    | NOT NULL |                   | PK                   |
 | user_id    | BIGINT    | NOT NULL |                   | FK(user), 사용자 ID  |
 | problem_id | BIGINT    | NOT NULL |                   | FK(problem), 문제 ID |
-| viewed_at  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 마지막 조회 시각     |
+| created_at  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 마지막 조회 시각     |
 
 - UNIQUE(user_id, problem_id)
 
 ### 인덱스 전략
 
-1. (`viewed_at`)
+1. (`created_at`)
    1. `popular_problem` 테이블에 저장할 지난 1시간 인기 문제를 저장할 때 사용
 
 ### redis로 이관 예정
@@ -559,11 +559,12 @@
 | user_message | VARCHAR(500) | NULL     |                   | 회원이 보낸 메시지                       |
 | node         | VARCHAR(20)  | NOT NULL |                   | ENUM(BACKGROUND, GOAL, RULE, CONSTRAINT) |
 | send_at      | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 전송 일시                                |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 <ul>
-<li>AI가 보낸 메시지 → user_message = NULL</li>
-<li>유저가 보낸 메시지 → ai_message = NULL</li>
 <li>마이페이지 내 AI 분석 리포트 생성을 위한 데이터로 활용.</li>
+<li>{유저 메시지, 챗봇 답변} 순서 쌍을 저장.</li>
 <li>node (대화 단계, 풀이 단계) 정보를 포함.</li>
 </ul>
 <p><strong>인덱스</strong></p>
