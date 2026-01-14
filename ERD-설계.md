@@ -124,13 +124,15 @@
 | user_id     | BIGINT | NOT NULL |              | FK(user), 회원 ID |
 | solve_count | BIGINT | NOT NULL |              | 일일 해결 문제 수 |
 | date        | DATE   | NOT NULL | CURRENT_DATE | 날짜              |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 - UNIQUE(user_id, date)
 - date는 년월일만 저장 (추후 날짜 변경 기준 조정 가능)
 
 <h2>quest_template 테이블</h2>
 
-유저에게 발급할 퀘스트 테이블
+<p>유저에게 발급할 퀘스트 테이블</p>
 
 | 이름         | 타입                                        | 제약조건 | 기본값            | 설명                                                   |
 | ------------ | ------------------------------------------- | -------- | ----------------- | ------------------------------------------------------ |
@@ -153,6 +155,8 @@
    - 비활성 유저의 경우 접속 시 발급.
 
 <h2>user_quest 테이블</h2>
+
+<p>퀘스트 진행도</p>
 
 | 이름       | 타입                                        | 제약조건 | 기본값            | 설명             |
 | ---------- | ------------------------------------------- | -------- | ----------------- | ---------------- |
@@ -182,7 +186,8 @@
 | id          | BIGINT    | NOT NULL |                   | PK, 식별자        |
 | user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
 | content     | JSON      | NOT NULL |                   | 리포트 본문       |
-| analyzed_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 분석 일시         |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 # 문제 도메인
 
