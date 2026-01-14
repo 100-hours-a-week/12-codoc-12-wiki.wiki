@@ -62,7 +62,7 @@
 | provider_user_id | VARCHAR(255) | NOT NULL |                   | 소셜 로그인 인증           |
 | is_deleted       | BOOLEAN      | NOT NULL | FALSE             | 소셜 로그인 수단 제거 여부 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 | deleted_at       | TIMESTAMP    | NULL     |                   | 소셜 로그인 수단 제거 일시 |
 
 **소셜로그인 테이블 분리**
@@ -83,7 +83,7 @@
 | token_value | VARCHAR(255) | NOT NULL |        | 토큰 정보      |
 | expires_at  | TIMESTAMP    | NOT NULL |        | 토큰 만료 시간 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 **리프레시 토큰의 서버 측 저장**
 
@@ -108,7 +108,7 @@
 | name | VARCHAR(10) | NOT NULL |        |      |
 | image_url | VARCHAR(10) | NOT NULL | | |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 **아바타 이미지 파일 또는 파일 url 이 테이블에 없음**
 
@@ -125,7 +125,7 @@
 | solve_count | BIGINT | NOT NULL |              | 일일 해결 문제 수 |
 | date        | DATE   | NOT NULL | CURRENT_DATE | 날짜              |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 - UNIQUE(user_id, date)
 - date는 년월일만 저장 (추후 날짜 변경 기준 조정 가능)
@@ -142,7 +142,7 @@
 | reward       | INT                                         | NOT NULL |                   | 보상이 복합적으로 구성되는 경우 추후 테이블 분리 가능. |
 | type         | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL | ‘NONE’            | 퀘스트 유형                                            |
 | created_at   | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
-| update_at    | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
+| updated_at    | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
 | is_deleted   | BOOLEAN                                     | NOT NULL | FALSE             |                                                        |
 | duration     | INT                                         | NOT NULL |                   | 퀘스트 수행 기간                                       |
 
@@ -187,7 +187,7 @@
 | user_id     | BIGINT    | NOT NULL |                   | FK(user), 회원 ID |
 | content     | JSON      | NOT NULL |                   | 리포트 본문       |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 # 문제 도메인
 
@@ -202,6 +202,8 @@
 | content      | TEXT         | NOT NULL |        | 문제 본문(마크다운 형식)              |
 | level        | VARCHAR(20)  | NOT NULL |        | 문제 난이도 (’1’, ‘2’, ‘3’, ‘4’, ‘5’) |
 | answer_guide | JSON         | NOT NULL |        | AI 챗봇이 활용할 답변 가이드          |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ### 타입 선택 이유
 
@@ -255,12 +257,14 @@
 
 ## **algorithm_tag_template 테이블 ☑️**
 
-알고리즘 태그(분류)를 저장하는 테이블
+<p>알고리즘 태그(분류)를 저장하는 테이블</p>
 
 | 이름 | 타입         | 제약조건         | 기본값 | 설명               |
 | ---- | ------------ | ---------------- | ------ | ------------------ |
 | id   | BIGINT       | NOT NULL         |        | PK                 |
 | name | VARCHAR(100) | NOT NULL, UNIQUE |        | 알고리즘 태그 이름 |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ### 인덱스 전략
 
@@ -276,6 +280,7 @@
 | id               | BIGINT | NOT NULL |        | PK                                           |
 | problem_id       | BIGINT | NOT NULL |        | FK(problem), 문제 ID                         |
 | algorithm_tag_id | BIGINT | NOT NULL |        | FK(algorithm_tag_template), 알고리즘 태그 ID |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 
 ### UNIQUE 제약
 
@@ -297,7 +302,10 @@
 | problem_id | BIGINT       | NOT NULL |        | FK(problem), 문제 ID |
 | question   | VARCHAR(255) | NOT NULL |        | 퀴즈 질문            |
 | choice     | JSON         | NOT NULL |        | 객관식 선지          |
+| answer | JSON | NULL | 답지 |
 | sequence   | INT          | NOT NULL |        | 문제 내 퀴즈 순서    |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ### 타입 선택 이유
 
@@ -311,24 +319,14 @@
    1. 문제의 퀴즈를 조회할 때 사용.
    2. 한 문제에 퀴즈의 개수가 많지 않으므로 (10개 이하) sequence는 인덱스를 걸지 않음.
 
-## **quiz_tag_template 테이블 ☑️**
-
-퀴즈 태그(분류)를 저장하는 테이블
-
-| 이름 | 타입         | 제약조건 | 기본값 | 설명           |
-| ---- | ------------ | -------- | ------ | -------------- |
-| id   | BIGINT       | NOT NULL |        | PK             |
-| name | VARCHAR(100) | NOT NULL |        | 퀴즈 태그 이름 |
-
 ## **quiz_tag 테이블 ☑️**
-
-퀴즈와 퀴즈 태그의 다대다 관계를 해소하는 중간 테이블
 
 | 이름        | 타입   | 제약조건 | 기본값 | 설명                                |
 | ----------- | ------ | -------- | ------ | ----------------------------------- |
 | id          | BIGINT | NOT NULL |        | PK                                  |
-| quiz_id     | BIGINT | NOT NULL |        | FK(quiz), 퀴즈 ID                   |
-| quiz_tag_id | BIGINT | NOT NULL |        | FK(quiz_tag_template), 퀴즈 태그 ID |
+| name | VARCHAR(50) | NULL | | 유형 이름 | 
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ### UNIQUE 제약
 
@@ -343,7 +341,10 @@
 | ---------- | ------ | -------- | ------ | -------------------- |
 | id         | BIGINT | NOT NULL |        | PK                   |
 | problem_id | BIGINT | NOT NULL |        | FK(problem), 문제 ID |
-| content    | JSON   | NOT NULL |        | 요약 카드 선지       |
+| choice   | JSON   | NOT NULL |        | 요약 카드 선지       |
+| answer | JSON | NOT NULL | | 답지 |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ### 인덱스 전략
 
