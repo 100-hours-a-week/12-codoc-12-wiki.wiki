@@ -1,1 +1,111 @@
-..수정 중..
+# 멀티 스텝 AI 파이프라인 구현 검토 
+
+## 1. 개요 및 파이프라인 선정 이유 
+코독 서비스는 단순한 정보 전달이 아닌 교육적 가이드를 목표로 하기에 단일 모델 호출로는 해결할 수 없는 복잡한 논리 구조를 가짐
+
+이에 따라 다음과 같은 이유로 멀티스텝 파이프라인을 채택함 
+
+- **AI 챗봇 가이드 (LangGraph)** : 사용자의 사고 과정을 4단계(배경-목표-규칙-제약)로 고정하고 각 단계의 성공 여부에 따라 대화 흐름을 유연하게 제어하기 위함
+- **OCR 기반 콘텐츠 생성** : 이미지 내 텍스트를 추출하고 비정형 데이터를 서비스 규격에 맞는 정형 데이터[배경-목표-규칙-제약]로 정제하는 연쇄적인 추론 과정 필요
+- **개인화 추천 및 리포트** : MySQL의 정량적 로그와 VectorDB의 질적 패턴을 결합하여 분석해야하므로 “데이터 수집-분석-인사이트 생성”의 다단계 파이프라인이 필수적
+- **모듈화 및 확장성** : 각 단계를 독립적인 노드로 구성함으로써 향후 특정 모델을 교체하거나 가이드 로직을 수정할 때 전체 시스템에 영향을 주지 않고 유연하게 대응하기 위함
+
+## 2. 주요 멀티스템 파이프라인 설계 
+### [파이프라인 1] 지능형 튜터링 챗봇 (LangGraph 기반) 
+사용자의 답변을 실시간으로 분석하여 정답을 직접 주지 않고 단계별로 사고를 유도하는 핵심 로직
+```mermaid
+graph LR
+    Start([사용자 입력 수신]) --> Analysis[1. Intent Analysis Node<br/>현재 단계 및 입력 분석]
+    Analysis --> Verify{2. Keyword Validator<br/>필수 키워드 체크}
+    
+    Verify -- "키워드 일부 누락" --> Guide[3. Socratic Guide Node<br/>정답 미노출/유도 질문]
+    Verify -- "필수 키워드 충족" --> Transition[4. Stage Transition Node<br/>칭찬 및 단계 전이]
+    
+    Guide --> Response([AI 응답 반환])
+    Transition --> Response
+    
+    Response --> CheckEnd{모든 단계 완료?}
+    CheckEnd -- "No" --> UserNext([다음 입력 대기])
+    CheckEnd -- "Yes" --> Finish([요약 카드로 이동 및 종료])
+```
+- `1단계 (Analysis Node)` : 사용자가 현재 어떤 단계에 있는지 확인하고 입력된 텍스트를 정형화함 (입력된 텍스트를 분석 가능한 형태의 토큰으로 정형화)
+- `2단계 (Verification Node)` : DB의 answer_guides 내 필수 키워드와 사용자의 입력을 대조하여 단순 일치가 아닌 의미적 유사도를 판별하여 핵심 개념 파악 여부를 판단
+- `3단계 (Guide Node)` : 키워드가 부족할 경우 부족한 부분을 스스로 발견할 수 있도록 지문의 특정 단락을 재확인시키는 소크라테스식 가이드를 생성
+- `4단계 (Transition Node)` : 모든 조건을 충족하면 긍정적인 피드백과 함께 current_node를 다음 단계로 전이시켜 대화의 맥락을 업데이트 함
+
+### [파이프라인 2] OCR 기반 문제 구조화 및 퀴즈 생성 - 나만의 문제 전용
+이미지로부터 텍스트를 추출하고 이를 분석하여 학습용 콘텐츠(요약 카드, 퀴즈)를 만드는 흐름 
+```mermaid
+graph LR
+    Img[이미지 업로드] --> OCR[1. OCR Engine]
+    OCR --> Refine[2. Text Refiner]
+    Refine --> Structure[3. Summary Card Generator<br/>BG-Goal-Rule-Constraint]
+    Structure --> Quiz[4. Quiz Generator<br/>알고리즘/자료구조/복잡도]
+    Quiz --> Output([최종 결과 제공])
+```
+- **1단계 (OCR Engine)** : 이미지에서 원문 텍스트 추출
+- **2단계 (Text Refiner)** : OCR 과정에서 발생하는 오타나 특수문자 노이즈를 LLM이 문맥을 기반으로 교정하여 데이터 품질을 높임
+- **3단계 (Summary Card Generator)** : 추출된 텍스트를 분석하여 코독의 핵심 포맷인 [배경-목표-규칙-제약] 4개의 카테고리에 맞춰 요약 카드 생성
+- **4단계 (Quiz Generator)** : 해당 문제를 해결하기 위해 반드시 필요한 핵심 알고리즘, 자료구조, 시간/공간 복잡도를 추론하는 퀴즈 자동 생성
+
+### [파이프라인 3] 개인화 문제 추천 
+단순한 랜덤 추천이 아니라 유저의 취약점을 분석하고 최적의 문제를 골라내는 과정 
+```mermaid
+graph LR
+    A[추천 요청] --> B[1. Persona Analyzer<br/>유저 취약점 분석]
+    B --> C[2. Candidate Retrieval<br/>Vector DB 유사 문제 검색]
+    C --> D[3. Re-ranking<br/>난이도 및 우선순위 조정]
+    D --> E[4. Rationale Generator<br/>추천 사유 생성]
+    E --> F[추천 리스트 반환]
+```
+
+- **1단계 (Analyzer)** : 유저의 최근 오답 패턴과 user_memories를 분석하여 ‘취약 알고리즘’과 ‘난이도’를 결정
+- **2단계 (Retrieval)** : VectorDB에서 유저의 취약점 벡터와 가장 유사한 특징을 가진 문제 후보군을 검색
+- **3단계 (Ranking)** : 후보군 중 이미 푼 문제나 너무 어려운 문제를 제외하고 우선순위를 재정렬
+- **4단계 (Generator)** : 유저의 학습 이력을 언급하며 해당 문제를 추천하는 개인화된 추천 가이드 메시지 생성
+
+### [파이프라인 4] 주간 리포트 분석 (배치 작업)
+한 주간의 정량/질적 데이터를 모아 성장 지표를 산출
+```mermaid
+graph LR
+    Data[MySQL/로그 수집] --> Agg[1. Data Aggregator<br/>정량 수치 집계]
+    Agg --> Qual[2. Qualitative Analysis<br/>VectorDB 패턴 분석]
+    Qual --> Type[3. Personality Analyzer<br/>유형 판별 및 지표 산출]
+    Type --> Gen[4. Intelligent Reporting<br/>맞춤형 코멘트/가이드 생성]
+    Gen --> Save[(MySQL 저장)]
+```
+- **1단계 (Data Aggregator)** : MySQL에서 주간 학습 일수, 문제 풀이 수, 단계별 통과 시간 등의 정량 로그를 집계
+- **2단계 (Qualitative Analysis)** : VectorDB에 저장된 챗봇 대화 기록을 분석하여 사용자가 특정 단계에서 반복적으로 가이드를 요청했는지 혹은 특정 논리적 오류를 자주 범하는지 패턴을 추출
+- **3단계 (Personality Analyzer)** : 집계된 데이터를 바탕으로 4대 핵심 지표 점수를 산출하고 사용자 유형을 결정
+- **4단계 (Intelligent Reporting)** : 산출된 지표와 질적 근거를 결합하여 사용자에게 직접적인 도움이 되는 리포트 본문 작성 또한 부족한 요소에 대한 맞춤형 독해 전략을 제시
+
+## 3. 사용 모델 및 프레임워크 목록
+
+구성 요소 | 기술 스택 | 선택 이유 및 기대 효과
+-- | -- | --
+LLM | GPT-4o / DeepSeek-Coder | 지문 내 핵심 키워드 추출 및 논리적 정답 판별 능력이 뛰어나 학습 가이드의 정확도 보장
+Orchestration | LangGraph / Celery | 대화 상태(State) 유지 및 대규모 배치의 병렬 처리에 최적화
+Analysis | Python (Pandas/NumPy) | 성장 지수 가중치 공식 등 정적 지표의 정확한 수치 계산
+Vision/OCR | Google Cloud Vision | 다국어(한/영) 지원 및 복잡한 문제 지문의 레이아웃 인식률 우수
+Async Task | Celery + Redis | 무거운 OCR 및 리포트 작업을 비동기로 처리하여 서버 안정성 확보
+Vector DB | Chroma/ Pinecone | 사용자의 과거 대화/요약 패턴에서 실질적 근거(실수 패턴) 추출하여 리포트 질 향상
+
+
+## 4. 코드 및 프롬프트 설계 
+### 4-1. 챗봇 
+
+### 4-2. 성장 지수 및 리포트 산출 
+- 성장 지수 산출 공식
+$$Growth \ Index = (Accuracy \times 0.4) + (Independence \times 0.3) + (Speed \times 0.2) + (Attendance \times 0.1)$$
+- 출석 (Attendance) 산출 공식 
+$$Attendance = (\frac{Max \ Streak}{7} \times 100 \times 0.6) + (\frac{Quests \ Completed}{21} \times 100 \times 0.4)$$
+
+## 5. 멀티스텝 구조 도입의 이점
+1. **교육적 일관성 유지** 
+    - 단계를 분리하여 AI가 정답을 미리 유출하는 것을 방지하고 순차적 학습 유도
+2. **데이터 무결성 확보**
+    - OCR의 노이즈가 정규 커리큘럼 분석 데이터를 오염시키지 않도록 파이프라인 분리
+3. **할루시네이션 통제**
+    - 각 노드가 전용 임무(검증,가이드)만 수행하게 하여 AI의 환각 현상 최소화
+4. **개인화 깊이 강화** 
+    - 수치 데이터와 질적 대화 데이터를 결합하여 사용자를 잘 아는 리포트 제공 가능
