@@ -1,12 +1,12 @@
 # 목차
 
-## API 명세서
+# API 명세서
 
 - [API 명세서 Google Sheet](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009)
 
-## REST API 설계 원칙
+# REST API 설계 원칙
 
-### URI 설계
+## URI 설계
 
 **일관된 네이밍**
 
@@ -29,9 +29,12 @@
 - 명사로만 표현하기 어려운 경우는 마지막에 동사(행위)를 사용합니다. (ex. `/login`)
 
 <br>
+
 **계층적 구조**
 
 - 리소스 간 관계가 존재할 경우 경로로 계층 구조를 표현합니다. (ex. `/api/chat-rooms/{chatRoomId}/messages` : 채팅방의 메시지 목록)
+
+<br>
 
 **인증된 회원 리소스 조회**
 
@@ -43,7 +46,9 @@
 
 - [참고 자료 - Github API](https://docs.github.com/ko/rest/users/users?apiVersion=2022-11-28#get-the-authenticated-user)
 
-### HTTP 요청 메서드
+---
+
+## HTTP 요청 메서드
 
 | 메서드     | 목적                    |
 | ---------- | ----------------------- |
@@ -53,7 +58,7 @@
 | **PATCH**  | 리소스 부분 변경        |
 | **DELETE** | 리소스 삭제             |
 
-- 리소스 수정 시 PUT vs. PATCH 선택 기준
+- **리소스 수정 시 PUT vs. PATCH 선택 기준**
 
   리소스의 일부만 변경할 경우 PATCH를 사용하고, 리소스 전체를 변경할 경우 PUT을 사용합니다.
 
@@ -63,7 +68,9 @@
 
     회원이라는 리소스 중 프로필만 변경한다는 의미에서 PATCH를 사용했습니다.
 
-### HTTP 상태 코드
+---
+
+## HTTP 상태 코드
 
 | 상태 코드                 | 의미                       | 사용 기준                                         | 사용 사례                            |
 | ------------------------- | -------------------------- | ------------------------------------------------- | ------------------------------------ |
@@ -77,7 +84,9 @@
 | 409 Conflict              | 리소스 충돌/중복           | 리소스 상태가 충돌함                              | 닉네임 중복                          |
 | 500 Internal Server Error | 서버 오류                  | 서버에서 요청을 처리하지 못함                     | NPE 발생, DB 연결 오류               |
 
-### 요청 / 응답 포맷
+---
+
+## 요청 / 응답 포맷
 
 - 요청 및 응답 본문의 포맷을 모두 JSON 형식으로 통일합니다.
 
@@ -107,17 +116,23 @@
 
 - 에러 코드 및 에러 메시지는 각 에러의 종류를 명확히 식별하기 위해 사용합니다.
 
-### Query Parameter / Path Variable
+---
+
+## Query Parameter / Path Variable
 
 **Query Parameter**
 
 - 검색, 필터, 정렬, 페이지네이션 등 컬렉션 리소스를 다양한 조건으로 조회하기 위해 사용합니다. (ex. `/api/problems/search?query={검색어}&level={난이도}&cursor={위치}&limit={개수}`)
 
+<br>
+
 **Path Variable**
 
 - 특정 리소스를 유일하게 식별하기 위해 사용합니다. (ex. `/users/{userId}`)
 
-### 페이지네이션
+---
+
+## 페이지네이션
 
 - 대량의 데이터 조회가 필요한 경우 성능 및 사용성을 높이기 위해 데이터를 일정 단위로 나누어 조회합니다.
 
