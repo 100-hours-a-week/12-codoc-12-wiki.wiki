@@ -623,8 +623,6 @@
 1. UNIQUE(user_id)
    - 스냅샷 생성을 위해 이번 시즌(주차) 모든 참여자 정보를 조회.
    - 유저의 주간 획득 경험치량을 조회, 업데이트
-   - 유저의 group_id 조회
-
 
 <h2>leaderboard_snapshot 테이블</h2>
 
@@ -653,6 +651,7 @@
 
 ### 인덱스
 
+1. (snapshot_id, user_id)
 1. (snapshot_id, global_rank, weekly_exp)
 2. (snapshot_id, league_id, league_rank, weekly_exp)
 3. (snapshot_id, group_id, group_rank, weekly_exp)
@@ -771,6 +770,8 @@
 | is_joined            | BOOLEAN   | NOT NULL |                   | 입장 여부                                        |
 | joined_at            | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 입장 시각                                        |
 | leaved_at            | TIMESTAMP |          |                   | 퇴장 시각                                        |
+| created_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 시각             |
+| updated_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 시각             |
 
 ### 반정규화 목적
 
@@ -806,8 +807,8 @@
 | chat_room_id | BIGINT       | NOT NULL |                   | FK(chat_room), 채팅방 ID |
 | content      | VARCHAR(500) | NOT NULL |                   | 메시지 내용              |
 | is_deleted   | BOOLEAN      | NOT NULL |                   | 삭제 여부                |
-| send_at      | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 전송 시각                |
-| updated_at   | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 시각                |
+| created_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 시각             |
+| updated_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 시각             |
 | deleted_at   | TIMESTAMP    |          |                   | 삭제 시각                |
 
 ### 인덱스 전략
