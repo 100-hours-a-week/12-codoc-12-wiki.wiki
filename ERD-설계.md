@@ -82,6 +82,8 @@
 | user_id     | BIGINT       | NOT NLL  |        | FK(user)       |
 | token_value | VARCHAR(255) | NOT NULL |        | 토큰 정보      |
 | expires_at  | TIMESTAMP    | NOT NULL |        | 토큰 만료 시간 |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| update_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 **리프레시 토큰의 서버 측 저장**
 
