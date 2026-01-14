@@ -493,6 +493,10 @@ WAS --> AI_EXT
 AI_EXT --> MQ
 ```
 
+<img width="851" height="1292" alt="초안 prod 기준 설계 drawio" src="https://github.com/user-attachments/assets/9396e784-097f-4387-8ca5-141cf2d266ad" />
+
+
+
 ---
 
 ## 2.3 이미지 빌드 및 배포 흐름
