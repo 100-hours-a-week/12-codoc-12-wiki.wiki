@@ -604,14 +604,13 @@
 | 이름       | 타입      | 제약조건 | 기본값            | 설명                |
 | ---------- | --------- | -------- | ----------------- | ------------------- |
 | id         | BIGINT    | NOT NULL |                   | PK                  |
-| season_id  | BIGINT    | NOT NULL |                   | 시즌(주차) 정보     |
 | user_id    | BIGINT    | NOT NULL |                   | FK(user)            |
 | group_id   | BIGINT    | NOT NULL |                   | FK(group) 소속 그룹 |
 | weekly_exp | BIGINT    | NOT NULL | 0                 | 주간 경험치 획득량  |
-| updated_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |                     |
-| created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |                     |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
-- UNIQUE(season_id, user_id) .
+- UNIQUE(user_id) .
 - 주간 시작 시점 전체 활성 유저의 league_id 정보를 토대로 그룹을 배정하고 리더보드 테이블에 insert.
 - weekly_exp : 유저의 이번주 획득 exp를 트래킹 해서 저장. 메인페이지에서 노출.
 - weekly_exp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 경험치를 획득한 시간이 된다.
@@ -621,92 +620,53 @@
 
 ### 인덱스
 
-1. (season_id, user_id)
+1. UNIQUE(user_id)
    - 스냅샷 생성을 위해 이번 시즌(주차) 모든 참여자 정보를 조회.
    - 유저의 주간 획득 경험치량을 조회, 업데이트
+   - 유저의 group_id 조회
 
-<h2>snapshot table 공통 사항</h2>
 
-- updated_at은 snapshot 시점의 원본 리더보드 updated_at. 스냅샷 테이블은 INSERT only.
-- snapshot의 weekly_exp는 스냅샷 시점의 weekly_exp 이므로 메인페이지에서 보여주는 weekly_exp는 원본 리더보드에서 조회해야함.
-- PK(snapshot_id, user_id) 복합키 사용 : 테이블에 INSERT/SELECT 이외의 커리가 사용되지 않으며 스냅샷을 참조하는 테이블이 존재하지 않음.
-- 주기적으로(1시간) 원본 리더보드에서 `season_id is current_season_id` 인 row를 조회, DENSE_RANK 를 통해 순위를 붙여 스냅샷 테이블에 INSERT.
+<h2>leaderboard_snapshot 테이블</h2>
+
+| 이름         | 타입      | 제약조건 | 기본값            | 설명                         |
+| ------------ | --------- | -------- | ----------------- | ---------------------------- |
+| snapshot_id  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점             |
+| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID             |
+| season_id | BIGINT | NOT NULL | | |
+| group_id | BIGINT | NOT NULL | | |
+| weekly_exp | INT | NOT NULL | | |
+| global_rank | BIGINT | NOT NULL | | |
+| league_rank | INT | NOT NULL | | |
+| group_rank | INT | NOT NULL | | |
+| created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시 |
+
+
+- snapshot의 weekly_exp는 스냅샷 시점의 weekly_exp.
+- 주기적으로(1시간) 원본 리더보드의 모든 데이터를 DENSE_RANK를 통해 전체, 리그, 그룹 순위를 붙여 스냅샷 테이블에 INSERT.
 - 순위 정렬 기준은 `weekly_exp DESC, updated_at ASC, user_id ASC`
 - 리더보드 조회를 위해 인덱스에 `weekly_exp`를 추가해서 커버링 인덱스 활용.
 - ~~스냅샷 테이블에는 FK를 걸지 않음 : INSERT 속도가 빨라짐, 테이블 크기가 커질 경우 파티셔닝 하기 용이함.~~
 - 쓰기 보다 읽기가 많은 테이블이며 순위표 조회시 user_id를 통해 user.nickname 을 가져와야 하기 때문에 FK를 걸어줌.
 - 테이블 크기가 커지는 것의 근복적인 원인이 지나치게 많은 데이터기 대문에 파티셔닝이 아닌 비즈니스 로직 레벨에서 해결.
-<details>
-<summary>스냅샷 저장 범위</summary>
-</details>
-
-<h2>global_leaderboard_snapshot 테이블</h2>
-
-| 이름         | 타입      | 제약조건 | 기본값            | 설명                         |
-| ------------ | --------- | -------- | ----------------- | ---------------------------- |
-| snapshot_id  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점             |
-| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID             |
-| weekly_exp   | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치     |
-| updated_at   | TIMESTAMP | NOT NULL |                   |  원본 leaderboard.updated_at |
-| place_global | BIGINT    | NOT NULL |                   |  전체 순위                   |
-
-### 초기화
-
-- 전체 유저에 대해 rank 해서 place_global 을 채움.
+- 주간 종료시 리더보드 스냅샷의 group_rank와 league_id 바탕으로 각 유저의 userDB의 league_id 업데이트.
+- snapshot의 league_id 에는 FK 없음.
 
 ### 인덱스
 
-1. (snapshot_id, place_global, weekly_exp)
-
-<h2>league_leaderboard_snapshot 테이블</h2>
-
-| 이름         | 타입      | 제약조건 | 기본값            | 설명                         |
-| ------------ | --------- | -------- | ----------------- | ---------------------------- |
-| snapshot_id  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점             |
-| user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID             |
-| league_id    | BIGINT    | NOT NULL |                   |  소속 리그                   |
-| weekly_exp   | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치     |
-| updated_at   | TIMESTAMP | NOT NULL |                   |  원본 leaderboard.updated_at |
-| place_league | BIGINT    | NOT NULL |                   |  리그 순위                   |
-
-### 초기화
-
-- 각 league 에 대해 `league_id is target_league_id` rank 해서 place_league 을 채움.
-
-### 인덱스
-
-1. (snapshot_id, league_id, place_league, weekly_exp)
-
-<h2>group_leaderboard_snapshot 테이블</h2>
-
-| 이름        | 타입      | 제약조건 | 기본값            | 설명                        |
-| ----------- | --------- | -------- | ----------------- | --------------------------- |
-| snapshot_id | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |  PK. 스냅샷 시점            |
-| user_id     | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID            |
-| group_id    | BIGINT    | NOT NULL |                   | 소속 그룹                   |
-| weekly_exp  | BIGINT    | NOT NULL |                   |  스냅샷 시점 주간 경험치    |
-| updated_at  | TIMESTAMP | NOT NULL |                   | 원본 leaderboard.updated_at |
-| place_group | BIGINT    | NOT NULL |                   |  그룹 순위                  |
-
-- 주간 종료시 그룹 리더보드 스냅샷 결과를 바탕으로 각 유저의 userDB의 league_id 업데이트.
-
-### 초기화
-
-- 각 group 에 대해 `group_id is target_group_id` rank 해서 place_group 을 채움.
-
-### 인덱스
-
-1. (snapshot_id, group_id, place_group, weekly_exp)
+1. (snapshot_id, global_rank, weekly_exp)
+2. (snapshot_id, league_id, league_rank, weekly_exp)
+3. (snapshot_id, group_id, group_rank, weekly_exp)
 
 <h2>season 테이블</h2>
 
-<p>시즌(주차) 정보 테이블</p>
+<p>리그 시즌(주차) 정보 테이블</p>
 
 | 이름      | 타입      | 제약조건 | 기본값                  | 설명           |
 | --------- | --------- | -------- | ----------------------- | -------------- |
 | id        | BIGINT    | NOT NULL |                         | PK             |
 | starts_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP       | 주차 시작 시간 |
 | ends_at   | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP+1WEEK | 주차 종료 시간 |
+| created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시 |
 
 <h2>league 테이블</h2>
 
@@ -716,10 +676,15 @@
 | ---- | ----------- | -------- | ------ | ---------- |
 | id   | BIGINT      | NOT NULL |        | PK         |
 | name | VARCHAR(20) | NOT NULL |        | 리그 명칭  |
+| logo_url | VARCHAR(500) | NOT NULL | | 리그 아이콘 이미지 URL |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
+
 
 ### 리그를 enum이 아닌 테이블로 관리하는 이유
 
 - 추후 리그의 명칭, 단계 수 등의 개편이 있을 수 있음.
+
 
 <h2>group 테이블</h2>
 
@@ -736,21 +701,20 @@
 
 <h2>leaderboard_snapshot_run 테이블</h2>
 
-<p>리더보드 스냅샷 헤더 (FK 없음)</p>
+<p>리더보드 스냅샷의 생성 시간 기준으로 고유 번호를 붙힘</p>
 
 | 이름        | 타입      | 제약조건 | 기본값            | 설명               |
 | ----------- | --------- | -------- | ----------------- | ------------------ |
 | id          | BIGINT    | NOT NULL |                   | PK                 |
-| season_id   | BIGINT    | NOT NULL |                   |
 | snapshot_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | snapshot 생성 시간 |
 
 ### 인덱스
 
-1. (season_id, snapshot_at) : 히스토리 관리
+1. (snapshot_at) : 히스토리 관리
 
 <h3>snapshot_at을 사용하지 않고 테이블로 분리한 이유</h3>
 
-- 3종의 스냅샷의 동일 시점을 보장
+- 스냅샷의 동일 시점을 보장
 - 시간 정보는 정밀도, 타임존, 표현 형식 등의 이슈로 PK로 쓰기 적합하지 않음.
 - 필요시 leaderboard_snapshot_run 테이블에 재시도 로직을 위한 status 컬럼이나 로깅을 위한 row_count 등의 기록 컬럼을 추가하고 아카이빙 할 수 있음.
 
