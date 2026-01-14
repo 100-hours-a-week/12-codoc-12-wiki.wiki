@@ -357,6 +357,18 @@
   - 요약 카드에만 종속된 정적 데이터
   - JOIN 제거 및 조회 단순화를 위해 JSON 선택
 
+## **summary_card_tag_template 테이블**
+
+<p>문제 요약 카드의 각 문단의 질문 유형</p>
+
+| 이름         | 타입      | 제약조건 | 기본값            | 설명                 |
+| ------------ | --------- | -------- | ----------------- | -------------------- |
+| id           | BIGINT    | NOT NULL |                   | PK                   |
+| name | VARCHAR(100)   | NOT NULL |                   | |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
+
+- 유형 정보는 요약 카드의 choice JSON에 저장.
 
 ## **popular_problem 테이블 ☑️**
 
