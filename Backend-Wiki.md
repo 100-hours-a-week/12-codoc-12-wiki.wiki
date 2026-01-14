@@ -123,7 +123,7 @@ deploy |
 <br />
 
 ## API
-[API 명세서 Google Sheet](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009)
+[API 설계](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-%E2%80%90-API-%EC%84%A4%EA%B3%84)
 
 <br />
 
