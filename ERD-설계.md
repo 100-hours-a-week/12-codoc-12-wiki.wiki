@@ -357,14 +357,6 @@
   - 요약 카드에만 종속된 정적 데이터
   - JOIN 제거 및 조회 단순화를 위해 JSON 선택
 
-## **summary_card_tag_template 테이블 ☑️**
-
-요약 카드 문항 태그를 저장하는 테이블
-
-| 이름 | 타입         | 제약조건 | 기본값 | 설명                     |
-| ---- | ------------ | -------- | ------ | ------------------------ |
-| id   | BIGINT       | NOT NULL |        | PK                       |
-| name | VARCHAR(100) | NOT NULL |        | 요약 카드 문항 태그 이름 |
 
 ## **popular_problem 테이블 ☑️**
 
@@ -426,7 +418,8 @@
 | user_id    | BIGINT       | NOT NULL |                   | FK(user), 생성한 사용자 ID |
 | title      | VARCHAR(255) | NOT NULL |                   | 문제 제목                  |
 | content    | JSON         | NOT NULL |                   | 문제 본문                  |
-| created_at | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성일                     |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ## **custom_quiz 테이블 ☑️**
 
@@ -439,6 +432,8 @@
 | question          | VARCHAR(255) | NOT NULL |        | 퀴즈 질문                          |
 | choice            | JSON         | NOT NULL |        | 객관식 선지                        |
 | sequence          | INT          | NOT NULL |        | 문제 내 퀴즈 순서                  |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ## **custom_summary_card 테이블 ☑️**
 
@@ -448,14 +443,17 @@
 | ----------------- | ------ | -------- | ------ | ---------------------------------- |
 | id                | BIGINT | NOT NULL |        | PK                                 |
 | custom_problem_id | BIGINT | NOT NULL |        | FK(custom_problem), 생성된 문제 ID |
-| content           | JSON   | NOT NULL |        | 요약 카드 선지                     |
+| choice | JSON | NOT NULL | | 선지 | 
+| answer | JSON | NOT NULL | | 답지 |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
-## **recommended_problem_queue 테이블**
+## **recommended_problem 테이블**
 
-사용자에게 제공할 AI 추천 문제 대기 테이블
+사용자에게 제공할 AI 추천 문제 테이블
 
-- 사용자별 미해결 추천 문제가 1개 이하로 남았을 때 AI API에 새로 5문제를 요청
-- 갱신 주기 (매일 새벽) 마다 각 활성 사용자에 대해 `current_recommended_problem` 테이블로 한 문제를 내려준 뒤 모든 문제를 is_done=TRUE 처리하고 활성 이용자에 대해 5문제를 뽑아온다.
+- 매일 새벽 기존 추천 문제들을 is_done 처리하고 AI API에 새로 문제를 요청.
+- 사용자별 미해결 추천 문제가 1개 이하로 남았을 때 AI API에 새로 5문제를 요청.
 
 | 이름           | 타입      | 제약조건 | 기본값            | 설명                           |
 | -------------- | --------- | -------- | ----------------- | ------------------------------ |
@@ -464,35 +462,18 @@
 | problem_id     | BIGINT    | NOT NULL |                   | FK(problem), 추천 대상 문제 ID |
 | recommended_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 추천 시각                      |
 | is_done        | BOOLEAN   | NOT NULL | FALSE             | 해결 또는 기간 만료시 TRUE     |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ### **인덱스 전략**
 
 1. (`user_id`, `is_done`)
    1. 사용자별 미해결 문제를 조회할 때 사용
 
-## **current_recommended_problem 테이블**
-
-현재 사용자에게 제공되는 AI 추천 문제
-
--
-- 사용자가 문제를 해결 할 때마다 해당 사용자의 추천 문제인지를 확인하고 추천 문제가 맞다면 대기 테이블로 부터 새로 받아 update 한다.
-- 갱신 주기 마다 대기 테이블의 문제로 update 한다.
-
-| 이름       | 타입      | 제약조건         | 기본값            | 설명 |
-| ---------- | --------- | ---------------- | ----------------- | ---- |
-| id         | BIGINT    | NOT NULL         |                   | PK   |
-| user_id    | BIGINT    | NOT NULL, UNIQUE |                   | FK   |
-| problem_id | BIGINT    | NOT NULL         |                   | FK   |
-| updated_at | TIMESTAMP | NOT NULL         | CURRENT_TIMESTAMP |      |
-
-### UNIQUE 제약
-
-1. (`user_id`)
-   1. 사용자당 현재 추천 문제는 1개로 유지
 
 ## **problem_submit_history 테이블**
 
-사용자의 문제 제출 이력을 저장하는 테이블
+<p>사용자의 문제 제출 이력을 저장하는 테이블</p>
 
 | 이름         | 타입        | 제약조건 | 기본값            | 설명                        |
 | ------------ | ----------- | -------- | ----------------- | --------------------------- |
@@ -500,11 +481,11 @@
 | user_id      | BIGINT      | NOT NULL |                   | FK(user), 제출한 사용자 ID  |
 | problem_id   | BIGINT      | NOT NULL |                   | FK(problem), 문제 ID        |
 | result       | VARCHAR(20) | NOT NULL |                   | 제출 결과 (PASSED, FAILED), |
-| submitted_at | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                   |
+| created_at | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                   |
 
 ### 인덱스 전략
 
-1. (`user_id`, `result`, `submitted_at`)
+1. (`user_id`, `result`, `created_at`)
    1. 사용자가 맞춘 문제, 틀린 문제를 조회할 때 사용
 
 ## **quiz_submit_history 테이블**
@@ -517,7 +498,7 @@
 | user_id      | BIGINT      | NOT NULL |                   | FK(user), 제출한 사용자 ID  |
 | quiz_id      | BIGINT      | NOT NULL |                   | FK(quiz), 퀴즈 ID           |
 | result       | VARCHAR(20) | NOT NULL |                   | 제출 결과 (PASSED, FAILED), |
-| submitted_at | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                   |
+| created_at | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                   |
 
 ## **summary_card_submit_history 테이블**
 
@@ -530,7 +511,7 @@
 | summary_card_id              | BIGINT      | NOT NULL |                   | FK(summary_card), 요약 카드 ID                        |
 | summary_card_tag_template_id | BIGINT      | NOT NULL |                   | FK(summary_card_tag_template), 요약 카드 문항 유형 ID |
 | result                       | VARCHAR(20) | NOT NULL |                   | 제출 결과 (PASSED, FAILED),                           |
-| submitted_at                 | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                                             |
+| created_at                 | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                                             |
 
 ## **problem_view_history 테이블**
 
