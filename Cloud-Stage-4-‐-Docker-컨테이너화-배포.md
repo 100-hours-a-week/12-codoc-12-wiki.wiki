@@ -196,7 +196,8 @@
 ### 3.1.1 트래픽 진입 및 프론트 서빙
 - 사용자 → **Route 53**
 - 정적 프론트(React) → **CloudFront → S3**
-  - 프론트는 백엔드 장애와 분리되어 서비스 접근 경로가 유지됨
+  - CloudFront에서 ACM 인증서로 HTTPS 표준 적용
+  - S3를 프라이빗으로 유지하고, CloudFront만 접근 허용
 
 ### 3.1.2 AWS(VPC) 네트워크/애플리케이션/데이터 계층
 - **Internet Gateway**를 통해 외부 트래픽이 VPC로 유입
