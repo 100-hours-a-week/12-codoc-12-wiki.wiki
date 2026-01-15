@@ -197,7 +197,7 @@
 
 
 ### 3.1 전체 시스템 구조 개요
-<img width="1182" height="800" alt="초안2 drawio" src="https://github.com/user-attachments/assets/746feba8-e4bd-4231-ab7b-e57606319624" />
+<img width=100% alt="초안2 drawio" src="https://github.com/user-attachments/assets/746feba8-e4bd-4231-ab7b-e57606319624" />
 
 ### 3.1.1 트래픽 진입 및 프론트 서빙
 - 사용자 → **Route 53**
