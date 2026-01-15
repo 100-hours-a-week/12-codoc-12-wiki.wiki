@@ -15,6 +15,7 @@
 ### 💻 [Backend](https://github.com/100-hours-a-week/12-codoc-12-be)
 - [Backend ‐ ERD 설계](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/ERD-%EC%84%A4%EA%B3%84)
 - [Backend - API 설계](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-%E2%80%90-API-%EC%84%A4%EA%B3%84)
+- [Backend - 기술 검토 및 선정](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-%E2%80%90-%EA%B8%B0%EC%88%A0-%EA%B2%80%ED%86%A0-%EB%B0%8F-%EC%84%A0%EC%A0%95)
 
 ---
 
