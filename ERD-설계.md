@@ -153,10 +153,9 @@
 | requirements | JSON                                        | NOT NULL |                   | 퀘스트 완료 조건                                       |
 | reward       | INT                                         | NOT NULL |                   | 보상이 복합적으로 구성되는 경우 추후 테이블 분리 가능. |
 | type         | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL | ‘NONE’            | 퀘스트 유형                                            |
+| duration     | INT                                         | NOT NULL |                   | 퀘스트 수행 기간                                       |
 | created_at   | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
 | updated_at    | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                                                        |
-| is_deleted   | BOOLEAN                                     | NOT NULL | FALSE             |                                                        |
-| duration     | INT                                         | NOT NULL |                   | 퀘스트 수행 기간                                       |
 
 ### 인덱스
 
