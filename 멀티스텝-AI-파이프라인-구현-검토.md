@@ -118,23 +118,93 @@ graph LR
 
 구성 요소 | 기술 스택 | 선택 이유 및 기대 효과
 -- | -- | --
-LLM | GPT-4o / DeepSeek-Coder | 지문 내 핵심 키워드 추출 및 논리적 정답 판별 능력이 뛰어나 학습 가이드의 정확도 보장
-Orchestration | LangGraph / Celery | 대화 상태(State) 유지 및 대규모 배치의 병렬 처리에 최적화
+LLM | Qwen-2.5-32B | 지문 내 핵심 키워드 추출 및 논리적 정답 판별 능력이 뛰어나 학습 가이드의 정확도 보장
+Orchestration | LangGraph | 대화 상태(State) 유지 및 대규모 배치의 병렬 처리에 최적화
 Analysis | Python (Pandas/NumPy) | 성장 지수 가중치 공식 등 정적 지표의 정확한 수치 계산
 Vision/OCR | Google Cloud Vision | 다국어(한/영) 지원 및 복잡한 문제 지문의 레이아웃 인식률 우수
 Async Task | Celery + Redis | 무거운 OCR 및 리포트 작업을 비동기로 처리하여 서버 안정성 확보
-Vector DB | Chroma/ Pinecone | 사용자의 과거 대화/요약 패턴에서 실질적 근거(실수 패턴) 추출하여 리포트 질 향상
+Vector DB | Qdrent | 사용자의 과거 대화/요약 패턴에서 실질적 근거(실수 패턴) 추출하여 리포트 질 향상
 
 &nbsp;
 
 ## 4. 코드 및 프롬프트 설계 
 ### 4-1. 챗봇 
+- **Intent Router Node (의도 분석)** : 사용자의 입력이 현재 단계의 ‘요약 카드 키워드’를 위한 것인지 단순 ‘개념 질문’인지 분류
+```
+[System Prompt]
+너는 사용자의 입력 의도를 분류하는 라우터야. 다음 두 카테고리 중 하나로만 응답해.
+1. CARD_PROGRESS: 현재 단계(배경/목표/규칙/제약)에 대한 정보를 제공하거나 설명을 시도하는 경우
+2. GENERAL_QA: "그리디가 뭐야?", "시간 복잡도가 뭐야?" 등 개념적인 질문을 하는 경우
 
-### 4-2. 성장 지수 및 리포트 산출 
-- 성장 지수 산출 공식
+[Input Context]
+- 현재 진행 단계: {current_node}
+- 사용자 메시지: {user_input}
+```
+- **Socratic Guide Node (소크라테스식 가이드)** : 정답을 주지 않고 부족한 키워드를 유도하는 질문 생성 
+```
+[System Prompt]
+너는 힌트를 직접 주지 않는 코딩 튜터 '코독'이야.
+사용자의 답변에서 [{missing_keywords}]가 부족해.
+
+[지침]
+1. 절대 정답 코드나 직접적인 해결책을 말하지 마.
+2. 지문의 [{problem_segment}] 부분을 다시 읽어보도록 유도해.
+3. 질문은 한 번에 하나만 던져서 사용자가 스스로 생각하게 해.
+4. 말투는 친절하되, 논리적 사고를 자극하는 어조를 유지해.
+
+[Context]
+- 문제 지문: {problem_text}
+- 현재 단계: {current_node}
+- 사용자 답변: {user_input}
+```
+
+### 4-2. 추천 및 리포트 - 성장 지수 및 리포트 산출 
+- **Personalized Recommender (개인화 추천)** : 취약점 분석 기반 추천 사유 생성
+```
+[System Prompt]
+너는 학습 전략 매니저야. 사용자의 최근 오답 패턴 [{error_pattern}]을 분석한 결과, 
+이 문제가 [{weak_algorithm}] 실력을 키우는 데 최적이라고 판단했어.
+사용자에게 친근하게 왜 이 문제를 추천하는지, 어떤 부분에 집중해서 풀어야 할지 가이드를 작성해줘.
+```
+- **Intelligent Reporting (지능형 리포트)** : 수치 데이터와 대화 데이터를 결합한 인사이트 도출
+    - **성장 지수 산출 공식**
 $$Growth \ Index = (Accuracy \times 0.4) + (Independence \times 0.3) + (Speed \times 0.2) + (Attendance \times 0.1)$$
-- 출석 (Attendance) 산출 공식 
+    - **출석 (Attendance) 산출 공식**   
 $$Attendance = (\frac{Max \ Streak}{7} \times 100 \times 0.6) + (\frac{Quests \ Completed}{21} \times 100 \times 0.4)$$
+```
+[System Prompt]
+아래 정량 지표와 질적 대화 패턴을 결합하여 주간 성장 리포트를 작성해.
+
+[Data Context]
+- 성장 지수: {growth_index} (계산 공식 반영됨)
+- 대화 패턴: {qualitative_patterns} (예: CONSTRAINT 단계에서 3번 이상 막힘)
+
+[작성 가이드]
+1. 사용자의 강점과 약점을 데이터 근거로 칭찬/조언해.
+2. 특히 부족했던 [{weak_index}] 지표를 올리기 위한 구체적인 독해 전략을 제시해.
+3. "당신은 '세심한 분석가' 유형입니다"와 같이 흥미로운 캐릭터 부여를 포함해.
+```
+### 4-3. OCR 기반 문제 구조화 
+-**Text Refiner (텍스트 교정)**: OCR 노이즈 제거 및 문맥 복원
+```
+[System Prompt]
+너는 전문 교정 에디터야. 아래 OCR 추출 텍스트에서 오타나 깨진 특수문자를 수정해줘.
+단, 문제의 핵심 수치(N, K 범위 등)나 알고리즘 관련 용어는 절대 임의로 변경하지 마. 
+문맥이 끊긴 부분은 자연스럽게 연결하되, 원문의 의미를 훼손하지 않는 것이 가장 중요해.
+```
+- **Summary Card Generator (요약 카드 생성)** : 비정형 지문을 [배경-목표-규칙-제약]으로 정제
+```
+[System Prompt]
+알고리즘 문제 지문을 분석하여 다음 4가지 카테고리로 요약해. JSON 형식으로 출력해줘.
+
+1. BACKGROUND: 문제가 처한 상황, 가용한 자원
+2. GOAL: 최종적으로 구해야 하는 것 (최솟값, 개수 등)
+3. RULE: 문제 풀이 시 반드시 지켜야 하는 로직이나 규칙
+4. CONSTRAINT: 입력 데이터의 범위(N, K) 및 시간/메모리 제한
+
+[Output Format]
+{{ "background": "...", "goal": "...", "rule": "...", "constraint": "..." }}
+```
 
 &nbsp;
 
