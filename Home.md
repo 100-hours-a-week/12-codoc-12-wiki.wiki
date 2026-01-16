@@ -160,8 +160,8 @@
 | 분류 | 기술 |
 |------|------|
 | Frontend | React, JavaScript |
-| Backend | Spring Boot |
-| DB | mysql, Vector DB(Chroma DB or Qdrant) | 
+| Backend | Java, Spring Boot |
+| DB | MySQL, Vector DB(Chroma DB or Qdrant) | 
 | DevOps | AWS, Docker, GitHub Actions |
 | AI | RAG, LangGraph, FastAPI |
 
