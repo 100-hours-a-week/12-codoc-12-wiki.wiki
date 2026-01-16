@@ -174,7 +174,7 @@
 | id         | BIGINT                                      | NOT NULL |                   | PK               |
 | user_id    | BIGINT                                      | NOT NULL |                   | FK               |
 | quest_id   | BIGINT                                      | NOT NULL |                   | FK               |
-| status     | ENUM('IN_PROGRESS', 'COMPLETED', 'CLAIMED', 'EXPIRED') | NOT NULL |                   | 퀘스트 진행 상태 |
+| status     | ENUM('IN_PROGRESS', 'COMPLETED', 'CLAIMED') | NOT NULL |                   | 퀘스트 진행 상태 |
 | expires_at | TIMESTAMP                                   | NOT NULL |                   |                  |
 | created_at | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                  |
 
