@@ -413,7 +413,7 @@ AI 추론 서버는 GCP 기반 외부 인프라를 활용하지만, 해당 서�
 1. Backend (SpringBoot)
 
 ```
-FROM eclipse-temurin:17-jre-jammy
+FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
 # 3. CI에서 빌드된 JAR 파일을 바로 복사
