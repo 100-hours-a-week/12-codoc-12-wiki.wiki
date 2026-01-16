@@ -25,23 +25,40 @@
 사용자의 답변을 실시간으로 분석하여 정답을 직접 주지 않고 단계별로 사고를 유도하는 핵심 로직
 ```mermaid
 graph LR
-    Start([사용자 입력 수신]) --> Analysis[1. Intent Analysis Node<br/>현재 단계 및 입력 분석]
-    Analysis --> Verify{2. Keyword Validator<br/>필수 키워드 체크}
+    %% 시작점
+    Start((사용자 입력)) --> State[State: 대화 이력 +<br/>현재 단계 + 카드 정보]
     
-    Verify -- "키워드 일부 누락" --> Guide[3. Socratic Guide Node<br/>정답 미노출/유도 질문]
-    Verify -- "필수 키워드 충족" --> Transition[4. Stage Transition Node<br/>칭찬 및 단계 전이]
+    %% 1단계: 의도 분석 및 라우팅
+    State --> Router{1. Intent Router}
     
-    Guide --> Response([AI 응답 반환])
-    Transition --> Response
+    %% 2단계: 분기 처리 (카드 진행 vs 일반 질문)
+    Router -- "카드 단계 진행" --> Validator[2. Semantic Validator]
+    Router -- "일반/돌발 질문" --> Assistant[3. General Assistant]
     
-    Response --> CheckEnd{모든 단계 완료?}
-    CheckEnd -- "No" --> UserNext([다음 입력 대기])
-    CheckEnd -- "Yes" --> Finish([요약 카드로 이동 및 종료])
+    %% 3단계: 검증 및 가이드 생성
+    Validator -- "키워드 충족" --> Manager[4. Stage Manager]
+    Validator -- "키워드 부족" --> Socratic[5. Socratic Guider]
+    
+    %% 4단계: 응답 생성 및 상태 업데이트
+    Manager --> Generator[6. AI Response 생성]
+    Socratic --> Generator
+    Assistant --> Generator
+    
+    %% 5단계: 다음 액션 결정
+    Generator --> Next{모든 카드<br/>완료?}
+    Next -- "No" --> UserNext((다음 입력 대기))
+    Next -- "Yes" --> Finish([최종 요약 카드 출력])
 ```
-- `1단계 (Analysis Node)` : 사용자가 현재 어떤 단계에 있는지 확인하고 입력된 텍스트를 정형화함 (입력된 텍스트를 분석 가능한 형태의 토큰으로 정형화)
-- `2단계 (Verification Node)` : DB의 answer_guides 내 필수 키워드와 사용자의 입력을 대조하여 단순 일치가 아닌 의미적 유사도를 판별하여 핵심 개념 파악 여부를 판단
-- `3단계 (Guide Node)` : 키워드가 부족할 경우 부족한 부분을 스스로 발견할 수 있도록 지문의 특정 단락을 재확인시키는 소크라테스식 가이드를 생성
-- `4단계 (Transition Node)` : 모든 조건을 충족하면 긍정적인 피드백과 함께 current_node를 다음 단계로 전이시켜 대화의 맥락을 업데이트 함
+1. **1단계 (Intent Router Node)** : 사용자의 입력을 분석하여 두 갈래로 나눔
+    - **A: 카드 진행** (현재 단계에 맞는 답변인가?)
+    - **B: 일반 질문** (”그리디가 뭐예요?” 같은 개념 질문인가?)
+2. **2단계 (Semantic Validator Node):**
+    - 카드 진행일 경우, DB의 필수 키워드와 의미적 유사도(Semantic Similarity)를 대조
+3. **3단계 (Socratic/General Helper Node):**
+    - **상황 A (키워드 부족):** 부족한 부분을 짚어주는 소크라테스식 유도 질문 생성
+    - **상황 B (일반 질문):** 개념에 대해 친절히 설명한 후, 다시 "자, 이제 원래 단계로 돌아가 볼까요?"라고 유도
+4. **4단계 (State/Stage Manager Node):**
+    - 조건 충족 시 current_node를 업데이트하고, 요약 카드의 해당 섹션을 '완료' 상태로 저장
 
 &nbsp;
 
