@@ -175,7 +175,6 @@
 | user_id    | BIGINT                                      | NOT NULL |                   | FK               |
 | quest_id   | BIGINT                                      | NOT NULL |                   | FK               |
 | status     | ENUM('IN_PROGRESS', 'COMPLETED', 'CLAIMED', 'EXPIRED') | NOT NULL |                   | 퀘스트 진행 상태 |
-| type       | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL |                   | 퀘스트 유형      |
 | expires_at | TIMESTAMP                                   | NOT NULL |                   |                  |
 | created_at | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                  |
 
