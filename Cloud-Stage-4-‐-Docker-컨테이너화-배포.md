@@ -548,18 +548,31 @@ AI 추론 서버는 GCP 기반 외부 인프라를 활용하지만, 해당 서�
 1. Backend (SpringBoot)
 
 ```
+# 1. Build & Test Stage (CI)
+FROM eclipse-temurin:21-jdk-jammy AS builder
+WORKDIR /app
+
+COPY gradlew .
+COPY gradle gradle
+COPY build.gradle settings.gradle ./
+
+RUN chmod +x gradlew
+RUN ./gradlew dependencies --no-daemon || true
+
+COPY src src
+
+RUN ./gradlew clean test build --no-daemon
+
+
+# 2. Runtime Stage
 FROM eclipse-temurin:21-jre-jammy
 WORKDIR /app
 
-# 3. CI에서 빌드된 JAR 파일을 바로 복사
-COPY app.jar app.jar
+COPY --from=builder /app/build/libs/*.jar app.jar
 
-# 4. 보안 및 실행 설정
-# 보안을 위해 nobody 유저 사용
 USER nobody
-
-# urandom을 사용해 서버 시작 속도를 단축
 ENTRYPOINT ["java", "-jar", "app.jar"]
+
 ```
 
 1. AI Server (Fast API) 단일 스테이지
