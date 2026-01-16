@@ -47,3 +47,7 @@
 - [Daily‐Scrum](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Daily%E2%80%90Scrum%E2%80%90Template)
 - [Review](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Review%E2%80%90Template)
 - [Retrospective](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Retrospective%E2%80%90Template)
+
+---
+### 회고
+- 기획 및 설계 회고
