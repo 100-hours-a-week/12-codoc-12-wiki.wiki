@@ -177,7 +177,6 @@
 | status     | ENUM('IN_PROGRESS', 'COMPLETED', 'CLAIMED', 'EXPIRED') | NOT NULL |                   | 퀘스트 진행 상태 |
 | type       | ENUM('NONE', 'DAILY', 'WEEKLY', 'SURPRISE') | NOT NULL |                   | 퀘스트 유형      |
 | expires_at | TIMESTAMP                                   | NOT NULL |                   |                  |
-| is_expired | BOOLEAN                                     | NOT NULL | FALSE             |                  |
 | created_at | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                  |
 
 - 각 유저에게 발급된 퀘스트.
