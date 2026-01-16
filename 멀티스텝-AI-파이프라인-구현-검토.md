@@ -123,7 +123,7 @@ Orchestration | LangGraph | 대화 상태(State) 유지 및 대규모 배치의 
 Analysis | Python (Pandas/NumPy) | 성장 지수 가중치 공식 등 정적 지표의 정확한 수치 계산
 Vision/OCR | Google Cloud Vision | 다국어(한/영) 지원 및 복잡한 문제 지문의 레이아웃 인식률 우수
 Async Task | Celery + Redis | 무거운 OCR 및 리포트 작업을 비동기로 처리하여 서버 안정성 확보
-Vector DB | Qdrent | 사용자의 과거 대화/요약 패턴에서 실질적 근거(실수 패턴) 추출하여 리포트 질 향상
+Vector DB | Qdrant | 사용자의 과거 대화/요약 패턴에서 실질적 근거(실수 패턴) 추출하여 리포트 질 향상
 
 &nbsp;
 
