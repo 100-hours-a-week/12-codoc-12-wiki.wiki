@@ -1,2 +1,2 @@
-- ### [회원 도메인]()
-- ### [문제 도메인 (챗봇 / 커스텀)]()
+### [회원 도메인](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/%5BBE%5D-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99-%E2%80%90-%ED%9A%8C%EC%9B%90-%EB%8F%84%EB%A9%94%EC%9D%B8)
+### [문제 도메인 (챗봇 / 커스텀)](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/%5BBE%5D-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99-%E2%80%90-%EB%AC%B8%EC%A0%9C-%EB%8F%84%EB%A9%94%EC%9D%B8(%EC%B1%97%EB%B4%87,-%EC%BB%A4%EC%8A%A4%ED%85%80))
