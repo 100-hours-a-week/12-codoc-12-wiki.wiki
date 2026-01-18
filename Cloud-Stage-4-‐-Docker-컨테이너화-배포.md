@@ -922,26 +922,6 @@ AI infra | GCP_PROJECT_ID | 사용 안 함 | 사용 안 함 | 사용
 AI infra | GOOGLE_APPLICATION_CREDENTIALS | 사용 안 함 | 사용 안 함 | 사용
 
 
-<!-- notionvc: ea14f12f-6cd6-46b4-b45b-ce0dd6765c18 -->| 구분 | 환경변수 | dev compose | prod-backend compose | prod-ai compose |
-| --- | --- | --- | --- | --- |
-| 공통 | VERSION | 사용 | 사용 | 사용 |
-| 공통 | TZ | 선택 | 사용 | 사용 |
-| Spring | SPRING_PROFILES_ACTIVE | dev | prod | 사용 안 함 |
-| DB | DB_HOST | mysql 컨테이너 | RDS endpoint | 사용 안 함 |
-| DB | DB_PORT | 사용 | 사용 | 사용 안 함 |
-| DB | DB_NAME | 사용 | 사용 | 사용 안 함 |
-| DB | DB_USER | 사용 | 사용 | 사용 안 함 |
-| DB | DB_PASSWORD | 사용 | 사용 | 사용 안 함 |
-| Redis backend | REDIS_HOST | redis-backend 컨테이너 | ElastiCache endpoint | 사용 안 함 |
-| Redis backend | REDIS_PORT | 사용 | 사용 | 사용 안 함 |
-| Redis AI | AI_REDIS_HOST | redis-ai 컨테이너 | 사용 안 함 | GCP Memorystore endpoint |
-| Redis AI | AI_REDIS_PORT | 사용 | 사용 안 함 | 사용 |
-| AI 연동 | AI_BASE_URL | [http://ai:8000/](http://ai:8000/) | https LB 주소 | 사용 안 함 |
-| Vector DB | QDRANT_HOST | qdrant 컨테이너 | 사용 안 함 | Managed Vector DB endpoint |
-| Vector DB | QDRANT_PORT | 사용 | 사용 안 함 | 사용 |
-| AI infra | GCP_PROJECT_ID | 사용 안 함 | 사용 안 함 | 사용 |
-| AI infra | GOOGLE_APPLICATION_CREDENTIALS | 사용 안 함 | 사용 안 함 | 사용 |
-
 ### 3.6.5 배포 전략 선정
 ### 1. 개요
 
