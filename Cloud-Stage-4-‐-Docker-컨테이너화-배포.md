@@ -700,8 +700,10 @@ services:
     ports:
       - "8000:8000"
     environment:
-      REDIS_HOST: redis-ai
+      AI_REDIS_HOST: redis-ai
+      AI_REDIS_PORT: 6379
       QDRANT_HOST: qdrant
+      QDRANT_PORT: 6333    
     depends_on:
       - qdrant
       - redis-ai
