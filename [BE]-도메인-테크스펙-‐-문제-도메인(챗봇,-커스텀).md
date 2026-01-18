@@ -44,17 +44,6 @@
 
 [API 명세 Google Sheet](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009)
 
-- 목차:
-  - [챗봇 메시지 전송 API](https://www.notion.so/2e9433902b6380768607f92e05c87a7d?pvs=21)
-
-  - [챗봇 메시지 목록 조회 API](https://www.notion.so/2e9433902b6380768607f92e05c87a7d?pvs=21)
-  - [챗봇 메시지 중단 API](https://www.notion.so/2e9433902b6380768607f92e05c87a7d?pvs=21)
-  - [커스텀 문제 목록 조회 API](https://www.notion.so/2e9433902b6380768607f92e05c87a7d?pvs=21)
-  - [커스텀 문제 상세 조회 API](https://www.notion.so/2e9433902b6380768607f92e05c87a7d?pvs=21)
-  - [커스텀 문제 생성 API](https://www.notion.so/2e9433902b6380768607f92e05c87a7d?pvs=21)
-  - [커스텀 문제 삭제 API](https://www.notion.so/2e9433902b6380768607f92e05c87a7d?pvs=21)
-
----
 
 ### 챗봇 메시지 전송 API
 
