@@ -1,3 +1,17 @@
+# **배경 (Background)**
+
+- **프로젝트 목표 (Objective):** 사용자에게 코딩테스트 준비에 유의미한 도움이 되는 컨텐츠를 제공하고 학습 히스토리의 관리, 가공을 통해 올바른 학습 방향을 제시한다.
+- **문제 정의 (Problem):**
+    - 사용자의 상태에 대한 고려 없이 단순한 문제의 제공이 반복되면 사용자의 학습 효율성과 동기가 떨어진다.
+- **가설 (Hypothesis):** 기존의 코딩테스트 학습 플랫폼들 관는 차별화된 독해 컨텐츠를 제공하고 사용자의 학습 상태를 트래킹하며 역량 강화에 도움을 줄 수 있는 문제를 지속적으로 추천하면 학습 지속률과 서비스 사용 경험이 향상될 것이다.
+- **관련 자료:**
+    - [[화면 설계서 및 기능 정의서](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/%5BBE%5D-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99-%E2%80%90-%EB%AC%B8%EC%A0%9C-%EB%8F%84%EB%A9%94%EC%9D%B8%28%EB%AC%B8%EC%A0%9C%2C-%ED%80%B4%EC%A6%88%29/%5B%3Chttps://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-%EC%BD%94%EB%8F%85?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0%3E%5D(%3Chttps://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-%EC%BD%94%EB%8F%85?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0%3E))]([https://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-코독?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0](https://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-%EC%BD%94%EB%8F%85?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0))
+
+# **목표가 아닌 것 (Non-goals)**
+
+**이번 프로젝트에서 다루지 않는 내용:**
+
+- **코딩테스트 문제 해결 코드 작성 및 채점 :** 코드 작성과 채점을 제공하는 기존 수많은 플랫폼들이 존재하며 CODOC(코독)은 모바일 환경에서 사용하는 것을 권장하기 때문에 IDE를 이용하는 것은 부적절합니다. 기존 플랫폼들이 집중한 구현/디버깅 능력 대신 독해, 문제 유형 파악 능력을 기르는 것이 서비스의 핵심 가치입니다.
 # **설계 및 기술 자료 (Architecture and Technical Documentation)**
 
 ## **데이터베이스 스키마 (ERD)**
