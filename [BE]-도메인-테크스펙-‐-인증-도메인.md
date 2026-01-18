@@ -27,6 +27,8 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 ## **API 명세 (API Specifications)**
 
+[API 명세 Google Sheet](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009)
+
 - **목차:**
     - 카카오 로그인 API - v1
         - Spring Security와의 연동 및 인증 로직 필요
@@ -40,14 +42,12 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `GET kakao/authorize`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A3:A12)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A3:A12)
 - **구현 상세 :**
     - 서버가 카카오 Authorization URL을 생성해서 **302 Redirect**
     - `state` (CSRF 방어용): 서버에서 난수 생성 후
         - 서명된 쿠키로 저장해두고 콜백에서 검증
 - **API 명세:**
     - `GET kakao/callback`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A3:A12)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A3:A12)
 - **구현 상세 :**
     - 카카오가 리다이렉트로 넘긴 쿼리 파라미터 처리
         - 성공: `code`, `state`
@@ -82,7 +82,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `POST logout`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A13:A15)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A13:A15)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -96,7 +95,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `POST refresh`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A16:A18)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A16:A18)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
