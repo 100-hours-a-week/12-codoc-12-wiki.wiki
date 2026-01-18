@@ -5,7 +5,7 @@
     - 사용자의 상태에 대한 고려 없이 단순한 문제의 제공이 반복되면 사용자의 학습 효율성과 동기가 떨어진다.
 - **가설 (Hypothesis):** 기존의 코딩테스트 학습 플랫폼들 관는 차별화된 독해 컨텐츠를 제공하고 사용자의 학습 상태를 트래킹하며 역량 강화에 도움을 줄 수 있는 문제를 지속적으로 추천하면 학습 지속률과 서비스 사용 경험이 향상될 것이다.
 - **관련 자료:**
-    - [[화면 설계서 및 기능 정의서](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/%5BBE%5D-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99-%E2%80%90-%EB%AC%B8%EC%A0%9C-%EB%8F%84%EB%A9%94%EC%9D%B8%28%EB%AC%B8%EC%A0%9C%2C-%ED%80%B4%EC%A6%88%29/%5B%3Chttps://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-%EC%BD%94%EB%8F%85?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0%3E%5D(%3Chttps://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-%EC%BD%94%EB%8F%85?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0%3E))]([https://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-코독?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0](https://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-%EC%BD%94%EB%8F%85?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0))
+    - [화면 설계서 및 기능 정의서](https://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-코독?node-id=7223-21707&p=f&t=gRdwAUPtAZQq0abD-0)
 
 # **목표가 아닌 것 (Non-goals)**
 
