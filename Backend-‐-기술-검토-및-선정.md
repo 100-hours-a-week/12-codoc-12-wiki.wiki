@@ -9,3 +9,5 @@
 # In-memory DB: Redis
 
 # Message Queue: Kafka
+
+# Batch Processing: Spring Batch
