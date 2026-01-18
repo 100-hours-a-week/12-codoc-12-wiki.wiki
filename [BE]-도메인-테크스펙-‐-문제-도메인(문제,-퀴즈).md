@@ -213,9 +213,7 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
-    - **요청 (Request Body):**
-        
-        퀴즈 문제에 대해 선택한 정답 번호
+    - **요청 (Request Body):** 퀴즈 문제에 대해 선택한 정답 번호
         
     - **처리 로직:**
         1. 요청 데이터 유효성 검증 (문제 ID).
@@ -250,6 +248,7 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
     - **요청 (Request Body):**
+    사용자가 선택한 기습 퀴즈 정답 데이터
     - **처리 로직:**
         1. 기습 퀴즈 정답 데이터를 바탕으로 회원의 제출을 채점.
         2. 정답이 맞았다면 회원의 순위를 기습퀴즈 리더보드에 반영. (제출 시간 순)
