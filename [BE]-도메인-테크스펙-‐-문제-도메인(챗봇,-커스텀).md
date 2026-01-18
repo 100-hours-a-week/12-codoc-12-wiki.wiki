@@ -290,6 +290,7 @@
 ## **기술 스택 (Technology Stack)**
 
 - **Backend:** Java / Spring Boot
+
 - **Database:** MySQL
 - **Cache:** Redis (챗봇 세션 관리)
 - **Infrastructure:** AWS (S3)
@@ -309,8 +310,10 @@
 
 - **문단**:
   - 모든 문제는 아래 네 개의 문단으로 구분된다.
+
   - `BACKGROUND`: 문제의 배경
   - `GOAL`: 문제의 목표
   - `RULE`: 문제의 규칙
   - `CONSTRAINT`: 문제의 제약사항
+
 - **문단 노드**: 문제의 네 문단 중 현재 챗봇과 대화에서 다루고 있는 문단
