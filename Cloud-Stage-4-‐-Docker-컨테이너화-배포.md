@@ -923,6 +923,7 @@ Vector DB | QDRANT_PORT | 사용 | 사용 안 함 | 사용
 AI infra | GCP_PROJECT_ID | 사용 안 함 | 사용 안 함 | 사용
 AI infra | GOOGLE_APPLICATION_CREDENTIALS | 사용 안 함 | 사용 안 함 | 사용
 
+---
 
 ### 3.6.5 배포 전략 선정
 ### 1. 개요
