@@ -660,6 +660,288 @@ CMD ["python", "main.py"]
 ```
 
 
+**3.6.4 서비스별 Docker Compose 상세**
+
+1. dev 환경 (단일 인스턴스, 개발 - QA 환경)
+```yaml
+version: "3.8"
+
+networks:
+  codoc-dev-net:
+
+volumes:
+  mysql_data:
+  app_models:
+  qdrant_data:
+
+services:
+  backend:
+    image: ${REGISTRY_URL}/codoc-backend:${VERSION}
+    container_name: codoc-backend-dev
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      DB_HOST: mysql
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: redis-backend
+      AI_BASE_URL: http://ai:8000
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - codoc-dev-net
+
+  ai:
+    image: ${REGISTRY_URL}/codoc-ai:${VERSION}
+    container_name: codoc-ai-dev
+    ports:
+      - "8000:8000"
+    environment:
+      REDIS_HOST: redis-ai
+      QDRANT_HOST: qdrant
+    depends_on:
+      - qdrant
+      - redis-ai
+    volumes:
+      - app_models:/app/models
+    networks:
+      - codoc-dev-net
+
+  mysql:
+    image: mysql:8.0
+    container_name: mysql-dev
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USER}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+    networks:
+      - codoc-dev-net
+
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-dev
+    ports:
+      - "6333:6333"
+    volumes:
+      - qdrant_data:/qdrant/storage
+    networks:
+      - codoc-dev-net
+
+  redis-ai:
+    image: redis:7-alpine
+    container_name: redis-ai-dev
+    networks:
+      - codoc-dev-net
+
+  redis-backend:
+    image: redis:7-alpine
+    container_name: redis-backend-dev
+    networks:
+      - codoc-dev-net
+```
+
+2. prod backend (운영환경 BE)
+```yaml
+version: "3.8"
+
+services:
+  backend:
+    image: ${REGISTRY_URL}/codoc-backend:${VERSION}
+    container_name: codoc-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      TZ: ${TZ}
+      JAVA_OPTS: "-Xms512m -Xmx1024m"
+      DB_HOST: ${DB_HOST}
+      DB_PORT: ${DB_PORT}
+      DB_NAME: ${DB_NAME}
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      REDIS_HOST: ${REDIS_HOST}
+      AI_BASE_URL: ${AI_BASE_URL}
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    volumes:
+      - /var/log/codoc/backend:/app/logs
+```
+
+3. prod-ai (운영환경 ai 서버)
+
+```yaml
+services:
+  ai:
+    image: ${REGISTRY_URL}/codoc-ai:${VERSION}
+    container_name: codoc-ai
+    restart: always
+    ports: ["8000:8000"]
+    deploy:
+      resources:
+        limits:
+          cpus: "4.0"      # 경량 모델 감안 상향
+          memory: "8G"     # 최소 8G 이상 권장
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+    environment:
+      TZ: ${TZ}
+
+      # Redis (AI 전용)
+      AI_REDIS_HOST: ${AI_REDIS_HOST}
+      AI_REDIS_PORT: ${AI_REDIS_PORT}
+
+      # Vector DB
+      QDRANT_HOST: ${QDRANT_HOST}
+      QDRANT_PORT: ${QDRANT_PORT}
+
+      # GCP Infra
+      GCP_PROJECT_ID: ${GCP_PROJECT_ID}
+      GOOGLE_APPLICATION_CREDENTIALS: ${GOOGLE_APPLICATION_CREDENTIALS}
+    volumes:
+      - /var/log/codoc/ai:/app/logs
+      - /opt/codoc/models:/app/models
+      - /opt/codoc/config/gcp-key.json:/app/config/gcp-key.json # 키 마운트 
+```
+
+4. 환경변수 예시
+
+#### dev 환경 .env.dev
+```bash
+VERSION=1.0.0
+REGISTRY_URL=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
+
+SPRING_PROFILES_ACTIVE=dev
+TZ=Asia/Seoul
+
+# Database (Local MySQL)
+DB_HOST=mysql
+DB_PORT=3306
+DB_NAME=codoc
+DB_USER=codoc_admin
+DB_PASSWORD=local_password
+
+# Redis
+REDIS_HOST=redis-backend
+REDIS_PORT=6379
+AI_REDIS_HOST=redis-ai
+AI_REDIS_PORT=6379
+
+# AI
+AI_BASE_URL=http://ai:8000
+
+# Vector DB (Local Qdrant)
+QDRANT_HOST=qdrant
+QDRANT_PORT=6333
+```
+
+
+#### prod-backend 환경 .env.prod-backend
+```bash
+VERSION=1.0.0
+REGISTRY_URL=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
+
+SPRING_PROFILES_ACTIVE=prod
+TZ=Asia/Seoul
+
+# Database (AWS RDS)
+DB_HOST=mysql-endpoint
+DB_PORT=3306
+DB_NAME=codoc
+DB_USER=codoc_admin
+DB_PASSWORD=secure_password
+
+# Redis (AWS ElastiCache - Backend)
+REDIS_HOST=redis-backend-endpoint
+REDIS_PORT=6379
+
+# AI
+AI_BASE_URL=https://ai.your-domain.com
+```
+
+#### prod-ai 환경 .env.prod-ai
+```bash
+VERSION=1.0.0
+REGISTRY_URL=123456789012.dkr.ecr.ap-northeast-2.amazonaws.com
+
+TZ=Asia/Seoul
+
+# Redis (GCP Memorystore - AI 전용)
+AI_REDIS_HOST=memorystore-ai-endpoint
+AI_REDIS_PORT=6379
+
+# Vector DB (Managed)
+QDRANT_HOST=managed-vector-endpoint
+QDRANT_PORT=6333
+
+# GCP Infra
+GCP_PROJECT_ID=your-project-id
+GOOGLE_APPLICATION_CREDENTIALS=/app/config/gcp-key.json
+```
+
+#### 환경변수 정리 표
+
+구분 | 환경변수 | dev compose | prod-backend compose | prod-ai compose
+-- | -- | -- | -- | --
+공통 | VERSION | 사용 | 사용 | 사용
+공통 | TZ | 선택 | 사용 | 사용
+Spring | SPRING_PROFILES_ACTIVE | dev | prod | 사용 안 함
+DB | DB_HOST | mysql 컨테이너 | RDS endpoint | 사용 안 함
+DB | DB_PORT | 사용 | 사용 | 사용 안 함
+DB | DB_NAME | 사용 | 사용 | 사용 안 함
+DB | DB_USER | 사용 | 사용 | 사용 안 함
+DB | DB_PASSWORD | 사용 | 사용 | 사용 안 함
+Redis backend | REDIS_HOST | redis-backend 컨테이너 | ElastiCache endpoint | 사용 안 함
+Redis backend | REDIS_PORT | 사용 | 사용 | 사용 안 함
+Redis AI | AI_REDIS_HOST | redis-ai 컨테이너 | 사용 안 함 | GCP Memorystore endpoint
+Redis AI | AI_REDIS_PORT | 사용 | 사용 안 함 | 사용
+AI 연동 | AI_BASE_URL | http://ai:8000 | https LB 주소 | 사용 안 함
+Vector DB | QDRANT_HOST | qdrant 컨테이너 | 사용 안 함 | Managed Vector DB endpoint
+Vector DB | QDRANT_PORT | 사용 | 사용 안 함 | 사용
+AI infra | GCP_PROJECT_ID | 사용 안 함 | 사용 안 함 | 사용
+AI infra | GOOGLE_APPLICATION_CREDENTIALS | 사용 안 함 | 사용 안 함 | 사용
+
+
+<!-- notionvc: ea14f12f-6cd6-46b4-b45b-ce0dd6765c18 -->| 구분 | 환경변수 | dev compose | prod-backend compose | prod-ai compose |
+| --- | --- | --- | --- | --- |
+| 공통 | VERSION | 사용 | 사용 | 사용 |
+| 공통 | TZ | 선택 | 사용 | 사용 |
+| Spring | SPRING_PROFILES_ACTIVE | dev | prod | 사용 안 함 |
+| DB | DB_HOST | mysql 컨테이너 | RDS endpoint | 사용 안 함 |
+| DB | DB_PORT | 사용 | 사용 | 사용 안 함 |
+| DB | DB_NAME | 사용 | 사용 | 사용 안 함 |
+| DB | DB_USER | 사용 | 사용 | 사용 안 함 |
+| DB | DB_PASSWORD | 사용 | 사용 | 사용 안 함 |
+| Redis backend | REDIS_HOST | redis-backend 컨테이너 | ElastiCache endpoint | 사용 안 함 |
+| Redis backend | REDIS_PORT | 사용 | 사용 | 사용 안 함 |
+| Redis AI | AI_REDIS_HOST | redis-ai 컨테이너 | 사용 안 함 | GCP Memorystore endpoint |
+| Redis AI | AI_REDIS_PORT | 사용 | 사용 안 함 | 사용 |
+| AI 연동 | AI_BASE_URL | [http://ai:8000/](http://ai:8000/) | https LB 주소 | 사용 안 함 |
+| Vector DB | QDRANT_HOST | qdrant 컨테이너 | 사용 안 함 | Managed Vector DB endpoint |
+| Vector DB | QDRANT_PORT | 사용 | 사용 안 함 | 사용 |
+| AI infra | GCP_PROJECT_ID | 사용 안 함 | 사용 안 함 | 사용 |
+| AI infra | GOOGLE_APPLICATION_CREDENTIALS | 사용 안 함 | 사용 안 함 | 사용 |
+
 ### 3.6.5 배포 전략 선정
 ### 1. 개요
 
