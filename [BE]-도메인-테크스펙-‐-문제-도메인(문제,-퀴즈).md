@@ -37,6 +37,8 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 ## **API 명세 (API Specifications)**
 
+[API 명세 Google Sheet](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009)
+
 - **목차:**
     - 문제 목록 조회 API
     - 문제 검색 API
@@ -57,7 +59,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `GET`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A105:A110)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A105:A110)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -75,7 +76,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `GET /search`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A111:A117)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A111:A117)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -92,7 +92,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `GET /{problemId}`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A116:A120)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A116:A120)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -113,7 +112,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `PUT /{problemId}/bookmark`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A121:A125)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A121:A125)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -125,7 +123,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `DELETE /{problemId}/bookmark`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A128:A132)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A128:A132)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -137,7 +134,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `GET /trending`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A131:A134)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A131:A134)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -149,7 +145,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `GET /recommended`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A135:A138)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A135:A138)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -159,7 +154,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
         문제 요약 카드 제출 API - v1
 - **API 명세:**
     - `POST /{problemId}/summary/submit`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A160:A166)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A160:A166)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -179,7 +173,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `POST /{problemId}/summary/submit`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A160:A166)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?pli=1&gid=1899921009#gid=1899921009&range=A160:A166)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -199,7 +192,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `POST /{problemId}/quizzes/{quizId}/grade`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009&range=A167:A173)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009&range=A167:A173)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -218,7 +210,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:**
     - `POST /api/problems/{problemId}/submit`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009&range=A174:A178)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009&range=A174:A178)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -244,7 +235,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:  // 추가 예정**
     - `GET`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009&range=A174:A178)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009&range=A174:A178)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
@@ -256,7 +246,6 @@ https://www.erdcloud.com/d/Nf7vn8YzZtsCQNvgZ
 
 - **API 명세:  // 추가 예정**
     - `POST`
-    - [[API 문서 링크](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009&range=A174:A178)](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?gid=1899921009#gid=1899921009&range=A174:A178)
 - **권한 :**
     - 로그인한 사용자 (`IsAuthenticatedUser`)
 - **구현 상세 :**
