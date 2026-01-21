@@ -585,7 +585,7 @@
 </li>
 </ol>
 
-<h2>problem_solving_status 테이블</h2>
+<h2>user_problem_result 테이블</h2>
 
 <p>유저의 해결한 문제와 도전중인 문제를 기록</p>
 
