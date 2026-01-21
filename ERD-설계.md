@@ -55,7 +55,7 @@
 | 이름        | 타입        | 제약조건 | 기본값            | 설명                                                                                                                                                                       |
 | ----------- | ----------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id          | BIGINT      | NOT NULL |                   | PK, FK, 유저 식별 번호   |
-| xp         | BIGINT      | NOT NULL | 0                 | 누적 획득 경험치        |
+| xp         | INT      | NOT NULL | 0                 | 누적 획득 경험치        |
 | solved_cnt  | INT         | NOT NULL | 0                 | 누적 해결 문제 수      |                                                                                                                                                  
 | solving_cnt | INT         | NOT NULL | 0                 | 도전 중인 문제 수      |                                                                                                                                                    
 | streak      | INT         | NOT NULL | 0                 | 연속 문제 해결 일 수    |
@@ -134,7 +134,7 @@
 | ----------- | ------ | -------- | ------------ | ----------------- |
 | id          | BIGINT | NOT NULL |              | PK, 식별자        |
 | user_id     | BIGINT | NOT NULL |              | FK(user), 회원 ID |
-| solved_count | BIGINT | NOT NULL |              | 일일 해결 문제 수 |
+| solved_count | INT | NOT NULL |              | 일일 해결 문제 수 |
 | date        | DATE   | NOT NULL | CURRENT_DATE | 날짜              |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
@@ -615,7 +615,7 @@
 | id         | BIGINT    | NOT NULL |                   | PK                  |
 | user_id    | BIGINT    | NOT NULL |                   | FK(user)            |
 | group_id   | BIGINT    | NOT NULL |                   | FK(group) 소속 그룹 |
-| weekly_xp | BIGINT    | NOT NULL | 0                 | 주간 경험치 획득량  |
+| weekly_xp | INT    | NOT NULL | 0                 | 주간 경험치 획득량  |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
@@ -642,7 +642,7 @@
 | season_id | BIGINT | NOT NULL | | |
 | group_id | BIGINT | NOT NULL | | |
 | weekly_xp | INT | NOT NULL | | |
-| global_rank | BIGINT | NOT NULL | | |
+| global_rank | INT | NOT NULL | | |
 | league_rank | INT | NOT NULL | | |
 | group_rank | INT | NOT NULL | | |
 | created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시 |
