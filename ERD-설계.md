@@ -126,7 +126,7 @@
 
 - 유저가 사용가능한 아바타의 종류가 몇 없기 때문에 css에 모든 아바타 이미지를 함께 보내 프런트에서 그리도록 처리. (아바타 6종으로 기획)
 
-<h2>daily_solve_count 테이블</h2>
+<h2>daily_solved_count 테이블</h2>
 
 <p>일일 해결 문제 수</p>
 
@@ -134,7 +134,7 @@
 | ----------- | ------ | -------- | ------------ | ----------------- |
 | id          | BIGINT | NOT NULL |              | PK, 식별자        |
 | user_id     | BIGINT | NOT NULL |              | FK(user), 회원 ID |
-| solve_count | BIGINT | NOT NULL |              | 일일 해결 문제 수 |
+| solved_count | BIGINT | NOT NULL |              | 일일 해결 문제 수 |
 | date        | DATE   | NOT NULL | CURRENT_DATE | 날짜              |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
