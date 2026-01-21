@@ -142,7 +142,7 @@
 - UNIQUE(user_id, date)
 - date는 년월일만 저장 (추후 날짜 변경 기준 조정 가능)
 
-<h2>quest_template 테이블</h2>
+<h2>quest 테이블</h2>
 
 <p>유저에게 발급할 퀘스트 테이블</p>
 
