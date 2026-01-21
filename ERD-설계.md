@@ -55,7 +55,7 @@
 | 이름        | 타입        | 제약조건 | 기본값            | 설명                                                                                                                                                                       |
 | ----------- | ----------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id          | BIGINT      | NOT NULL |                   | PK, FK, 유저 식별 번호   |
-| exp         | BIGINT      | NOT NULL | 0                 | 누적 획득 경험치        |
+| xp         | BIGINT      | NOT NULL | 0                 | 누적 획득 경험치        |
 | solved_cnt  | INT         | NOT NULL | 0                 | 누적 해결 문제 수      |                                                                                                                                                  
 | solving_cnt | INT         | NOT NULL | 0                 | 도전 중인 문제 수      |                                                                                                                                                    
 | streak      | INT         | NOT NULL | 0                 | 연속 문제 해결 일 수    |
@@ -615,14 +615,14 @@
 | id         | BIGINT    | NOT NULL |                   | PK                  |
 | user_id    | BIGINT    | NOT NULL |                   | FK(user)            |
 | group_id   | BIGINT    | NOT NULL |                   | FK(group) 소속 그룹 |
-| weekly_exp | BIGINT    | NOT NULL | 0                 | 주간 경험치 획득량  |
+| weekly_xp | BIGINT    | NOT NULL | 0                 | 주간 경험치 획득량  |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 - UNIQUE(user_id) .
 - 주간 시작 시점 전체 활성 유저의 league_id 정보를 토대로 그룹을 배정하고 리더보드 테이블에 insert.
-- weekly_exp : 유저의 이번주 획득 exp를 트래킹 해서 저장. 메인페이지에서 노출.
-- weekly_exp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 경험치를 획득한 시간이 된다.
+- weekly_xp : 유저의 이번주 획득 xp를 트래킹 해서 저장. 메인페이지에서 노출.
+- weekly_xp 이외에는 생성 이후 업데이트 되는 컬럼이 없기 때문에 updated_at은 유저가 마지막으로 경험치를 획득한 시간이 된다.
 - 주기적(1시간 간격)으로 스냅샷을 저장.
 - 시즌 중간 새로 회원가입한 유저는 다음 시즌 시작 전까지 리더보드 테이블에서 조회되지 않음
 - 리더보드 조회시 스냅샷을 user table과 join 해서 닉네임을 가져옴. 향후 rps가 높아질 경우 닉네임의 반정규화 고려 가능.
@@ -641,17 +641,17 @@
 | user_id      | BIGINT    | NOT NULL |                   | PK,FK. 사용자 ID             |
 | season_id | BIGINT | NOT NULL | | |
 | group_id | BIGINT | NOT NULL | | |
-| weekly_exp | INT | NOT NULL | | |
+| weekly_xp | INT | NOT NULL | | |
 | global_rank | BIGINT | NOT NULL | | |
 | league_rank | INT | NOT NULL | | |
 | group_rank | INT | NOT NULL | | |
 | created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 생성 일시 |
 
 
-- snapshot의 weekly_exp는 스냅샷 시점의 weekly_exp.
+- snapshot의 weekly_xp는 스냅샷 시점의 weekly_xp.
 - 주기적으로(1시간) 원본 리더보드의 모든 데이터를 DENSE_RANK를 통해 전체, 리그, 그룹 순위를 붙여 스냅샷 테이블에 INSERT.
-- 순위 정렬 기준은 `weekly_exp DESC, updated_at ASC, user_id ASC`
-- 리더보드 조회를 위해 인덱스에 `weekly_exp`를 추가해서 커버링 인덱스 활용.
+- 순위 정렬 기준은 `weekly_xp DESC, updated_at ASC, user_id ASC`
+- 리더보드 조회를 위해 인덱스에 `weekly_xp`를 추가해서 커버링 인덱스 활용.
 - ~~스냅샷 테이블에는 FK를 걸지 않음 : INSERT 속도가 빨라짐, 테이블 크기가 커질 경우 파티셔닝 하기 용이함.~~
 - 쓰기 보다 읽기가 많은 테이블이며 순위표 조회시 user_id를 통해 user.nickname 을 가져와야 하기 때문에 FK를 걸어줌.
 - 테이블 크기가 커지는 것의 근복적인 원인이 지나치게 많은 데이터기 대문에 파티셔닝이 아닌 비즈니스 로직 레벨에서 해결.
@@ -661,9 +661,9 @@
 ### 인덱스
 
 1. (snapshot_id, user_id)
-1. (snapshot_id, global_rank, weekly_exp)
-2. (snapshot_id, league_id, league_rank, weekly_exp)
-3. (snapshot_id, group_id, group_rank, weekly_exp)
+1. (snapshot_id, global_rank, weekly_xp)
+2. (snapshot_id, league_id, league_rank, weekly_xp)
+3. (snapshot_id, group_id, group_rank, weekly_xp)
 
 <h2>season 테이블</h2>
 
