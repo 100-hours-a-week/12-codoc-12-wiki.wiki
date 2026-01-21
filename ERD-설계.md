@@ -24,8 +24,8 @@
 | ----------- | ----------- | -------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | id          | BIGINT      | NOT NULL |                   | PK, 유저 식별 번호           |                                                                                                                                        
 | nickname    | VARCHAR(15) | NOT NULL |                   | 닉네임                     |                                                                                                                                          |
-| league_id   | BIGINT      | NULL |                   | FK(league) 소속 리그                                                                                                                                                                                                                                                                                                 |
-| avatar_id   | BIGINT      | NULL     |                   | FK(avatar) 사용중인 프로필 아바타                                                                                                                                          |
+| league_id   | INT      | NULL |                   | FK(league) 소속 리그                                                                                                                                                                                                                                                                                                 |
+| avatar_id   | INT      | NULL     |                   | FK(avatar) 사용중인 프로필 아바타                                                                                                                                          |
 | init_level  | VARCHAR(20) | NULL |                   | 초기 설문 결과로 설정된 초기 사용자 실력 수준. 문제 풀이 데이터가 없는 사용자의 초기 상태에서 문제 추천을 위해 사용. ENUM("NEWBIE", "PUPIL", "SPECIALIST") |
 | daily_goal  | VARCHAR(20) | NULL |                   | 일일 문제 해결 목표. ENUM("ONE", "THREE", "FIVE")                                                                                                                                     |
 | status  | VARCHAR(20)     | NOT NULL |             | 회원 상태. ENUM("ACTIVE", "ONBOARDING", "DORMANT", "DELETED")                                                                                                                                                                |
@@ -116,7 +116,7 @@
 
 | 이름 | 타입        | 제약조건 | 기본값 | 설명 |
 | ---- | ----------- | -------- | ------ | ---- |
-| id   | BIGINT      | NOT NULL |        | PK   |
+| id   | INT      | NOT NULL |        | PK   |
 | name | VARCHAR(10) | NOT NULL |        |      |
 | image_url | VARCHAR(10) | NOT NULL | | |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
@@ -148,7 +148,7 @@
 
 | 이름         | 타입                                        | 제약조건 | 기본값            | 설명                                                   |
 | ------------ | ------------------------------------------- | -------- | ----------------- | ------------------------------------------------------ |
-| id           | BIGINT                                      | NOT NULL |                   | PK                                                     |
+| id           | INT                                      | NOT NULL |                   | PK                                                     |
 | title        | VARCHAR(255)                                | NOT NULL |                   | 퀘스트 이름                                            |
 | requirements | JSON                                        | NOT NULL |                   | 퀘스트 완료 조건                                       |
 | reward       | INT                                         | NOT NULL |                   | 보상이 복합적으로 구성되는 경우 추후 테이블 분리 가능. |
@@ -173,7 +173,7 @@
 | ---------- | ------------------------------------------- | -------- | ----------------- | ---------------- |
 | id         | BIGINT                                      | NOT NULL |                   | PK               |
 | user_id    | BIGINT                                      | NOT NULL |                   | FK               |
-| quest_id   | BIGINT                                      | NOT NULL |                   | FK               |
+| quest_id   | INT                                      | NOT NULL |                   | FK               |
 | status     | ENUM('IN_PROGRESS', 'COMPLETED', 'CLAIMED') | NOT NULL |                   | 퀘스트 진행 상태 |
 | expires_at | TIMESTAMP                                   | NOT NULL |                   |                  |
 | created_at | TIMESTAMP                                   | NOT NULL | CURRENT_TIMESTAMP |                  |
@@ -270,7 +270,7 @@
 
 | 이름 | 타입         | 제약조건         | 기본값 | 설명               |
 | ---- | ------------ | ---------------- | ------ | ------------------ |
-| id   | BIGINT       | NOT NULL         |        | PK                 |
+| id   | INT       | NOT NULL         |        | PK                 |
 | name | VARCHAR(100) | NOT NULL, UNIQUE |        | 알고리즘 태그 이름 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
@@ -288,7 +288,7 @@
 | ---------------- | ------ | -------- | ------ | -------------------------------------------- |
 | id               | BIGINT | NOT NULL |        | PK                                           |
 | problem_id       | BIGINT | NOT NULL |        | FK(problem), 문제 ID                         |
-| algorithm_tag_id | BIGINT | NOT NULL |        | FK(algorithm_tag_template), 알고리즘 태그 ID |
+| algorithm_tag_id | INT | NOT NULL |        | FK(algorithm_tag_template), 알고리즘 태그 ID |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 
 ### UNIQUE 제약
@@ -309,6 +309,7 @@
 | ---------- | ------------ | -------- | ------ | -------------------- |
 | id         | BIGINT       | NOT NULL |        | PK                   |
 | problem_id | BIGINT       | NOT NULL |        | FK(problem), 문제 ID |
+| quiz_tag_id | INT       | NOT NULL |        | FK(quiz_tag), 퀴즈 유형 ID |
 | question   | VARCHAR(255) | NOT NULL |        | 퀴즈 질문            |
 | choice     | JSON         | NOT NULL |        | 객관식 선지          |
 | answer | JSON | NULL | 답지 |
@@ -332,7 +333,7 @@
 
 | 이름        | 타입   | 제약조건 | 기본값 | 설명                                |
 | ----------- | ------ | -------- | ------ | ----------------------------------- |
-| id          | BIGINT | NOT NULL |        | PK                                  |
+| id          | INT | NOT NULL |        | PK                                  |
 | name | VARCHAR(50) | NULL | | 유형 이름 | 
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
@@ -372,7 +373,7 @@
 
 | 이름         | 타입      | 제약조건 | 기본값            | 설명                 |
 | ------------ | --------- | -------- | ----------------- | -------------------- |
-| id           | BIGINT    | NOT NULL |                   | PK                   |
+| id           | INT    | NOT NULL |                   | PK                   |
 | name | VARCHAR(100)   | NOT NULL |                   | |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
@@ -530,7 +531,7 @@
 | id                           | BIGINT      | NOT NULL |                   | PK                                                    |
 | user_id                      | BIGINT      | NOT NULL |                   | FK(user), 제출한 사용자 ID                            |
 | summary_card_id              | BIGINT      | NOT NULL |                   | FK(summary_card), 요약 카드 ID                        |
-| summary_card_tag_template_id | BIGINT      | NOT NULL |                   | FK(summary_card_tag_template), 요약 카드 문항 유형 ID |
+| summary_card_tag_template_id | INT      | NOT NULL |                   | FK(summary_card_tag_template), 요약 카드 문항 유형 ID |
 | result                       | VARCHAR(20) | NOT NULL |                   | 제출 결과 (PASSED, FAILED),                           |
 | created_at                 | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                                             |
 
@@ -682,7 +683,7 @@
 
 | 이름 | 타입        | 제약조건 | 기본값 | 설명       |
 | ---- | ----------- | -------- | ------ | ---------- |
-| id   | BIGINT      | NOT NULL |        | PK         |
+| id   | INT      | NOT NULL |        | PK         |
 | name | VARCHAR(20) | NOT NULL |        | 리그 명칭  |
 | logo_url | VARCHAR(500) | NOT NULL | | 리그 아이콘 이미지 URL |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
@@ -704,7 +705,7 @@
 | ---------- | --------- | -------- | ----------------- | ---- |
 | id         | BIGINT    | NOT NULL |                   | PK   |
 | season_id  | BIGINT    | NOT NULL |                   | FK   |
-| league_id  | BIGINT    | NOT NULL |                   | FK   |
+| league_id  | INT    | NOT NULL |                   | FK   |
 | created_at | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP |      |
 
 <h2>leaderboard_snapshot_run 테이블</h2>
