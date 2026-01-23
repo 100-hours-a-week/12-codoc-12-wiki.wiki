@@ -312,7 +312,7 @@
 | quiz_tag_id | INT       | NOT NULL |        | FK(quiz_tag), 퀴즈 유형 ID |
 | question   | VARCHAR(255) | NOT NULL |        | 퀴즈 질문            |
 | choice     | JSON         | NOT NULL |        | 객관식 선지          |
-| answer | JSON | NULL | 답지 |
+| answer | JSON | NOT NULL | 답지 |
 | sequence   | INT          | NOT NULL |        | 문제 내 퀴즈 순서    |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
