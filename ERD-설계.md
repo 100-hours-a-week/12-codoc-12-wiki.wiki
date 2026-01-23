@@ -312,7 +312,7 @@
 | quiz_tag_id | INT       | NOT NULL |        | FK(quiz_tag), 퀴즈 유형 ID |
 | question   | VARCHAR(255) | NOT NULL |        | 퀴즈 질문            |
 | choice     | JSON         | NOT NULL |        | 객관식 선지          |
-| answer | JSON | NOT NULL | 답지 |
+| answer | INT | NOT NULL | 정답 번호 |
 | sequence   | INT          | NOT NULL |        | 문제 내 퀴즈 순서    |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
@@ -353,7 +353,7 @@
 | problem_id | BIGINT | NOT NULL |        | FK(problem), 문제 ID |
 | summary_card_tag_id | INT | NOT NULL |        | FK(summary_card_tag), 문제 요약 카드 태그 ID |
 | choice   | JSON   | NOT NULL |        | 요약 카드 선지       |
-| answer | JSON | NOT NULL | | 답지 |
+| answer | INT | NOT NULL | | 정답 번호 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
