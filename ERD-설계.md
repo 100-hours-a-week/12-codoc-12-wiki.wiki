@@ -264,7 +264,7 @@
    1. 현재로서는 검색 기능이 핵심이 아니라고 판단해 LIKE 기반 검색 수행
    2. 추후 문제 수 증가로 인해 LIKE 기반 검색 성능이 병목이 되는 시점에 FULLTEXT INDEX를 도입할 예정
 
-## **algorithm_tag_template 테이블 ☑️**
+## **algorithm_tag 테이블 ☑️**
 
 <p>알고리즘 태그(분류)를 저장하는 테이블</p>
 
@@ -288,7 +288,7 @@
 | ---------------- | ------ | -------- | ------ | -------------------------------------------- |
 | id               | BIGINT | NOT NULL |        | PK                                           |
 | problem_id       | BIGINT | NOT NULL |        | FK(problem), 문제 ID                         |
-| algorithm_tag_id | INT | NOT NULL |        | FK(algorithm_tag_template), 알고리즘 태그 ID |
+| algorithm_tag_id | INT | NOT NULL |        | FK(algorithm_tag), 알고리즘 태그 ID |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 
 ### UNIQUE 제약
@@ -351,6 +351,7 @@
 | ---------- | ------ | -------- | ------ | -------------------- |
 | id         | BIGINT | NOT NULL |        | PK                   |
 | problem_id | BIGINT | NOT NULL |        | FK(problem), 문제 ID |
+| summary_card_tag_id | INT | NOT NULL |        | FK(summary_card_tag), 문제 요약 카드 태그 ID |
 | choice   | JSON   | NOT NULL |        | 요약 카드 선지       |
 | answer | JSON | NOT NULL | | 답지 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
@@ -367,7 +368,7 @@
   - 요약 카드에만 종속된 정적 데이터
   - JOIN 제거 및 조회 단순화를 위해 JSON 선택
 
-## **summary_card_tag_template 테이블**
+## **summary_card_tag 테이블**
 
 <p>문제 요약 카드의 각 문단의 질문 유형</p>
 
@@ -531,7 +532,6 @@
 | id                           | BIGINT      | NOT NULL |                   | PK                                                    |
 | user_id                      | BIGINT      | NOT NULL |                   | FK(user), 제출한 사용자 ID                            |
 | summary_card_id              | BIGINT      | NOT NULL |                   | FK(summary_card), 요약 카드 ID                        |
-| summary_card_tag_template_id | INT      | NOT NULL |                   | FK(summary_card_tag_template), 요약 카드 문항 유형 ID |
 | result                       | VARCHAR(20) | NOT NULL |                   | 제출 결과 (PASSED, FAILED),                           |
 | created_at                 | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                                             |
 
