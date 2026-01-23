@@ -311,15 +311,15 @@
 | problem_id | BIGINT       | NOT NULL |        | FK(problem), 문제 ID |
 | quiz_tag_id | INT       | NOT NULL |        | FK(quiz_tag), 퀴즈 유형 ID |
 | question   | VARCHAR(255) | NOT NULL |        | 퀴즈 질문            |
-| choice     | JSON         | NOT NULL |        | 객관식 선지          |
-| answer | INT | NOT NULL | 정답 번호 |
+| choices     | JSON         | NOT NULL |        | 객관식 선지          |
+| answer_index | INT | NOT NULL | 정답 번호 |
 | sequence   | INT          | NOT NULL |        | 문제 내 퀴즈 순서    |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ### 타입 선택 이유
 
-- `choice` :
+- `choices` :
   - 퀴즈에만 종속된 정적 데이터
   - JOIN 비용을 줄이고 조회를 단순화하기 위해 JSON 선택
 
@@ -352,8 +352,8 @@
 | id         | BIGINT | NOT NULL |        | PK                   |
 | problem_id | BIGINT | NOT NULL |        | FK(problem), 문제 ID |
 | summary_card_tag_id | INT | NOT NULL |        | FK(summary_card_tag), 문제 요약 카드 태그 ID |
-| choice   | JSON   | NOT NULL |        | 요약 카드 선지       |
-| answer | INT | NOT NULL | | 정답 번호 |
+| choices   | JSON   | NOT NULL |        | 요약 카드 선지       |
+| answer_index | INT | NOT NULL | | 정답 번호 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
@@ -364,7 +364,7 @@
 
 ### 타입 선택 이유
 
-- `choice` :
+- `choices` :
   - 요약 카드에만 종속된 정적 데이터
   - JOIN 제거 및 조회 단순화를 위해 JSON 선택
 
@@ -378,8 +378,6 @@
 | name | VARCHAR(100)   | NOT NULL |                   | |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
-
-- 유형 정보는 요약 카드의 choice JSON에 저장.
 
 ## **popular_problem 테이블 ☑️**
 
@@ -453,7 +451,8 @@
 | id                | BIGINT       | NOT NULL |        | PK                                 |
 | custom_problem_id | BIGINT       | NOT NULL |        | FK(custom_problem), 생성된 문제 ID |
 | question          | VARCHAR(255) | NOT NULL |        | 퀴즈 질문                          |
-| choice            | JSON         | NOT NULL |        | 객관식 선지                        |
+| choices            | JSON         | NOT NULL |        | 객관식 선지                        |
+| answer_index | INT | NOT NULL | | 정답 번호 |
 | sequence          | INT          | NOT NULL |        | 문제 내 퀴즈 순서                  |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
@@ -466,8 +465,8 @@
 | ----------------- | ------ | -------- | ------ | ---------------------------------- |
 | id                | BIGINT | NOT NULL |        | PK                                 |
 | custom_problem_id | BIGINT | NOT NULL |        | FK(custom_problem), 생성된 문제 ID |
-| choice | JSON | NOT NULL | | 선지 | 
-| answer | JSON | NOT NULL | | 답지 |
+| choices | JSON | NOT NULL | | 선지 | 
+| answer_index | INT | NOT NULL | | 정답 번호 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
