@@ -376,6 +376,7 @@
 | ------------ | --------- | -------- | ----------------- | -------------------- |
 | id           | INT    | NOT NULL |                   | PK                   |
 | name | VARCHAR(100)   | NOT NULL |                   | |
+| sequence       | INT    | NOT NULL | | 문단 순서                  |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
