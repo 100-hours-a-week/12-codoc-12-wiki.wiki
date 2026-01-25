@@ -197,7 +197,7 @@ LLM은 정답을 바로 알려주지 않고, 질문을 던지거나 부분적인
 
 ### 3) 도구별 호출 목적 및 전략
 
-- Summary Card Tutor Tool  
+- Quiz Tutor Tool  
   - 목적: Redis의 대화 맥락을 읽어와서 사용자가 스스로 답을 찾도록 유도하는 고난도 텍스트 생성  
   - 전략: 가장 똑똑해야 하는 부분에만 Upstage Solar API를 사용합니다.
 
@@ -234,7 +234,7 @@ LLM은 정답을 바로 알려주지 않고, 질문을 던지거나 부분적인
 ### 1) MCP 미도입 시 인터페이스 설계 (REST/gRPC)
 
 - 인터페이스  
-  - POST `/api/v1/tutor/summary ` 
+  - POST `/api/v1/tutor/quiz ` 
   - POST `/api/v1/search/algorithm ` 
 
 - 관리 모듈  
