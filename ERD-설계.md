@@ -558,13 +558,25 @@
 - 실시간 인기 문제를 위한 최근 1시간 기록만 필요.
 - 쓰기가 빈번.
 
-<h2>chatbot_conversation 테이블</h2>
+<h2>chatbot_attempt 테이블</h2>
 
 | 이름         | 타입         | 제약조건 | 기본값            | 설명                                     |
 | ------------ | ------------ | -------- | ----------------- | ---------------------------------------- |
 | id           | BIGINT       | NOT NULL |                   | PK, 식별자                               |
 | user_id      | BIGINT       | NOT NULL |                   | FK(user), 회원 ID                        |
 | problem_id   | BIGINT       | NOT NULL |                   | FK(problem), 문제 ID                     |
+| current_node         | VARCHAR(20)  | NOT NULL |                   | ENUM(BACKGROUND, GOAL, RULE, CONSTRAINT) |
+| status         | VARCHAR(20)  | NOT NULL |                   | 세션 상태, EUM(ACTIVE, EXPIRED) |
+| expires_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 유효 기간                  |
+| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
+| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
+
+<h2>chatbot_conversation 테이블</h2>
+
+| 이름         | 타입         | 제약조건 | 기본값            | 설명                                     |
+| ------------ | ------------ | -------- | ----------------- | ---------------------------------------- |
+| id           | BIGINT       | NOT NULL |                   | PK, 식별자                               |
+| attempt_id      | BIGINT       | NOT NULL |                   | FK(chatbot_attempt), 챗봇 세션 ID                        |
 | ai_message   | VARCHAR(500) | NULL     |                   | AI가 보낸 메시지                         |
 | user_message | VARCHAR(500) | NULL     |                   | 회원이 보낸 메시지                       |
 | node         | VARCHAR(20)  | NOT NULL |                   | ENUM(BACKGROUND, GOAL, RULE, CONSTRAINT) |
