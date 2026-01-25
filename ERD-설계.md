@@ -568,7 +568,7 @@
 | ai_message   | VARCHAR(500) | NULL     |                   | AI가 보낸 메시지                         |
 | user_message | VARCHAR(500) | NULL     |                   | 회원이 보낸 메시지                       |
 | node         | VARCHAR(20)  | NOT NULL |                   | ENUM(BACKGROUND, GOAL, RULE, CONSTRAINT) |
-| send_at      | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 전송 일시                                |
+| is_correct         | BOOLEAN  | NOT NULL |                   | 노드 정답 여부 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
