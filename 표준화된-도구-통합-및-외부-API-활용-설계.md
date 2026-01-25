@@ -13,7 +13,7 @@ graph LR
 
     subgraph "AI Tool Tier (FastAPI MCP Server)"
         Hub{MCP Tool Hub}
-        T1[Summary Tutor Tool]
+        T1[Quiz Tutor Tool]
         T2[Algo-Knowledge Tool]
         T3[DS-Knowledge Tool]
     end
@@ -109,7 +109,7 @@ Spring AI 라이브러리 없이 JSON-RPC 2.0 형식을 사용하여 Spring과 F
 
 ---
 
-### 2) 요약카드 로직 Tool
+### 2) 퀴즈풀이 로직 Tool
 
 ```mermaid
 sequenceDiagram
@@ -121,9 +121,9 @@ sequenceDiagram
     participant V as VectorDB (User Memory/Patterns)
     participant L as LLM (Teacher Brain)
 
-    Note over C, L: 사용자가 요약 카드의 특정 빈칸에 대해 답변을 보낸 상황
+    Note over C, L: 사용자가 특정 퀴즈에 대해 답변을 보낸 상황
     C->>S: 사용자 답변 전송 (POST)
-    S->>F: tools/call (Summary-Tutor, {user_answer, card_id})
+    S->>F: tools/call (Quiz-Tutor, {user_answer, card_id})
     
     activate F
     F->>R: 이전 대화 맥락 및 가이드 상태 조회
@@ -141,11 +141,11 @@ sequenceDiagram
 ```
 ---
 
-### Summary-Tutor Tool 핵심 요소
+### Quiz-Tutor Tool 핵심 요소
 
-1. Summary-Tutor Tool (과외 선생님 툴)
+1. Quiz-Tutor Tool (과외 선생님 툴)
 
-사용자가 요약 카드의 정답을 채워가는 과정을 모니터링하고, 실시간으로 피드백을 주는 핵심 엔진
+사용자가 퀴즈의 정답을 채워가는 과정을 모니터링하고, 실시간으로 피드백을 주는 핵심 엔진
 
 2. 개인화된 힌트 제공  
 
