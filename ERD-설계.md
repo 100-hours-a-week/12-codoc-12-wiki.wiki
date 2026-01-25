@@ -579,7 +579,7 @@
 </ul>
 <p><strong>인덱스</strong></p>
 <ol>
-<li>(user_id, send_at)
+<li>(user_id, created_at)
 <ul>
 <li>유저와 챗봇의 대화 히스토리를 시간 순으로 AI에게 전달.</li>
 </ul>
