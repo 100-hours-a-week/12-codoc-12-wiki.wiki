@@ -279,7 +279,7 @@
 | ---------- | ------------ | -------- | ------ | -------------------- |
 | id         | BIGINT       | NOT NULL |        | PK                   |
 | problem_id | BIGINT       | NOT NULL |        | FK(problem), 문제 ID |
-| quiz_tag_id | INT       | NOT NULL |        | FK(quiz_tag), 퀴즈 유형 ID |
+| quiz_type | VARCHAR(20)       | NOT NULL |        | 퀴즈 유형 |
 | question   | VARCHAR(255) | NOT NULL |        | 퀴즈 질문            |
 | choices     | JSON         | NOT NULL |        | 객관식 선지          |
 | answer_index | INT | NOT NULL | 정답 번호 |
@@ -299,20 +299,6 @@
    1. 문제의 퀴즈를 조회할 때 사용.
    2. 한 문제에 퀴즈의 개수가 많지 않으므로 (10개 이하) sequence는 인덱스를 걸지 않음.
 
-## **quiz_tag 테이블 ☑️**
-
-| 이름        | 타입   | 제약조건 | 기본값 | 설명                                |
-| ----------- | ------ | -------- | ------ | ----------------------------------- |
-| id          | INT | NOT NULL |        | PK                                  |
-| name | VARCHAR(50) | NULL | | 유형 이름 | 
-| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
-
-### UNIQUE 제약
-
-1. (`quiz_id`, `quiz_tag_id`)
-   1. 동일 퀴즈에 동일 태그 중복 방지
-
 ## **summary_card 테이블 ☑️**
 
 문제별 요약 카드(문제 독해 능력을 파악하는 퀴즈) 정보를 저장하는 테이블
@@ -321,7 +307,7 @@
 | ---------- | ------ | -------- | ------ | -------------------- |
 | id         | BIGINT | NOT NULL |        | PK                   |
 | problem_id | BIGINT | NOT NULL |        | FK(problem), 문제 ID |
-| summary_card_tag_id | INT | NOT NULL |        | FK(summary_card_tag), 문제 요약 카드 태그 ID |
+| paragraph_type | VARCHAR(20) | NOT NULL |        | 문제 요약 카드 유형 |
 | choices   | JSON   | NOT NULL |        | 요약 카드 선지       |
 | answer_index | INT | NOT NULL | | 정답 번호 |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
@@ -337,18 +323,6 @@
 - `choices` :
   - 요약 카드에만 종속된 정적 데이터
   - JOIN 제거 및 조회 단순화를 위해 JSON 선택
-
-## **summary_card_tag 테이블**
-
-<p>문제 요약 카드의 각 문단의 질문 유형</p>
-
-| 이름         | 타입      | 제약조건 | 기본값            | 설명                 |
-| ------------ | --------- | -------- | ----------------- | -------------------- |
-| id           | INT    | NOT NULL |                   | PK                   |
-| name | VARCHAR(100)   | NOT NULL |                   | |
-| sequence       | INT    | NOT NULL | | 문단 순서                  |
-| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ## **popular_problem 테이블 ☑️**
 
