@@ -209,20 +209,20 @@
 | id           | BIGINT       | NOT NULL |        | PK                                    |
 | title        | VARCHAR(255) | NOT NULL |        | 문제 제목                             |
 | content      | TEXT         | NOT NULL |        | 문제 본문(마크다운 형식)              |
-| level        | VARCHAR(20)  | NOT NULL |        | 문제 난이도 (’1’, ‘2’, ‘3’, ‘4’, ‘5’) |
+| difficulty        | VARCHAR(20)  | NOT NULL |        | 문제 난이도 (’1’, ‘2’, ‘3’, ‘4’, ‘5’) |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 ### 타입 선택 이유
 
-- `level` :
+- `difficulty` :
   - 현재는 숫자 기반 난이도를 사용하고 있지만, 추후 문자열 기반 난이도로 확장될 가능성을 고려하여 VARCHAR 선택
 - `content` :
   - 단순 렌더링 용도의 비정형 텍스트이며 길이 제한이 없어 TEXT 선택
 
 ### 인덱스 전략
 
-1. (`level`)
+1. (`difficulty`)
    1. 난이도로 문제를 필터링할 때 사용
 
 ### 향후 확장성
@@ -233,43 +233,6 @@
 2. 문제 제목 검색 시 사용할 FULLTEXT INDEX 생성
    1. 현재로서는 검색 기능이 핵심이 아니라고 판단해 LIKE 기반 검색 수행
    2. 추후 문제 수 증가로 인해 LIKE 기반 검색 성능이 병목이 되는 시점에 FULLTEXT INDEX를 도입할 예정
-
-## **algorithm_tag 테이블 ☑️**
-
-<p>알고리즘 태그(분류)를 저장하는 테이블</p>
-
-| 이름 | 타입         | 제약조건         | 기본값 | 설명               |
-| ---- | ------------ | ---------------- | ------ | ------------------ |
-| id   | INT       | NOT NULL         |        | PK                 |
-| name | VARCHAR(100) | NOT NULL, UNIQUE |        | 알고리즘 태그 이름 |
-| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-| updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
-
-### 인덱스 전략
-
-1. (`name`)
-   1. 알고리즘 태그로 문제를 필터링할 때 사용
-
-## problem_algorithm_tag **테이블 ☑️**
-
-문제와 알고리즘 태그의 다대다 관계를 해소하는 중간 테이블
-
-| 이름             | 타입   | 제약조건 | 기본값 | 설명                                         |
-| ---------------- | ------ | -------- | ------ | -------------------------------------------- |
-| id               | BIGINT | NOT NULL |        | PK                                           |
-| problem_id       | BIGINT | NOT NULL |        | FK(problem), 문제 ID                         |
-| algorithm_tag_id | INT | NOT NULL |        | FK(algorithm_tag), 알고리즘 태그 ID |
-| created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
-
-### UNIQUE 제약
-
-1. `(problem_id, algorithm_tag_id)`
-   1. 동일 문제에 동일 태그 중복 방지
-
-### 인덱스 전략
-
-1. `(algorithm_tag_id, problem_id)`
-   - 알고리즘 태그로 문제를 필터링할 때 사용
 
 ## **quiz 테이블 ☑️**
 
