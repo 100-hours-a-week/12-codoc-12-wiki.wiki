@@ -210,7 +210,6 @@
 | title        | VARCHAR(255) | NOT NULL |        | 문제 제목                             |
 | content      | TEXT         | NOT NULL |        | 문제 본문(마크다운 형식)              |
 | level        | VARCHAR(20)  | NOT NULL |        | 문제 난이도 (’1’, ‘2’, ‘3’, ‘4’, ‘5’) |
-| answer_guide | JSON         | NOT NULL |        | AI 챗봇이 활용할 답변 가이드          |
 | created_at       | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 일시                  |
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
