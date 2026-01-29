@@ -219,35 +219,6 @@
   - 현재는 숫자 기반 난이도를 사용하고 있지만, 추후 문자열 기반 난이도로 확장될 가능성을 고려하여 VARCHAR 선택
 - `content` :
   - 단순 렌더링 용도의 비정형 텍스트이며 길이 제한이 없어 TEXT 선택
-- `answer_guide` :
-  - 문제 상세 조회 시에만 사용하는 데이터
-  - 테이블 분리 시 JOIN 비용 + 구조 복잡도만 증가한다고 판단
-  - AI 응답 품질 개선을 위한 구조화된 데이터(JSON)가 필요
-
-<details>
-
-<summary>answer_guide 예시 데이터</summary>
-
-```json
-{
-  "items": [
-    {
-      "paragraph_type": "BACKGROUND",
-      "original_text": "준규가 가지고 있는 동전은 총 N종류이고, 각각의 동전을 매우 많이 가지고 있다.",
-      "answer_context": "동전 종류 N개, 각 동전은 무한개",
-      "answer": ["N종류", "무한개"]
-    },
-    {
-      "paragraph_type": "CONSTRAINT",
-      "original_text": "첫째 줄에 N과 K가 주어진다. (1 ≤ N ≤ 10, 1 ≤ K ≤ 100,000,000)",
-      "answer_context": "N≤10, K≤1e8",
-      "answer": ["N<=10", "K<=100000000"]
-    }
-  ]
-}
-```
-
-</details>
 
 ### 인덱스 전략
 
@@ -611,6 +582,36 @@
 | updated_at        | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 일시                  |
 
 - UNIQUE(user_id, problem_id)
+
+## **user_quiz_attempt 테이블**
+
+사용자의 퀴즈 시도 세션을 저장하는 테이블
+
+| 이름         | 타입        | 제약조건 | 기본값            | 설명                        |
+| ------------ | ----------- | -------- | ----------------- | --------------------------- |
+| id           | BIGINT      | NOT NULL |                   | PK                          |
+| user_id      | BIGINT      | NOT NULL |                   | FK(user), 제출한 사용자 ID  |
+| problem_id      | BIGINT      | NOT NULL |                   | FK(problem), 문제 ID           |
+| status       | VARCHAR(20) | NOT NULL |                   | 제출 결과 (IN_PROGRESS, COMPLETED, ABANDONED), |
+| abandoned_at | TIMESTAMP   |  | | 만료 시각                   |
+| completed_at | TIMESTAMP   |  | | 완료 시각                   |
+| created_at | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 생성 시각                   |
+| updated_at | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 마지막 업데이트 시각                   |
+
+## **user_quiz_result 테이블**
+
+사용자의 퀴즈 시도 세션 내 제출 결과를 저장하는 테이블
+
+| 이름         | 타입        | 제약조건 | 기본값            | 설명                        |
+| ------------ | ----------- | -------- | ----------------- | --------------------------- |
+| id           | BIGINT      | NOT NULL |                   | PK                          |
+| attempt_id      | BIGINT      | NOT NULL |                   | FK(user_quiz_attempt), 퀴즈 시도 세션 ID  |
+| quiz_id      | BIGINT      | NOT NULL |                   | FK(quiz), 퀴즈 ID           |
+| idempotency_key      | VARCHAR(128)      | NOT NULL |                   | 멱등키           |
+| is_correct       | BOOLEAN | NOT NULL |                   | 정답 여부, |
+| created_at | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 생성 시각                   |
+| updated_at | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 마지막 업데이트 시각                   |
+
 
 # 리더보드 도메인
 
