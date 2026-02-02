@@ -60,3 +60,4 @@
 ---
 ### 회고
 - [기획 및 설계 회고](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/%EA%B8%B0%ED%9A%8D-%EC%84%A4%EA%B3%84-%EB%A6%AC%EB%B7%B0-%EB%B0%8F-%ED%9A%8C%EA%B3%A0)
+- [V1 배포 회고](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/V1-%EB%B0%B0%ED%8F%AC-%ED%9A%8C%EA%B3%A0)
