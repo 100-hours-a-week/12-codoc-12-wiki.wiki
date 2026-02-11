@@ -46,11 +46,11 @@
 ### 2.2 CPU 사용률 분석
 
 - cpu
-<img width="2652" height="1182" alt="image" src="https://github.com/user-attachments/assets/fa9fe940-6f06-44d8-84b2-76d3de0d1c79" />
+<img width=100% alt="image" src="https://github.com/user-attachments/assets/fa9fe940-6f06-44d8-84b2-76d3de0d1c79" />
 
 
 - memory
-<img width="2652" height="1182" alt="image" src="https://github.com/user-attachments/assets/a3cfbc23-7d10-4f24-a77f-5fa639843309" />
+<img width=100% alt="image" src="https://github.com/user-attachments/assets/a3cfbc23-7d10-4f24-a77f-5fa639843309" />
 
 
 
