@@ -264,8 +264,7 @@ Nginx 자체에서 연결 생성이 차단되는 구조적 한계를 완화하�
 
 ### **5.1.4 관측 강화(회의중)**
 
-- CloudWatch 기준:
-    - Nginx active connections
+- CloudWatch
     - 4xx / 5xx 비율
     - upstream connection error 수
 - 장애 발생 시점 기준 자동 알림 구성
