@@ -287,40 +287,6 @@
   - 요약 카드에만 종속된 정적 데이터
   - JOIN 제거 및 조회 단순화를 위해 JSON 선택
 
-## **popular_problem 테이블 ☑️**
-
-지난 1시간 동안 가장 많이 조회된 문제(인기 문제)를 저장하는 테이블
-
-| 이름         | 타입      | 제약조건 | 기본값            | 설명                 |
-| ------------ | --------- | -------- | ----------------- | -------------------- |
-| id           | BIGINT    | NOT NULL |                   | PK                   |
-| problem_id   | BIGINT    | NOT NULL |                   | FK(problem), 문제 ID |
-| view_count   | INT       | NOT NULL |                   | 조회 수              |
-| window_start | TIMESTAMP | NOT NULL |                   | 집계 시작 시각       |
-| window_end   | TIMESTAMP | NOT NULL |                   | 집계 종료 시각       |
-| created_at   | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 저장 시각            |
-
-### 테이블 목적
-
-- 인기 문제를 조회하기 위해 매번 `problem_view_history` 테이블에서 COUNT 연산을 수행하지 않도록 집계 결과를 별도 테이블에 저장함.
-
-### 집계 방식
-
-- 1시간마다 배치 작업으로 직전 1시간 동안의 조회 로그를 집계하여, 조회 수가 가장 높은 문제 1개를 본 테이블에 저장
-- 중복 집계 방지를 위해 집계 대상에 집계 종료 시각은 포함하지 않음
-
-### 인덱스 전략
-
-1. (`window_end DESC`)
-   - 최신 집계 결과만 조회할 때 사용
-
-### 향후 확장 요소
-
-1. Redis를 활용한 집계 주기 단축
-   1. 현재는 시스템 부하를 줄이기 위해 실시간 인기 문제가 아닌 지난 1시간 동안의 인기 문제만 제공
-   2. 추후 Redis를 도입하면 조회 수를 실시간으로 집계하여 인기 문제 집계 주기를 더 짧게 가져갈 수 있도록 확장 가능
-   3. 집계 결과를 주기적으로 `popular_problem` 테이블에 영속화하여, 장애 발생 시 복구 가능하도록 설계
-
 ## **bookmark 테이블 ☑️**
 
 사용자가 북마크한 문제를 저장하는 테이블
@@ -441,29 +407,6 @@
 | summary_card_id              | BIGINT      | NOT NULL |                   | FK(summary_card), 요약 카드 ID                        |
 | result                       | VARCHAR(20) | NOT NULL |                   | 제출 결과 (PASSED, FAILED),                           |
 | created_at                 | TIMESTAMP   | NOT NULL | CURRENT_TIMESTAMP | 제출 시각                                             |
-
-## **problem_view_history 테이블**
-
-사용자의 문제 조회 이력을 저장하는 테이블
-
-| 이름       | 타입      | 제약조건 | 기본값            | 설명                 |
-| ---------- | --------- | -------- | ----------------- | -------------------- |
-| id         | BIGINT    | NOT NULL |                   | PK                   |
-| user_id    | BIGINT    | NOT NULL |                   | FK(user), 사용자 ID  |
-| problem_id | BIGINT    | NOT NULL |                   | FK(problem), 문제 ID |
-| created_at  | TIMESTAMP | NOT NULL | CURRENT_TIMESTAMP | 마지막 조회 시각     |
-
-- UNIQUE(user_id, problem_id)
-
-### 인덱스 전략
-
-1. (`created_at`)
-   1. `popular_problem` 테이블에 저장할 지난 1시간 인기 문제를 저장할 때 사용
-
-### redis로 이관 예정
-
-- 실시간 인기 문제를 위한 최근 1시간 기록만 필요.
-- 쓰기가 빈번.
 
 <h2>chatbot_attempt 테이블</h2>
 
