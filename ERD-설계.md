@@ -707,11 +707,9 @@
 | id           | BIGINT       | NOT NULL |                   | PK                       |
 | user_id      | BIGINT       | NOT NULL |                   | FK(user), 작성자 ID      |
 | chat_room_id | BIGINT       | NOT NULL |                   | FK(chat_room), 채팅방 ID |
-| content      | VARCHAR(500) | NOT NULL |                   | 메시지 내용              |
-| is_deleted   | BOOLEAN      | NOT NULL |                   | 삭제 여부                |
+| content      | VARCHAR(500) | NOT NULL |                   | 메시지 내용              ||
 | created_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 시각             |
 | updated_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 시각             |
-| deleted_at   | TIMESTAMP    |          |                   | 삭제 시각                |
 
 ### 인덱스 전략
 
