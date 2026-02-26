@@ -632,8 +632,8 @@
 | password             | VARCHAR(100) |          |                   | 비공개 방 비밀번호    |
 | participant_count    | INT          | NOT NULL |                   | 참가자 수             |
 | last_message_id      | BIGINT       | NOT NULL | 0                 | 최신 메시지 ID        |
-| last_message_preview | VARCHAR(50)  |          |                   | 최신 메시지 미리 보기 |
-| last_message_at      | TIMESTAMP    |          |                   | 최신 채팅 시각        |
+| last_message_preview | VARCHAR(50)  | NOT NULL |                   | 최신 메시지 미리 보기 |
+| last_message_at      | TIMESTAMP    | NOT NULL |                   | 최신 채팅 시각        |
 | is_deleted           | BOOLEAN      | NOT NULL |                   | 삭제 여부             |
 | created_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 시각             |
 | updated_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 시각             |
