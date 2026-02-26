@@ -708,7 +708,7 @@
 | user_id      | BIGINT       | NOT NULL |                   | FK(user), 작성자 ID      |
 | chat_room_id | BIGINT       | NOT NULL |                   | FK(chat_room), 채팅방 ID |
 | content      | VARCHAR(500) | NOT NULL |                   | 메시지 내용              |
-| type      | VARCHAR(20) | NOT NULL |                   | 메시지 타입 (SYSTEM, TEXT)              |
+| type      | VARCHAR(20) | NOT NULL |                   | 메시지 타입 (INIT, SYSTEM, TEXT)              |
 | created_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 생성 시각             |
 | updated_at           | TIMESTAMP    | NOT NULL | CURRENT_TIMESTAMP | 수정 시각             |
 
