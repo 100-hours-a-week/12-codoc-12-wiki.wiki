@@ -188,10 +188,7 @@
 
 <br>
 
-## API 명세서
-- [[API 명세서 구글시트]](https://docs.google.com/spreadsheets/d/1iCmQQd4lpe81m5kPY0RPuwOUTCSyh6TYrOkkQbRa0DI/edit?usp=drive_link)
 - [[Figma]](https://www.figma.com/design/TORr8kJXXyWTpxlLbII0hv/12-team-%EC%BD%94%EB%8F%85?node-id=12912-11490&t=93joawJlfkDeoNmb-0)
-- [[Google Slides]](https://docs.google.com/presentation/d/1YZVxRbfM2l4ZDhiq_-up8dnRvwh67c05nOmOctsQAv0/edit?usp=drive_link)
 
 
 <br>
