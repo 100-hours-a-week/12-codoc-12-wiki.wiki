@@ -43,7 +43,6 @@ v3부터는 대규모 AI 추론의 효율적인 처리를 위해 RabbitMQ 기반
 
 
 
-
 ## 2. 상세 기능별 DTO 및 로직
 
 ### 2-1. 사용자 메시지 전송 API (Chat)
@@ -67,7 +66,7 @@ v3부터는 대규모 AI 추론의 효율적인 처리를 위해 RabbitMQ 기반
 4. **LangGraph(백그라운드)**: 신규 유저일 경우, 기존 유저와 다른 특정 노드로 보냄.
 5. **Response 반환**: AI의 작업 상태(enum type)와 run_id 반환
   
-<br>
+
 
 #### 📥 [Spring → FastAPI] 요청 바디
 
@@ -91,7 +90,7 @@ v3부터는 대규모 AI 추론의 효율적인 처리를 위해 RabbitMQ 기반
 }
 ```
 
-<br>
+
 
 #### 📤 [FastAPI → Spring] 응답 바디
 
