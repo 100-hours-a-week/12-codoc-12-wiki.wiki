@@ -6,22 +6,18 @@
 
 ### 🥝 [개발 위키](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki)
 - 💻 [BE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-Wiki)
-- 🎨 [FE WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Frontend-Wiki)
 - 🤖 [AI WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/AI-Wiki)
 - ☁️ [CLOUD WIKI](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Cloud-Wiki)
 
 ---
 
 ### 💻 [Backend](https://github.com/100-hours-a-week/12-codoc-12-be)
-- [Backend - PL 미팅](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/%5BBE%5D-PL-%EB%AF%B8%ED%8C%85-%EA%B8%B0%EB%A1%9D)
 - [Backend ‐ ERD 설계](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/ERD-%EC%84%A4%EA%B3%84)
 - [Backend - API 설계](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-%E2%80%90-API-%EC%84%A4%EA%B3%84)
 - [Backend - 기술 검토 및 선정](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-%E2%80%90-%EA%B8%B0%EC%88%A0-%EA%B2%80%ED%86%A0-%EB%B0%8F-%EC%84%A0%EC%A0%95)
 - [Backend - 도메인 테크스펙](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Backend-%E2%80%90-%EB%8F%84%EB%A9%94%EC%9D%B8-%ED%85%8C%ED%81%AC%EC%8A%A4%ED%8E%99)
+- [Backend - PL 미팅](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/%5BBE%5D-PL-%EB%AF%B8%ED%8C%85-%EA%B8%B0%EB%A1%9D)
 
----
-
-### 🎨 [Frontend](https://github.com/100-hours-a-week/12-codoc-12-fe)
 
 ---
 
