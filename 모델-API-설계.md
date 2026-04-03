@@ -75,39 +75,19 @@ v3부터는 대규모 AI 추론의 효율적인 처리를 위해 RabbitMQ 기반
 | :--- | :--- | :--- |
 | `user_id` | 사용자 고유 ID | Long |
 | `problem_id` | 문제 고유 ID | Long |
-| `session_id` | Redis 대화 문맥 유지용 키 | Long |
+| `run_id` | 답변-질문 쌍 아이디 | Long |
 | `user_message` | 사용자 입력 메시지 | String |
+| `session_id` | Redis 대화 문맥 유지용 키 | Long |
 | `current_node` | LangGraph 상의 현재 단계 (배경/목표/규칙/제약) | String |
-| `answer_guides` | 정답 가이드 (문단별 데이터 리스트) | JSON |
-| `paragraph_type` | 문단 타입 (BACKGROUND, GOAL, RULE, CONSTRAINT) | String |
-| `original_text` | 해당 문단의 원문 지문 | String |
-
 
 ```json
 {
-  "user_id": 1,
-  "problem_id": 1,
-  "user_message": "N의 범위를 어떻게 확인해야 할지 모르겠어.",
-  "session_id": "chat_session_a1b2c3",
-  "current_node": "CONSTRAINT",
-  "answer_guides": [
-    {
-      "paragraph_type": "BACKGROUND",
-      "original_text": "준규가 가지고 있는 동전은 총 N종류이고, 각각의 동전을 매우 많이 가지고 있다."
-    },
-    {
-      "paragraph_type": "GOAL",
-      "original_text": "동전을 적절히 골라서 그 가치의 합을 K로 만들려고 한다."
-    },
-    {
-      "paragraph_type": "RULE",
-      "original_text": "이때 필요한 동전 개수의 최솟값을 구하는 프로그램을 작성하시오."
-    },
-    {
-      "paragraph_type": "CONSTRAINT",
-      "original_text": "첫째 줄에 N과 K가 주어진다. (1 ≤ N ≤ 10, 1 ≤ K ≤ 100,000,000)"
-    }
-  ]
+	"user_id" : 1,
+	"problem_id" : 1,
+	"run_id" : 1025,
+	"user_message" : "N의 범위를 어떻게 확인해야 할지 모르겠어.",
+	"seesion_id" : "chat_session_a1b2c3",
+	"current_node" : "CONSTRAINT"
 }
 ```
 
@@ -152,7 +132,7 @@ v3부터는 대규모 AI 추론의 효율적인 처리를 위해 RabbitMQ 기반
 - AI 응답 토큰 및 상태를 SSE 스트리밍을 통해 ai_message를 응답으로 반환한다.
 
 #### **기술 설명**
-- **SSE(Server-Sent Events) + LangChain Stream**
+- **SSE(Server-Sent Events) Stream**
 - 실시간 스트리밍 (SSE): text/event-stream 방식을 사용하여 AI 답변을 토큰 단위로 끊김 없이 전송.
 - 단계별 이벤트 알림: status(진행 단계), token(글자 조각), final(최종 결과)로 구분하여 사용자에게 실시간 피드백 제공.
 - 온디바이스 컨텍스트 결합: Redis의 **단기 기억(최근 대화)**과 VectorDB의 **장기 기억(실수 패턴)**을 즉시 조합하여 맞춤형 가이드 생성.
@@ -246,19 +226,17 @@ data: {
 | `result` | - | Json |
 | `status` | String | ai 작업 상태 |
 | `ai_message` | String | ai 응답 |
-| `current_node` | String | AI가 판단한 현재 노드(정답일 경우, 다음 노드 아니면 현재 노드 다시) |
 | `is_correct` | String | 사용자가 해당 노드 단계에서 정답을 맞췄는지에 대한 여부 |
 | `current_answer` | String | 정답일 경우 요약 카드의 해당 문단 빈칸에 기입할 정답 |
 
 ```json
-event: fianl
+event: final
 data: {
     "code": "SUCCESS",
     "message": "OK",
     "result": { 
 	    "status": "COMPLETED",
 	    "ai_message": "정확해요! 이 문제의 핵심 제약사항인 'N은 10 이하'라는 점을 잘 캐치하셨네요. 이제 퀴즈 단계로 넘어가 볼까요?",
-	    "current_node": "CONSTRAINT",
 	    "is_correct": true,
 	    "current_answer": "최대 10개"
 	  }
@@ -266,7 +244,7 @@ data: {
 ```
 
 ***
-
+## _**이 부분 수정 필요**_
 ### 2-3. LangGraph 기반 챗봇 API (Chat)
 `POST - /tutor/chat`
 
@@ -638,11 +616,11 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 `POST - /api/v3/ocr`
 
 #### **기술 설명**
-- 사진을 찍거나 올리면 텍스트 정보를 추출
+- 이미지를 업로드하면 OCR을 통해 텍스트 정보를 추출
 
 #### 데이터 흐름
 ```
-문제 이미지 업로드(FE) → 백엔드(BE) → AI 서버로 전송 → OCR 및 LLM 분석 → 결과 응답 → BE → MySQL 저장
+문제 이미지 업로드(FE) → 백엔드(BE) → AI 서버로 전송 → OCR 및 LLM 분석 → 결과 응답 → 백엔드(BE) → MySQL 저장
 ```
   
 #### 📥 [Spring → FastAPI] 요청
