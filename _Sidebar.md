@@ -49,6 +49,7 @@
 - [Product‐Backlog](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Product%E2%80%90Backlog%E2%80%90Template)
 - [Release‐Planning](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Release%E2%80%90Planning%E2%80%90Template)
 - [Sprint‐Planning](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Sprint%E2%80%90Planning%E2%80%90Template)
+- Template
 - [Sprint‐Backlog](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Sprint%E2%80%90Backlog%E2%80%90Template)
 - [Daily‐Scrum](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Daily%E2%80%90Scrum%E2%80%90Template)
 - [Review](https://github.com/100-hours-a-week/12-team-12-wiki/wiki/Review%E2%80%90Template)
