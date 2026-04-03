@@ -1,1 +1,1 @@
-- [Sprint Template](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Sprint%E2%80%90Backlog%E2%80%90Template)
+- [Sprint-Backlog Template](https://github.com/100-hours-a-week/12-codoc-12-wiki/wiki/Sprint%E2%80%90Backlog%E2%80%90Template)
