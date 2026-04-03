@@ -38,13 +38,13 @@
 
 ## 2. 상세 기능별 DTO 및 로직
 
-### 2-1. 사용자 메시지 전송 API
+### 2-1. 사용자 메시지 전송 API (Chat)
 `POST /api/v3/chatbot`
 
 - 사용자가 정답을 바로 얻는 것이 아니라 챗봇의 가이드를 통해 스스로 문제를 분석하도록 유도
 
 #### **기술 설명**
-- **Redis + VectorDB + LangGraph + LangChain**
+- **Redis + VectorDB + LangGraph + MCP**
 - Redis의 최근 대화목록 + VectorDB의 사용자별 과거 학습/실수 패턴을 기반으로 대화맥락과 사용자별 문제풀이 가이드 제공
 - LangGraph 각 노드를 통해 체계적인 해당 문제에 대한 정답 가이드 제공
 
@@ -255,51 +255,60 @@ data: {
 
 ***
 
-### 2-3. 사용자 대화 중단 API
-`DELETE /api/v3/chatbot/{run-id}`
-
-- 답변 생성 중, 유저가 정지 버튼을 눌러 답변생성을 중지한다.
+### 2-3. LangGraph 기반 챗봇 API (Chat)
+`POST - /tutor/chat`
 
 #### **기술 설명**
-- **전송 취소 요청 + 리소스 정리**
-- 즉각적인 연결 해제: SSE 연결 차단
-- 서버 루프 강제 종료: FastAPI 내부에서 runId를 식별 후 실행 중인 LangGraph 루프에 중단 신호를 보냄.
-- 인프라 자원 최적화: LLM API 호출 취소, 사용 중인 서버 메모리 반환
-- 상태 무결성 보장: 해당 작업의 상태를 CANCELED로 최종 기록
+- 
 
 #### 데이터 흐름
 ```
-SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스 정리 → status 업데이트
+ 
 ```
-1. **SSE 연결 중단**: 클라이언트의 요청 시 즉시 SSE 연결을 차단하여 사용자 화면의 답변 출력을 중지
-2. **대화 쌍 식별 및 루프 중단**: FastAPI 내부에서 runId를 식별하고, 실행 중인 LangGraph 루프에 중단 신호를 보내 함수를 즉시 종료(Return/Raise)
-3. **세션 관리**: 세션 만료 시 Spring이 신호를 주면, LLM이 Redis의 전체 대화 로그(10~20턴)를 요약 및 분석
-4. **리소스 정리**: LLM API 호출을 즉시 취소하여 불필요한 토큰 비용을 절감하고, 사용 중인 서버 메모리(RAM)를 즉각 반환
-5. **status 업데이트**: Redis 내 해당 작업의 상태를 CANCELED로 최종 기록하여 데이터의 일관성 유지
+  
+#### 📥 [Spring → FastAPI] 요청
+# 수정수정
 
-#### 📤 [FastAPI → Spring] 응답 바디
-
-| 필드명 | 설명 | 타입 | Required |
-| :--- | :--- | :--- | :--- |
-| `code` | 해당 요청 성공이면 200, 실패면 에러코드 | String | Required |
-| `message` | 성공이면 OK, 실패면 “에러 코드” | String | Required |
-| `run_id` | 각 답변-질문 쌍마다 고유한 아이디 | Long | Required |
-| `status` | AI 작업 상태 변화 | Enum(String) | Required |
-| `comment` | 현재 취소된 상태 설명하는 텍스트 | String | Required |
+필드명 | 설명 | 타입
+-- | -- | --
+`session_id` | 세션 아이디 | String
+`user_id` | 사용자 아이디 | Long
 
 
 ```json
 {
-  "code": "SUCCESS",
-  "message": "OK",
-  "result": {
-    "runId": "1025",
-    "status": "CANCELED",
-    "message": "사용자에 의해 답변 생성이 중단되었습니다."
-  }
+	"session_id": "chat_session_550e8400",
+	"user_id": "1"
 }
 ```
+
+#### 📤 [FastAPI → Spring] 응답
+
+
+필드명 | 설명 | 타입
+-- | -- | --
+`code` | 해당 요청 성공 여부 판단 | String
+`message` | 실패면 “에러 코드”, 성공이면 OK | String
+`session_id` | 세션 아이디 | String
+`analyzed_msg_cnt` | 분석한 메시지 개수 | Integer
+`vector_id` | 임베딩 벡터 아이디 | Long
+
+
+
+```json
+{
+   "code" : null,
+   "message" : "OK"
+   "data" : {
+	   "session_id": "chat_session_550e8400",
+	   "analyzed_msg_cnt": 12,
+	   "vector_id": "mem_xyz_998"
+   }
+}
+```
+
 ***
+
 
 ### 2-4. 대화 세션 만료 알림 API
 `POST - /api/v3/chatbot/session`
@@ -356,7 +365,54 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 ***
 
 
-### 2-5. AI 분석 리포트 API : 배치 방식
+### 2-5. 사용자 대화 중단 API
+`DELETE /api/v3/chatbot/{run-id}`
+
+- 답변 생성 중, 유저가 정지 버튼을 눌러 답변생성을 중지한다.
+
+#### **기술 설명**
+- **전송 취소 요청 + 리소스 정리**
+- 즉각적인 연결 해제: SSE 연결 차단
+- 서버 루프 강제 종료: FastAPI 내부에서 runId를 식별 후 실행 중인 LangGraph 루프에 중단 신호를 보냄.
+- 인프라 자원 최적화: LLM API 호출 취소, 사용 중인 서버 메모리 반환
+- 상태 무결성 보장: 해당 작업의 상태를 CANCELED로 최종 기록
+
+#### 데이터 흐름
+```
+SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스 정리 → status 업데이트
+```
+1. **SSE 연결 중단**: 클라이언트의 요청 시 즉시 SSE 연결을 차단하여 사용자 화면의 답변 출력을 중지
+2. **대화 쌍 식별 및 루프 중단**: FastAPI 내부에서 runId를 식별하고, 실행 중인 LangGraph 루프에 중단 신호를 보내 함수를 즉시 종료(Return/Raise)
+3. **세션 관리**: 세션 만료 시 Spring이 신호를 주면, LLM이 Redis의 전체 대화 로그(10~20턴)를 요약 및 분석
+4. **리소스 정리**: LLM API 호출을 즉시 취소하여 불필요한 토큰 비용을 절감하고, 사용 중인 서버 메모리(RAM)를 즉각 반환
+5. **status 업데이트**: Redis 내 해당 작업의 상태를 CANCELED로 최종 기록하여 데이터의 일관성 유지
+
+#### 📤 [FastAPI → Spring] 응답 바디
+
+| 필드명 | 설명 | 타입 | Required |
+| :--- | :--- | :--- | :--- |
+| `code` | 해당 요청 성공이면 200, 실패면 에러코드 | String | Required |
+| `message` | 성공이면 OK, 실패면 “에러 코드” | String | Required |
+| `run_id` | 각 답변-질문 쌍마다 고유한 아이디 | Long | Required |
+| `status` | AI 작업 상태 변화 | Enum(String) | Required |
+| `comment` | 현재 취소된 상태 설명하는 텍스트 | String | Required |
+
+
+```json
+{
+  "code": "SUCCESS",
+  "message": "OK",
+  "result": {
+    "runId": "1025",
+    "status": "CANCELED",
+    "message": "사용자에 의해 답변 생성이 중단되었습니다."
+  }
+}
+```
+***
+
+
+### 2-6. AI 분석 리포트 API : 배치 방식
 `POST - /api/v3/reports`
 
 #### **기술 설명**
@@ -484,7 +540,7 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 
 ***
 
-### 2-6. AI 추천 문제 생성 API 
+### 2-7. AI 추천 문제 생성 API 
 `POST - /api/v3/recommendations`
 
 #### **기술 설명**
@@ -560,7 +616,7 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 
 ***
 
-### 2-7. 이미지 업로드 및 검증 API 
+### 2-8. 이미지 업로드 및 검증 API 
 `POST - /api/v3/ocr`
 
 #### **기술 설명**
@@ -610,135 +666,12 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 
 ***
 
-### 2-8. 요약카드/퀴즈 생성 API 
-`POST - /api/v3/ocr`
-
-#### **기술 설명**
-- 인식된 텍스틑 바탕으로 요약 카드와 퀴즈 생성
-- 이미지 검증 및 요약 카드, 퀴즈 생성 로직은 FastAPI 내부에서 수행
-
-#### 데이터 흐름
-```
-문제 이미지 업로드(FE) → 백엔드(BE) → AI 서버(FastAPI) 전송 → OCR 및 LLM 분석 → 결과 응답(JSON) → 백엔드(BE) → MySQL 저장
-```
-  
-#### 📥 [Spring → FastAPI] 요청
-
-필드명 | 설명 | 타입
--- | -- | --
-`user_id` | 사용자 아이디 (사용자 PK) | Long
-`ocr_text` | 인식된 텍스트 원문 | String
-
-
-```json
-{
-	"user_id" : 1,
-	"ocrText" : "문제\n두 정수 A와 B를 입력받은 다음, A+B를 출력하는 프로그램을 작성하시오.\n\n입력\n첫째 줄에 A와 B가 주어진다. (0 < A, B < 10)\n\n출력\n첫째 줄에 A+B를 출력한다."
-}
-```
-
-#### 📤 [FastAPI → Spring] 응답
-
-필드명 | 설명 | 타입
--- | -- | --
-`code` | 성공이면 “SUCCESS”, 실패면 에러 코드 | String
-`message` | 성공이면 “OK”, 실패 시 이유 | String
-`problem_detail[]` | 생성된 문제 상세 정보 | Array[]
-`title` | 문제 제목 | String
-`tags` | 문제 태그 | List[str]
-`description` | 문제 설명 | String
-`constraints` | 제약사항 | List[str]
-`examples` | 예제 리스트 (입력, 출력 예시) | List
-`summary_card[]` | 생성된 요약카드 (문단별로 아래 question, options, answer 생성) | List
-`question` | 문단 별 질문 | String
-`options` | 선택지 | List[str]
-`answer` | 정답 | String
-`quiz_list[]` | 생성된 퀴즈 리스트 | List
-`quiz_id` | 퀴즈 아이디 | Long
-`question` | 퀴즈 질문 | String
-`options` | 선택지 | List[str]
-`answer` | 정답 번호 | Integer
-`explanation` | 정답 해설 텍스트 | String
-
-```json
-{
-  "code": "SUCCESS",
-  "message": "OK",
-  "data": {
-    "problem_detail": {
-      "title": "유효한 괄호",
-      "tags": ["스택", "문자열"], 
-      "description": "문자열 s가 주어졌을 때, 괄호의 짝이 올바르게 맞는지...",
-      "constraints": [
-        "1 <= s.length <= 10^4",
-        "s는 괄호 문자로만 이루어짐"
-      ],
-      "examples": [ 
-        { "input": "s = '()'", "output": "true" },
-        { "input": "s = '()[]{}'", "output": "true" },
-        { "input": "s = '(]'", "output": "false" },
-        { "input": "s = '([)]'", "output": "false" }
-      ]
-    },
-    "summary_card": [
-      "background": {
-        "question": "이 문제는 [ ] 에서",
-        "options": ["트리", "2차원배열", "문자열", "그래프"],
-        "answer": "문자열"
-      },
-      "goal": {
-        "question": "[ ] 을(를) 사용해",
-        "options": ["순회", "스택", "해싱", "이분탐색"],
-        "answer": "스택"
-      },
-      "rule": {
-        "question": "[ ] 을(를) 만족하는",
-        "options": ["짝이 올바르게 맞는", "길이가 가장 긴", "중복이 없는"],
-        "answer": "짝이 올바르게 맞는"
-      },
-      "constraint": {
-        "question": "[ ] 를 구하는 문제입니다.",
-        "options": ["유효성 여부", "최댓값", "개수"],
-        "answer": "유효성 여부"
-      }
-    ],
-    "quiz_list": [
-      {
-        "id": 1, 
-        "question": "이 문제를 해결하기 위해 가장 먼저 파악해야 할 것은?",
-        "options": [
-          "배열의 최댓값 찾기",
-          "입력과 출력의 관계 이해하기",
-          "스택의 LIFO 구조 활용",
-          "정렬 수행하기"
-        ],
-        "answer": 2, 
-        "explanation": "괄호의 짝을 맞추기 위해서는 가장 최근에 열린 괄호를 닫아야 하므로 스택이 적합합니다."
-      },
-      {
-        "id": 2, 
-        "question": "이 문제를 해결하기 위해 가장 먼저 파악해야 할 것은?",
-        "options": [
-          "배열의 최댓값 찾기",
-          "입력과 출력의 관계 이해하기",
-          "스택의 LIFO 구조 활용",
-          "정렬 수행하기"
-        ],
-        "answer": 2,
-        "explanation": "괄호의 짝을 맞추기 위해서는 가장 최근에 열린 괄호를 닫아야 하므로 스택이 적합합니다."
-      },
-      // ... 추가 퀴즈들
-    ]
-  }
-}
-```
-
-***
-
 
 ## 3. 에러처리 
-#### 에러코드 기본 구조
-```
+### 3-1. 공통 에러 응답 구조 
+`ChatAI`, `AnalysisAI` 모두 아래 공통 응답 포맷을 사용
+
+```json
 {
    "code" : "CUSTOM_ERRORCODE",
    "message" : "발생한 예외상황을 기술"
@@ -746,17 +679,65 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 }
 ```
 
-#### 401 (분석 리포트 생성 오류)
-```
+### 3-2. 공통 예외 처리 규칙
+#### 404 (FastAPI HTTP 예외) 
+```json
 {
-  "code": "INTERNAL_ERROR",
-  "message": "리포트 생성 중 오류가 발생했습니다.",
+  "code": "404",
+  "message": "Not Found",
   "data": null
 }
 ```
 
-#### 424 (분석 리포트 근거 데이터 부족) 
+#### 422 (요청 데이터 검증 실패) 
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "요청 데이터 형식이 올바르지 않습니다.",
+  "data": [
+    {
+      "type": "...",
+      "loc": ["body", "..."],
+      "msg": "..."
+    }
+  ]
+}
 ```
+
+#### 400 (애플리케이션 레벨 검증 실패)
+```json
+{
+  "code": "VALIDATION_ERROR",
+  "message": "데이터 검증 실패",
+  "data": [
+    {
+      "type": "...",
+      "loc": ["..."],
+      "msg": "..."
+    }
+}
+```
+#### 500 (서버 내부 오류) 
+```json
+{
+  "code": "INTERNAL_SERVER_ERROR",
+  "message": "실제 예외 메시지",
+  "data": null
+}
+```
+
+### 3-3. AnalysisAI 에러 코드
+#### 400 (추천 조건 오류)
+```json
+{
+  "code": "RECOMMEND_400",
+  "message": "NEW 시나리오는 solved < 5 조건에서만 사용 가능",
+  "data": null
+}
+```
+
+### 424 (분석 리포트 근거 데이터 부족)
+```json
 {
   "code": "DEPENDENCY_NOT_READY",
   "message": "VectorDB/근거 데이터가 아직 준비되지 않았습니다.",
@@ -764,34 +745,27 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 }
 ```
 
-#### 500 (리포트 생성 중 오류)
-```
-{
-  "code": "INTERNAL_ERROR",
-  "message": "리포트 생성 중 오류가 발생했습니다.",
-  "data": null
-}
-```
-
-#### OCR 에러코드
+### 3-4. OCR 에러코드
 
 code | 의미 | message
 -- | -- | --
-`INVALID_FILE` | 파일 손상/지원하지 않는 포맷 | "올바른 이미지 파일이 아닙니다."
-`BLURRY_IMAGE` | 핀트가 나감 (Laplacian 값 낮음) | "사진이 흔들렸어요. 다시 촬영해주세요."
-`TOO_DARK` | 조명 부족 | "너무 어둡습니다. 밝은 곳에서 찍어주세요."
-`NO_TEXT` | OCR 결과 텍스트 없음 | "코드가 인식되지 않았습니다."
-`LLM_FAIL` | LLM 생성 실패 | "분석 중 오류가 발생했습니다. 잠시 후 시도해주세요."
+`OCR_400` | OCR 처리 실패 | "OCR 처리에 실패했습니다."
+`OCR_422` | 코딩테스트 문제 이미지가 아님 | "코딩테스트 문제 이미지가 아닙니다."
+`WORKBOOK_INVALID_CONTENT` | 문제 내용이 논리적으로 유효하지 않음 | "문제 내용이 논리적으로 유효하지 않거나 충분하지 않습니다."
+`WORKBOOK_GENERATION_FAILED` | 요약카드/퀴즈 생성 실패 | "요약카드 및 퀴즈 생성에 실패했습니다."
+`AI_TIMEOUT` | OCR 워커 처리 시간 초과 | "처리 시간이 초과되었습니다 (500s)"
+`INTERNAL_ERROR` | OCR 워커 내부 처리 실패 | "실제 예외 메시지 문자열"
+
 
 ***
 
 ## 4. 응답통일
-#### 1. ✅ 성공
+#### 1. ✅ 성공 응답
 필드명 | 타입 | 설명
 -- | -- | --
-`code` | String | 해당 요청의 성공 여부 판단, 성공이면 “SUCCESS”
+`code` | String | 성공 여부 판단, 성공이면 “SUCCESS”
 `message` | String | 실패면 “에러코드”, 성공이면 “OK”
-`data` | String | API 요청에 대해 성공하면 객체 받아옴
+`data` | String | 요청 성공 시 응답 객체
 
 #### 2. ❌ 실패
 필드명 | 타입 | 설명
