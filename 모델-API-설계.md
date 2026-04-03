@@ -8,12 +8,12 @@
 2. [상세 기능별 DTO 및 로직](#2-상세-기능별-dto-및-로직)
     - [2-1. 사용자 메시지 전송 API (Chat)](#2-1-사용자-메시지-전송-api)
     - [2-2. AI 메시지 스트리밍 API (SSE)](#2-2-AI-메시지-스트리밍-api)
-    - [2-3. 사용자 대화 중단 API](#2-3-사용자-대화-중단-api)
-    - [2-4. 대화 세션 만료 알림 API](#2-2-대화-세션-만료-알림-api)
-    - [2-5. AI 분석 리포트 API (Batch)](#2-3-ai-분석-리포트-api--배치-방식)
-    - [2-6. AI 추천 문제 생성 API](#2-4-ai-추천-문제-생성-api)
-    - [2-7. 이미지 업로드 및 검증 API (OCR)](#2-5-이미지-업로드-및-검증-api)
-    - [2-8. 요약카드/퀴즈 생성 API](#2-6-요약카드퀴즈-생성-api)
+    - 2-3. LangGraph 기반 챗봇 API (Chat)
+    - 2-4. 대화 세션 만료 알림 API
+    - 2-5. 사용자 대화 중단 API
+    - 2-6. AI 분석 리포트 API (Batch)
+    - 2-7. AI 추천 문제 생성 API
+    - 2-8. 이미지 업로드 및 검증 API (OCR)
 3. [에러 처리 (Error Handling)](#3-에러처리)
 4. [응답 통일 (ApiResonse)](#4-응답통일)
 
@@ -25,12 +25,14 @@
 | :--- | :--- | :--- | :--- |
 | **POST** | `/api/v3/chatbot` | 챗봇 | 사용자 메시지 전송 API |
 | **GET** | `/api/v3/chatbot/{run-id}/stream` | 챗봇 | AI 메시지 스트리밍 API |
+| **POST** | `/tutor/chat` | 챗봇 | LangGraph 기반 챗봇 API |
 | **POST** | `/api/v2/chatbot/session` | 챗봇 | 대화 세션 만료 알림 API |
 | **DELETE** | `/api/v2/chatbot/{run-id}` | 챗봇 | 사용자 대화 중단 API |
 | **POST** | `/api/v2/reports` | AI 분석 리포트 | 리포트 생성 배치 API |
-| **POST** | `/api/v2/picks` | AI 추천 문제 | 추천 문제 생성 API |
+| **POST** | `/api/v2/recommend` | AI 추천 문제 | 추천 문제 생성 API |
 | **POST** | `/api/v2/ocr` | 나만의 문제 만들기 | 이미지 업로드 및 검증 API |
-| **POST** | `/api/v2/orc/problem-drafts` | 나만의 문제 만들기 | 요약카드/퀴즈 생성 API |
+
+> **참고** : 해당 명세는 HTTP 엔드포인트 기반입니다. v3부터는 대규모 AI 추론의 효율적인 처리를 위해 RabbitMQ 기반의 비동기 메시지 큐(Message Queue) 아키텍처로 전환되었습니다.
 
 ---
 
