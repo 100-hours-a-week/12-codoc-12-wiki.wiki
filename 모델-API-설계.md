@@ -8,16 +8,18 @@
 2. [상세 기능별 DTO 및 로직](#2-상세-기능별-dto-및-로직)
     - [2-1. 사용자 메시지 전송 API (Chat)](#2-1-사용자-메시지-전송-api)
     - [2-2. AI 메시지 스트리밍 API (SSE)](#2-2-AI-메시지-스트리밍-api)
-    - 2-3. LangGraph 기반 챗봇 API (Chat)
-    - 2-4. 대화 세션 만료 알림 API
-    - 2-5. 사용자 대화 중단 API
-    - 2-6. AI 분석 리포트 API (Batch)
-    - 2-7. AI 추천 문제 생성 API
-    - 2-8. 이미지 업로드 및 검증 API (OCR)
+    - [2-3. LangGraph 기반 챗봇 API (Chat)](#2-3-LangGraph-기반-챗봇-API-(Chat))
+    - [2-4. 대화 세션 만료 알림 API](#2-4-대화-세션-만료-알림-API)
+    - [2-5. 사용자 대화 중단 API](#2-5-사용자-대화-중단-API)
+    - [2-6. AI 분석 리포트 API (Batch)](#2-6-AI-분석-리포트-API-배치-방식)
+    - [2-7. AI 추천 문제 생성 API](#2-7-AI-추천-문제-생성-API)
+    - [2-8. 이미지 업로드 및 검증 API (OCR)](#2-8-이미지-업로드-및-검증-API)
 3. [에러 처리 (Error Handling)](#3-에러처리)
 4. [응답 통일 (ApiResonse)](#4-응답통일)
 
 ---
+
+
 
 ## 1. API 엔드포인트 목록
 
@@ -32,9 +34,15 @@
 | **POST** | `/api/v2/recommend` | AI 추천 문제 | 추천 문제 생성 API |
 | **POST** | `/api/v2/ocr` | 나만의 문제 만들기 | 이미지 업로드 및 검증 API |
 
-> **참고** : 해당 명세는 HTTP 엔드포인트 기반입니다. v3부터는 대규모 AI 추론의 효율적인 처리를 위해 RabbitMQ 기반의 비동기 메시지 큐(Message Queue) 아키텍처로 전환되었습니다.
+> **참고** : 해당 명세는 HTTP 엔드포인트 기반입니다. <br>
+v3부터는 대규모 AI 추론의 효율적인 처리를 위해 RabbitMQ 기반의 비동기 메시지 큐(Message Queue) 아키텍처로 전환되었습니다.
+
+<br>
 
 ---
+
+
+
 
 ## 2. 상세 기능별 DTO 및 로직
 
@@ -43,12 +51,12 @@
 
 - 사용자가 정답을 바로 얻는 것이 아니라 챗봇의 가이드를 통해 스스로 문제를 분석하도록 유도
 
-#### **기술 설명**
+#### **[기술 설명]**
 - **Redis + VectorDB + LangGraph + MCP**
 - Redis의 최근 대화목록 + VectorDB의 사용자별 과거 학습/실수 패턴을 기반으로 대화맥락과 사용자별 문제풀이 가이드 제공
 - LangGraph 각 노드를 통해 체계적인 해당 문제에 대한 정답 가이드 제공
 
-#### 데이터 흐름
+#### [데이터 흐름]
 ```
 신규 유저 : 유저 메세지(run_id,user_id 전달) → Redis 저장(맥락 반영) → RAG(VectorDB + Redis) → LangGraph 워크플로우 작업 예약 → Response 반환
 기존 유저 : 유저 메세지(run_id,user_id 전달) → Redis 저장(맥락 반영) → (RAG 검색결과가 null 일 경우) LangGraph 워크플로우 작업 예약 → Response 반환
@@ -59,6 +67,8 @@
 4. **LangGraph(백그라운드)**: 신규 유저일 경우, 기존 유저와 다른 특정 노드로 보냄.
 5. **Response 반환**: AI의 작업 상태(enum type)와 run_id 반환
   
+<br>
+
 #### 📥 [Spring → FastAPI] 요청 바디
 
 | 필드명 | 설명 | 타입 |
@@ -100,6 +110,8 @@
   ]
 }
 ```
+
+<br>
 
 #### 📤 [FastAPI → Spring] 응답 바디
 
@@ -412,16 +424,17 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 ***
 
 
-### 2-6. AI 분석 리포트 API : 배치 방식
+### 2-6. AI 분석 리포트 API - 배치 방식
 `POST - /api/v3/reports`
+#### **[기술 설명]**
+- 분석 리포트를 미리 생성해두고 POST 방식으로 호출 시 저장된 분석 리포트를 응답으로 반환 
+- 리포트는 주 1회 갱신
 
-#### **기술 설명**
-- 시스템이 한가한 시간에 미리 구워둔 후 POST 방식으로 호출해서 리포트 응답을 받아옴 / 일주일에 한 번 리포트 업데이트
-
-#### 데이터 흐름
+#### **[데이터 흐름]**
 ```
 학습 로그 -> BE -> AI(사용자 분석) -> BE -> DB 저장 
 ```
+
   
 #### 📥 [Spring → FastAPI] 요청
 
@@ -429,16 +442,18 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 -- | -- | --
 `user_id` | 사용자 아이디 (사용자 PK) | Long
 `analysis_period` | 분석 날짜 (start_date, end_date) | String
-`chatbot_msg_history` | id, user_id, problem_id, ai_message, user_message, node, `send_at` | Array
+`chatbot_msg_history` | id, user_id, problem_id, ai_message, user_message, node, send_at | Array
 `total_chatbot_requests` | 챗봇 요청 횟수 (독립성) | Integer
-`total_summary_complete_sec` | 요약 카드 클릭 ~ 완성까지의 총 시간 (속도) | Integer
-`quest_clears_weekly` | 일주일동안의 퀘스트 성공 수 (성실성) | Integer
+`solve_duration_sec` | 요약 카드 클릭 ~ 완성까지의 총 시간 (속도) | Integer
+`solved_problems_weekly` | 일주일동안의 퀘스트 성공 수 (성실성) | Integer
 `paragraph_fail_stats` | 문단별 오답 횟수 | List[int]
+`quiz_fail_stats` | 문단별 오답 횟수 | List[int]
 
 
 ```json
 {
   "user_id": 1,
+  "user_level": "pupil",
   "analysis_period": {
     "start_date": "2026-01-01",
     "end_date": "2026-01-06"
@@ -465,14 +480,20 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 				}
 			],
      "total_chatbot_requests": 5,
-     "total_summary_complete_sec": 3600,
-     "quest_clears_weekly": 14
+     "solve_duration_sec": 3600,
+     "solved_problems_weekly": 14 
   },
   "paragraph_fail_stats": {
      "BACKGROUND": 1,
      "GOAL": 2,
      "RULE": 4,
      "CONSTRAINT": 9
+   },
+   "quiz_fail_stats": {
+     "ALGORITHM": 1,
+     "LOGIC_CHECK": 2,
+     "DATA_STRUCTURE": 4,
+     "TIME_COMPLEXITY": 9
    }
 }
 ```
@@ -485,15 +506,11 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 `message` | 성공이면 “OK”, 실패 시 이유 | String
 `user_id` | 유저 아이디 (사용자 PK) | Long
 `analysis_period` | 분석 날짜 (start_date, end_date) | Long
-`growth_index` | 종합 지수 (0-100) | Double
-`user_type` | 유저 유형 (ex. 예리한 매의 눈,,) | String
-`summary_comment` | 문해력에 대한 한 줄 총평 | String
-`weak_section` | 약한 부분 | Enum
-`paragraph_fail_stats` | 문단별 오답 횟수 | List[int]
-`analysis_text` | 문단별 취약점 판단 멘트 | String
-`present_grwoth` | 현재 각 분야의 성장 지표 (정확도/독립성/속도/지속성) | List[int]
-`metric_analysis_comment` | 성장 지수 한 줄 총평 | String
-`strategy_tip` | 독해 전략 추천 멘트 | String
+`report` | report_mode | List[int]
+`summary` | growth_index, user_type, summary_comment | List[int]
+`past_diagnosis` | weak_section, paragraph_fail_stats, analysis_text | List[int]
+`present_growth` | accuracy, independence, efficiency, consistency, metrics_analysis_comment, is_imputed | List[int]
+`future_roadmap` | strategy_tip, recommended_action | List[int]
 
 
 ```json
@@ -501,54 +518,57 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
   "code": "SUCCESS",
   "message": "OK",
   "data": {
-        "user_id": 1,
-        "analysis_period": {
-				   "start_date": "2026-01-01",
-				   "end_date": "2026-01-06"
-				 },
-        "report": {
-          "summary": {
-            "growth_index": 78.5,
-            "user_type": "예리한 매의 눈",
-            "summary_comment": "정확도는 높지만 속도가 아쉬워요!"
-          },
-          "past_diagnosis": {
-            "weak_section": "CONSTRAINT",
-            "paragraph_fail_stats": {
-					     "BACKGROUND": 1,
-					     "GOAL": 2,
-					     "RULE": 4,
-					     "CONSTRAINT": 9
-					   },
-            "analysis_text": "당신은 지문에서 '배경'은 잘 이해하지만, 입력값의 범위(N)를 확인하기 전에 로직을 세우는 경향이 있습니다."
-          },
-          "present_growth": {
-            "accuracy": 92,
-            "independence": 60,
-            "efficiency": 75,
-            "consistency": 88,
-            "metrics_analysis_comment": "정확도는 이미 마스터 수준입니다! 이제는 제약사항을 빠르고 독립적으로 처리하는 훈련이 필요해요."
-          },
-          "future_roadmap": {
-            "strategy_tip": "내일은 '제약 사항' 문단에 먼저 별표를 치고 시작해보세요. 입력값의 범위를..."          
-	       }
-		   }
-		 }
-	}
+    "user_id": 1,
+    "analysis_period": {
+      "start_date": "2026-01-01",
+      "end_date": "2026-01-06"
+    },
+    "report": {
+      "report_mode": "WARM_UP",
+      "summary": {
+        "growth_index": 78.5,
+        "user_type": "성실한 기록이",
+        "summary_comment": "좋은 출발이에요. 정확도는 이미 강점으로 보이고, 이번 주는 풀이 속도를 조금만 다듬으면 성장 지수가 더 안정적으로 올라갈 수 있어요."
+      },
+      "past_diagnosis": {
+        "weak_section": "CONSTRAINT",
+        "paragraph_fail_stats": {
+          "BACKGROUND": 1,
+          "GOAL": 2,
+          "RULE": 4,
+          "CONSTRAINT": 9
+        },
+        "analysis_text": "지문 이해는 잘하고 있지만, CONSTRAINT를 확인하기 전에 풀이 방향을 먼저 정하는 패턴이 보여요. 입력 범위(N)와 제한 조건을 먼저 읽으면 시행착오를 크게 줄일 수 있습니다."
+      },
+      "present_growth": {
+        "accuracy": 92,
+        "independence": 60,
+        "efficiency": 75,
+        "consistency": 88,
+        "metrics_analysis_comment": "현재 지표는 정확도와 꾸준함이 특히 좋습니다. 이제는 '제약 확인 → 풀이 선택' 순서를 고정해서 독립성과 속도를 함께 끌어올리면 됩니다.",
+        "is_imputed": true
+      },
+      "future_roadmap": {
+        "strategy_tip": "이번 주는 문제를 보자마자 CONSTRAINT 문단에 먼저 표시하고, 목표 시간복잡도를 한 줄로 적은 뒤 풀이를 시작해보세요.",
+        "recommended_action": "오늘은 실버 난이도 2문제를 풀며 'N 범위 확인 → O(...) 결정' 루틴을 매 문제마다 1회씩 적용해보세요."
+      }
+    }
+  }
+}
 ```
 
 
 ***
 
 ### 2-7. AI 추천 문제 생성 API 
-`POST - /api/v3/recommendations`
+`POST - /api/v3/recommend`
 
-#### **기술 설명**
+#### **[기술 설명]**
 - 사용자의 오답 유형과 학습 이력을 분석하여 맞춤형 문제 5개를 미리 선정하여 제공
 
-#### 데이터 흐름
+#### **[데이터 흐름]**
 ```
-백엔드(BE) → 사용자 학습 로그 (MySQL) → AI 서버 분석 요청 → AI 서버 처리분석 요청 → 유저 취약점 분석 및 문제 매칭 → AI 서버 응답 → 백엔드(BE) → 추천 결과 캐싱(Redis)  
+백엔드(BE) → 사용자 학습 로그 (MySQL) → AI 서버 분석 요청 → AI 서버 처리분석 요청 → 유저 취약점 분석 및 문제 매칭(RAG) → AI 서버 응답 → 백엔드(BE) → 추천 결과 캐싱(Redis)  
 ```
   
 #### 📥 [Spring → FastAPI] 요청
@@ -557,6 +577,8 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 필드명 | 설명 | 타입
 -- | -- | --
 `user_id` | 사용자 아이디 | Long
+`user_level` | 사용자 레벨 | String
+`scenario` | DAILY, ON_DEMAND | String
 `solved_problem_ids` | 푼 문제 아이디 | List[int]
 `challenge_problem_ids` | 도전 중인 문제 아이디 | List[int]
 
@@ -564,6 +586,8 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 ```json
 {
   "user_id": 1,
+  "user_level": "PUPIL",  // NEWBIE, PUPIL, SPECIALIST
+  "scenario": "DAILY", // DAILY, ON_DEMAND
   "filter_info": {
     "solved_problem_ids": [1001, 1002, 11047],
     "challenge_problem_ids" : [2001, 2012, 22047]
@@ -579,7 +603,7 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 `code` | 해당 요청 성공 여부 판단 | Long
 `message` | 실패면 “에러 코드”, 성공이면 OK | List[int]
 `user_id` | 유저 아이디 | Long
-`version` | 버전 | String
+`scenario` | DAILY, ON_DEMAND | String
 `problem_id` | 문제 아이디 | Long
 `tags` | 문제 관련 태그 | String
 `reason_msg` | 추천 이유 | String
@@ -587,29 +611,23 @@ SSE 연결 중단 → run_id로 대화 쌍 식별 → 루프중단 → 리소스
 
 ```json
 {
-   "code" : null,
-   "message" : "OK"
-   "data" : {
-		  "user_id": 123,
-		  "version": "v2",
-		  "recommendations": [
-		    {
-		      "problem_id": 1001,
-		      "tags": ["Dynamic Programming", "Silver"],
-		      "reason_msg" : "ABC"
-		    {
-		      "problem_id": 1045,
-		      "tags": ["BFS", "Gold"],
-		      "reason_msg" : "ABC"
-		    },
-		    {
-		      "problem_id": 2301,
-		      "tags": ["Graph", "Silver"],
-		      "reason_msg" : "ABC"
-		    }
-    // ... 총 5개
-		  ]
-		} 
+  "code": 200, 
+  "message": "OK",
+  "data": {
+    "user_id": 123,
+    "scenario": "ON_DEMAND", 
+    "recommendations": [
+      {
+        "problem_id": 1001,
+        "reason_msg": "사용자님은 조건 분기가 많은 문제에서 정답률이 낮아지는 경향이 있어, 지문 해석 능력을 키울 수 있는 이 문제를 추천합니다."
+      },
+      {
+        "problem_id": 1045,
+        "reason_msg": "비슷한 수준의 유저들이 가장 많이 도전하고 있는 유형입니다."
+      }
+      // ... 총 5개
+    ]
+  }
 }
 ```
 
